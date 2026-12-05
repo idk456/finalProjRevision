@@ -1,0 +1,52 @@
+check,passed,detail
+eligible schools == 5841,True,5841
+zero-free schools == 3747,True,3747
+zero-containing schools == 2094,True,
+school IDs unique,True,
+counts sum to n_test_takers,True,
+zero-free counts all strictly positive,True,
+original assignment IDs == analysis IDs (same order),True,
+original cluster sizes 991|3580|1270,True,"[991, 3580, 1270]"
+original model reproduced exactly (ARI vs saved == 1),True,1.000000
+reproduced labels identical to saved,True,
+gbm_adj_f0.65: zero-free rows identical to raw proportions,True,
+gbm_unadjusted: zero-free rows identical to raw proportions,True,
+gbm_adj_f0.30: zero-free rows identical to raw proportions,True,
+gbm_adj_f0.95: zero-free rows identical to raw proportions,True,
+mult_half_count: zero-free rows identical to raw proportions,True,
+zero-free proportions strictly positive,True,
+zero-free proportions sum to one,True,
+CLR finite,True,
+CLR row sums ~ 0,True,3.55e-15
+ILR basis rows orthonormal (V V' = I4),True,
+ILR basis orthogonal to constant vector (V 1 = 0),True,
+ILR finite,True,
+CLR recoverable from ILR (ILR @ V == CLR),True,
+ILR and CLR Euclidean distances agree (all 3747 choose 2 pairs),True,max |diff|=1.78e-15; pairs=7018131
+Aitchison distance (log-ratio definition) == CLR Euclidean,True,
+K-Means in ILR vs CLR equivalent up to convergence tolerance (k=2),True,ARI=1.000000; WSS rel diff=0.00e+00
+kmeans k=2 cluster sizes sum to 3747,True,
+ward k=2 cluster sizes sum to 3747,True,
+K-Means in ILR vs CLR equivalent up to convergence tolerance (k=3),True,ARI=0.997565; WSS rel diff=2.17e-07
+kmeans k=3 cluster sizes sum to 3747,True,
+ward k=3 cluster sizes sum to 3747,True,
+K-Means in ILR vs CLR equivalent up to convergence tolerance (k=4),True,ARI=1.000000; WSS rel diff=2.01e-16
+kmeans k=4 cluster sizes sum to 3747,True,
+ward k=4 cluster sizes sum to 3747,True,
+K-Means in ILR vs CLR equivalent up to convergence tolerance (k=5),True,ARI=0.992665; WSS rel diff=4.06e-05
+kmeans k=5 cluster sizes sum to 3747,True,
+ward k=5 cluster sizes sum to 3747,True,
+D1 reference treatment reproduces ARI=1 on all populations,True,
+D1: every ARI used identical ID sets (3747 / 2094 / 5841),True,
+D1 gbm_adj_f0.65: cluster sizes sum to 5841,True,
+D1 gbm_unadjusted: cluster sizes sum to 5841,True,
+D1 gbm_adj_f0.30: cluster sizes sum to 5841,True,
+D1 gbm_adj_f0.95: cluster sizes sum to 5841,True,
+D1 mult_half_count: cluster sizes sum to 5841,True,
+D1 additive_half_count: cluster sizes sum to 5841,True,
+pairwise ARI matrix: diagonal == 1,True,
+pair sample sizes,True,500000 pairs x 3 strata = 1500000
+zero-free/zero-free Aitchison distance unchanged under gbm_unadjusted,True,max|diff|=0.00e+00
+zero-free/zero-free Aitchison distance unchanged under gbm_adj_f0.30,True,max|diff|=0.00e+00
+zero-free/zero-free Aitchison distance unchanged under gbm_adj_f0.95,True,max|diff|=0.00e+00
+zero-free/zero-free Aitchison distance unchanged under mult_half_count,True,max|diff|=0.00e+00

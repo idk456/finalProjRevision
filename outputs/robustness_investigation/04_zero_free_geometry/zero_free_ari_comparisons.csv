@@ -1,0 +1,133 @@
+experiment,comparison,model_a,model_b,population,n_ids,ARI,matched_agreement_pct
+C,zero_free_fit_vs_original_restricted,zero_free_kmeans_k2,original_gbm_adj_k3,zero_free,3747,0.01135262522188425,54.81718708299973
+C,zero_free_fit_vs_original_restricted,zero_free_ward_k2,original_gbm_adj_k3,zero_free,3747,0.08993988853894277,73.39204697091006
+C,zero_free_fit_vs_original_restricted,zero_free_kmeans_k3,original_gbm_adj_k3,zero_free,3747,0.03960188523918763,48.99919935948759
+C,zero_free_fit_vs_original_restricted,zero_free_ward_k3,original_gbm_adj_k3,zero_free,3747,0.18675244966279567,69.60234854550306
+C,zero_free_fit_vs_original_restricted,zero_free_kmeans_k4,original_gbm_adj_k3,zero_free,3747,0.01753439461669428,36.85615158793701
+C,zero_free_fit_vs_original_restricted,zero_free_ward_k4,original_gbm_adj_k3,zero_free,3747,0.06063987245735368,44.035228182546035
+C,zero_free_fit_vs_original_restricted,zero_free_kmeans_k5,original_gbm_adj_k3,zero_free,3747,0.010870288808566886,32.87963704296771
+C,zero_free_fit_vs_original_restricted,zero_free_ward_k5,original_gbm_adj_k3,zero_free,3747,0.029251951468156037,34.82786228983187
+D1,full_fit_treatment_vs_original,D1_gbm_adj_f0.65_k3,original_gbm_adj_k3,zero_free,3747,1.0,100.0
+D1,full_fit_treatment_vs_original,D1_gbm_adj_f0.65_k3,original_gbm_adj_k3,zero_containing,2094,1.0,100.0
+D1,full_fit_treatment_vs_original,D1_gbm_adj_f0.65_k3,original_gbm_adj_k3,overall,5841,1.0,100.0
+D1,full_fit_treatment_vs_original,D1_gbm_unadjusted_k3,original_gbm_adj_k3,zero_free,3747,0.15636430357883105,66.18628235922071
+D1,full_fit_treatment_vs_original,D1_gbm_unadjusted_k3,original_gbm_adj_k3,zero_containing,2094,0.8181576863091784,93.98280802292264
+D1,full_fit_treatment_vs_original,D1_gbm_unadjusted_k3,original_gbm_adj_k3,overall,5841,0.39992050145212404,76.15134394795412
+D1,full_fit_treatment_vs_original,D1_gbm_adj_f0.30_k3,original_gbm_adj_k3,zero_free,3747,0.522900854362825,94.18201227648785
+D1,full_fit_treatment_vs_original,D1_gbm_adj_f0.30_k3,original_gbm_adj_k3,zero_containing,2094,0.9946726098385935,99.80897803247373
+D1,full_fit_treatment_vs_original,D1_gbm_adj_f0.30_k3,original_gbm_adj_k3,overall,5841,0.878637387270842,96.19928094504365
+D1,full_fit_treatment_vs_original,D1_gbm_adj_f0.95_k3,original_gbm_adj_k3,zero_free,3747,0.7538616621086072,95.38297304510274
+D1,full_fit_treatment_vs_original,D1_gbm_adj_f0.95_k3,original_gbm_adj_k3,zero_containing,2094,0.9949125614382129,99.80897803247373
+D1,full_fit_treatment_vs_original,D1_gbm_adj_f0.95_k3,original_gbm_adj_k3,overall,5841,0.9042418901788708,96.96969696969697
+D1,full_fit_treatment_vs_original,D1_mult_half_count_k3,original_gbm_adj_k3,zero_free,3747,0.1918281542285658,70.05604483586869
+D1,full_fit_treatment_vs_original,D1_mult_half_count_k3,original_gbm_adj_k3,zero_containing,2094,0.8531187830588863,94.55587392550143
+D1,full_fit_treatment_vs_original,D1_mult_half_count_k3,original_gbm_adj_k3,overall,5841,0.44247083591477715,78.83923985618901
+D1,full_fit_treatment_vs_original,D1_additive_half_count_k3,original_gbm_adj_k3,zero_free,3747,0.26801085653069373,76.1942887643448
+D1,full_fit_treatment_vs_original,D1_additive_half_count_k3,original_gbm_adj_k3,zero_containing,2094,0.9409681190676445,97.65998089780325
+D1,full_fit_treatment_vs_original,D1_additive_half_count_k3,original_gbm_adj_k3,overall,5841,0.550965008014361,83.88974490669406
+D2,zero_free_only_fit_vs_original_restricted,D2_zero_free_kmeans_k3,original_gbm_adj_k3,zero_free,3747,0.03960188523918763,48.99919935948759
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k2,ZF-Ward-k2,zero_free,3747,0.32024752968494224,78.38270616493195
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k2,ZF-KM-k3,zero_free,3747,0.39823802726982105,61.19562316519882
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k2,ZF-Ward-k3,zero_free,3747,0.21401403151639836,64.90525753936483
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k2,ZF-KM-k4,zero_free,3747,0.26478945354817907,49.55964771817454
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k2,ZF-Ward-k4,zero_free,3747,0.2593973128181887,54.12329863891113
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k2,ZF-KM-k5,zero_free,3747,0.19647718369892747,42.54069922604751
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k2,ZF-Ward-k5,zero_free,3747,0.20875778921853289,44.22204430210835
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k2,Original-k3 (restricted),zero_free,3747,0.01135262522188425,54.81718708299973
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k2,D1-gbm_adj_f0.65-k3,zero_free,3747,0.01135262522188425,54.81718708299973
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k2,D1-gbm_unadjusted-k3,zero_free,3747,0.26443915363248444,64.77181745396317
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k2,D1-gbm_adj_f0.30-k3,zero_free,3747,0.0016697823621039604,54.97731518548172
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k2,D1-gbm_adj_f0.95-k3,zero_free,3747,0.026530356381553665,55.37763544168668
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k2,D1-mult_half_count-k3,zero_free,3747,0.20539352725383142,61.435815318921804
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k2,D1-additive_half_count-k3,zero_free,3747,0.14850294360490493,59.94128636242328
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k2,ZF-KM-k3,zero_free,3747,0.18524221417987188,57.32586068855085
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k2,ZF-Ward-k3,zero_free,3747,0.6764030438212832,86.38911128903123
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k2,ZF-KM-k4,zero_free,3747,0.11639034815583445,40.69922604750467
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k2,ZF-Ward-k4,zero_free,3747,0.37558654155904964,60.52842273819056
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k2,ZF-KM-k5,zero_free,3747,0.1016659657574427,36.642647451294366
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k2,ZF-Ward-k5,zero_free,3747,0.29233431782128566,51.50787296503869
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k2,Original-k3 (restricted),zero_free,3747,0.08993988853894277,73.39204697091006
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k2,D1-gbm_adj_f0.65-k3,zero_free,3747,0.08993988853894277,73.39204697091006
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k2,D1-gbm_unadjusted-k3,zero_free,3747,0.26355819357151206,69.62903656258341
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k2,D1-gbm_adj_f0.30-k3,zero_free,3747,0.036299780031539615,73.89911929543635
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k2,D1-gbm_adj_f0.95-k3,zero_free,3747,0.143007214562122,73.63223912463303
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k2,D1-mult_half_count-k3,zero_free,3747,0.26709292693450437,70.24286095543101
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k2,D1-additive_half_count-k3,zero_free,3747,0.264407405246854,72.05764611689351
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k3,ZF-Ward-k3,zero_free,3747,0.2856649783978693,70.29623698959168
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k3,ZF-KM-k4,zero_free,3747,0.5787308880155926,71.7907659460902
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k3,ZF-Ward-k4,zero_free,3747,0.2817020047485083,55.24419535628503
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k3,ZF-KM-k5,zero_free,3747,0.4138568667928312,56.925540432345876
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k3,ZF-Ward-k5,zero_free,3747,0.2555533446029435,49.2660795302909
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k3,Original-k3 (restricted),zero_free,3747,0.03960188523918763,48.99919935948759
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k3,D1-gbm_adj_f0.65-k3,zero_free,3747,0.03960188523918763,48.99919935948759
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k3,D1-gbm_unadjusted-k3,zero_free,3747,0.5061589462935924,81.45182812917
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k3,D1-gbm_adj_f0.30-k3,zero_free,3747,0.011784798202810937,43.207899653055776
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k3,D1-gbm_adj_f0.95-k3,zero_free,3747,0.07048827361042036,53.53616226314385
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k3,D1-mult_half_count-k3,zero_free,3747,0.41614302736047415,77.662129703763
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k3,D1-additive_half_count-k3,zero_free,3747,0.305075533965292,72.05764611689351
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k3,ZF-KM-k4,zero_free,3747,0.1917991668094388,52.81558580197492
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k3,ZF-Ward-k4,zero_free,3747,0.6230094251157999,74.13931144915932
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k3,ZF-KM-k5,zero_free,3747,0.16483172944710692,47.47798238590873
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k3,ZF-Ward-k5,zero_free,3747,0.501857381022615,65.11876167600748
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k3,Original-k3 (restricted),zero_free,3747,0.18675244966279567,69.60234854550306
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k3,D1-gbm_adj_f0.65-k3,zero_free,3747,0.18675244966279567,69.60234854550306
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k3,D1-gbm_unadjusted-k3,zero_free,3747,0.456261599715489,80.14411529223379
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k3,D1-gbm_adj_f0.30-k3,zero_free,3747,0.07384776003225928,64.39818521483853
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k3,D1-gbm_adj_f0.95-k3,zero_free,3747,0.2677438445182822,73.20523085134775
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k3,D1-mult_half_count-k3,zero_free,3747,0.4736219334397044,80.97144382172404
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k3,D1-additive_half_count-k3,zero_free,3747,0.4682849861057127,81.02481985588472
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k4,ZF-Ward-k4,zero_free,3747,0.3028710509459569,64.0245529757139
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k4,ZF-KM-k5,zero_free,3747,0.6223558969984937,75.04670402989058
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k4,ZF-Ward-k5,zero_free,3747,0.2840985886626912,55.05737923672272
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k4,Original-k3 (restricted),zero_free,3747,0.01753439461669428,36.85615158793701
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k4,D1-gbm_adj_f0.65-k3,zero_free,3747,0.01753439461669428,36.85615158793701
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k4,D1-gbm_unadjusted-k3,zero_free,3747,0.4225904844906704,66.80010675206832
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k4,D1-gbm_adj_f0.30-k3,zero_free,3747,0.002810573156963402,31.091539898585534
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k4,D1-gbm_adj_f0.95-k3,zero_free,3747,0.03844432093586148,41.28636242327195
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k4,D1-mult_half_count-k3,zero_free,3747,0.34391133235202676,63.971176941553246
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k4,D1-additive_half_count-k3,zero_free,3747,0.24312161768324572,59.00720576461169
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k4,ZF-KM-k5,zero_free,3747,0.25855964301029366,53.002401921537235
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k4,ZF-Ward-k5,zero_free,3747,0.8508356204675444,87.77688817720843
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k4,Original-k3 (restricted),zero_free,3747,0.06063987245735368,44.035228182546035
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k4,D1-gbm_adj_f0.65-k3,zero_free,3747,0.06063987245735368,44.035228182546035
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k4,D1-gbm_unadjusted-k3,zero_free,3747,0.30907981856596795,60.92874299439551
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k4,D1-gbm_adj_f0.30-k3,zero_free,3747,0.019986645093137478,38.59087269815853
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k4,D1-gbm_adj_f0.95-k3,zero_free,3747,0.09600583312645669,47.824926607953024
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k4,D1-mult_half_count-k3,zero_free,3747,0.2927791179296502,60.07472644782492
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k4,D1-additive_half_count-k3,zero_free,3747,0.25794318603225497,58.820389645049374
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k5,ZF-Ward-k5,zero_free,3747,0.290337690264956,59.540966106218306
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k5,Original-k3 (restricted),zero_free,3747,0.010870288808566886,32.87963704296771
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k5,D1-gbm_adj_f0.65-k3,zero_free,3747,0.010870288808566886,32.87963704296771
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k5,D1-gbm_unadjusted-k3,zero_free,3747,0.31971119587693575,55.91139578329331
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k5,D1-gbm_adj_f0.30-k3,zero_free,3747,0.00013873084683520298,27.24846543901788
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k5,D1-gbm_adj_f0.95-k3,zero_free,3747,0.02941540225695419,37.229783827061645
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k5,D1-mult_half_count-k3,zero_free,3747,0.2897850196174066,55.88470776621297
+pairwise,pairwise_on_zero_free_ids,ZF-KM-k5,D1-additive_half_count-k3,zero_free,3747,0.21400225492019956,52.735521750733916
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k5,Original-k3 (restricted),zero_free,3747,0.029251951468156037,34.82786228983187
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k5,D1-gbm_adj_f0.65-k3,zero_free,3747,0.029251951468156037,34.82786228983187
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k5,D1-gbm_unadjusted-k3,zero_free,3747,0.23595542190300406,50.41366426474513
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k5,D1-gbm_adj_f0.30-k3,zero_free,3747,0.00803954603123598,29.57032292500667
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k5,D1-gbm_adj_f0.95-k3,zero_free,3747,0.051940172832067276,38.75100080064051
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k5,D1-mult_half_count-k3,zero_free,3747,0.2204393610239298,50.680544435548434
+pairwise,pairwise_on_zero_free_ids,ZF-Ward-k5,D1-additive_half_count-k3,zero_free,3747,0.18227979919245985,49.02588737656792
+pairwise,pairwise_on_zero_free_ids,Original-k3 (restricted),D1-gbm_adj_f0.65-k3,zero_free,3747,1.0,100.0
+pairwise,pairwise_on_zero_free_ids,Original-k3 (restricted),D1-gbm_unadjusted-k3,zero_free,3747,0.15636430357883105,66.18628235922071
+pairwise,pairwise_on_zero_free_ids,Original-k3 (restricted),D1-gbm_adj_f0.30-k3,zero_free,3747,0.522900854362825,94.18201227648785
+pairwise,pairwise_on_zero_free_ids,Original-k3 (restricted),D1-gbm_adj_f0.95-k3,zero_free,3747,0.7538616621086072,95.38297304510274
+pairwise,pairwise_on_zero_free_ids,Original-k3 (restricted),D1-mult_half_count-k3,zero_free,3747,0.1918281542285658,70.05604483586869
+pairwise,pairwise_on_zero_free_ids,Original-k3 (restricted),D1-additive_half_count-k3,zero_free,3747,0.26801085653069373,76.1942887643448
+pairwise,pairwise_on_zero_free_ids,D1-gbm_adj_f0.65-k3,D1-gbm_unadjusted-k3,zero_free,3747,0.15636430357883105,66.18628235922071
+pairwise,pairwise_on_zero_free_ids,D1-gbm_adj_f0.65-k3,D1-gbm_adj_f0.30-k3,zero_free,3747,0.522900854362825,94.18201227648785
+pairwise,pairwise_on_zero_free_ids,D1-gbm_adj_f0.65-k3,D1-gbm_adj_f0.95-k3,zero_free,3747,0.7538616621086072,95.38297304510274
+pairwise,pairwise_on_zero_free_ids,D1-gbm_adj_f0.65-k3,D1-mult_half_count-k3,zero_free,3747,0.1918281542285658,70.05604483586869
+pairwise,pairwise_on_zero_free_ids,D1-gbm_adj_f0.65-k3,D1-additive_half_count-k3,zero_free,3747,0.26801085653069373,76.1942887643448
+pairwise,pairwise_on_zero_free_ids,D1-gbm_unadjusted-k3,D1-gbm_adj_f0.30-k3,zero_free,3747,0.058392417940909096,60.3949826527889
+pairwise,pairwise_on_zero_free_ids,D1-gbm_unadjusted-k3,D1-gbm_adj_f0.95-k3,zero_free,3747,0.24185942888201642,70.80330931411795
+pairwise,pairwise_on_zero_free_ids,D1-gbm_unadjusted-k3,D1-mult_half_count-k3,zero_free,3747,0.8532385207254135,95.38297304510274
+pairwise,pairwise_on_zero_free_ids,D1-gbm_unadjusted-k3,D1-additive_half_count-k3,zero_free,3747,0.6901657832736042,89.80517747531358
+pairwise,pairwise_on_zero_free_ids,D1-gbm_adj_f0.30-k3,D1-gbm_adj_f0.95-k3,zero_free,3747,0.35686890363699214,89.56498532159061
+pairwise,pairwise_on_zero_free_ids,D1-gbm_adj_f0.30-k3,D1-mult_half_count-k3,zero_free,3747,0.07292167642822717,64.23805711235656
+pairwise,pairwise_on_zero_free_ids,D1-gbm_adj_f0.30-k3,D1-additive_half_count-k3,zero_free,3747,0.1054942753324295,70.37630104083267
+pairwise,pairwise_on_zero_free_ids,D1-gbm_adj_f0.95-k3,D1-mult_half_count-k3,zero_free,3747,0.2938218659880374,74.67307179076595
+pairwise,pairwise_on_zero_free_ids,D1-gbm_adj_f0.95-k3,D1-additive_half_count-k3,zero_free,3747,0.40046904043623416,80.81131571924206
+pairwise,pairwise_on_zero_free_ids,D1-mult_half_count-k3,D1-additive_half_count-k3,zero_free,3747,0.805263084381431,93.83506805444355

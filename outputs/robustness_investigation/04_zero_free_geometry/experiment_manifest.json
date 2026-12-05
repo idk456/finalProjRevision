@@ -1,0 +1,170 @@
+{
+  "experiment": "04_zero_free_geometry",
+  "generated_utc": "2026-12-05T15:25:11.974412+00:00",
+  "runtime_seconds": 82.2,
+  "repository_commit": "86197d827f14baa22a24b155b5a08d62a56552ac",
+  "dataset": {
+    "path": "data\\CRLA_2025_2026.csv",
+    "sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+    "rows": 6121,
+    "eligible_min_n": 12,
+    "eligible_schools": 5841,
+    "zero_free": 3747,
+    "zero_containing": 2094
+  },
+  "original_assignments": "outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\final\\cluster_assignments.csv",
+  "project_code_imported": {
+    "module": "scripts/crla_clustering_revised_v2.py",
+    "functions": [
+      "prepare_analysis_data",
+      "bayesian_multiplicative_zero_replacement",
+      "clr_transform",
+      "relabel_by_at_grade",
+      "within_cluster_sum_squares",
+      "matched_agreement"
+    ]
+  },
+  "kmeans": {
+    "init": "k-means++",
+    "n_init": 20,
+    "max_iter": 300,
+    "algorithm": "lloyd",
+    "seed": 42
+  },
+  "ilr_basis": "scipy.linalg.helmert(5, full=False) (4x5, orthonormal, rows orthogonal to 1)",
+  "treatments": {
+    "gbm_adj_f0.65": {
+      "kind": "gbm",
+      "adjust": true,
+      "frac": 0.65,
+      "role": "ORIGINAL project model"
+    },
+    "gbm_unadjusted": {
+      "kind": "gbm",
+      "adjust": false,
+      "frac": 0.65,
+      "role": "project's own unadjusted GBM"
+    },
+    "gbm_adj_f0.30": {
+      "kind": "gbm",
+      "adjust": true,
+      "frac": 0.3,
+      "role": "supplementary: tighter cap"
+    },
+    "gbm_adj_f0.95": {
+      "kind": "gbm",
+      "adjust": true,
+      "frac": 0.95,
+      "role": "supplementary: looser cap"
+    },
+    "mult_half_count": {
+      "kind": "mult",
+      "role": "supplementary: simple multiplicative, delta=0.5/n"
+    },
+    "additive_half_count": {
+      "kind": "add",
+      "role": "supplementary: +0.5 count to ALL parts (alters zero-free rows)"
+    }
+  },
+  "reference_treatment": "gbm_adj_f0.65",
+  "note_experiment2": "No Experiment 2 outputs exist in the repository; the project's own adjust=True/False GBM runs are the only pre-existing treatments. The remaining four are supplementary and implemented in this script.",
+  "aitchison_pairs": {
+    "per_stratum": 500000,
+    "strata": [
+      "zero_free__zero_free",
+      "zero_free__zero_containing",
+      "zero_containing__zero_containing"
+    ],
+    "total": 1500000,
+    "seed": 42
+  },
+  "stability": {
+    "seeds_n_init20": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "seeds_n_init1": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119
+    ],
+    "resample_repeats": 30,
+    "resample_fraction": 0.8,
+    "gaussian_reference_reps": 30
+  },
+  "validation": {
+    "n_checks": 51,
+    "all_passed": true
+  },
+  "environment": {
+    "python": "3.14.5",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1"
+  },
+  "outputs": [
+    "aitchison_distance_comparisons.csv",
+    "aitchison_pair_sample_indices.npz",
+    "centroid_displacement.csv",
+    "clr_coordinate_distributions.csv",
+    "clr_replacement_value_repetition.csv",
+    "figures\\fig1_zero_free_silhouette_by_k.png",
+    "figures\\fig2_zero_free_cluster_profiles.png",
+    "figures\\fig3_zero_free_pairwise_ari_heatmap.png",
+    "figures\\fig4a_clr_boxplots_by_band_and_zero_status.png",
+    "figures\\fig4b_clr_density_by_band.png",
+    "figures\\fig4c_clr_histograms_ref_vs_unadjusted.png",
+    "figures\\fig5_pairwise_aitchison_distance_distributions.png",
+    "figures\\fig6_centroid_displacement.png",
+    "figures\\fig7_original_vs_zero_free_assignments.png",
+    "ilr_helmert_basis.csv",
+    "ilr_vs_clr_kmeans_equivalence.csv",
+    "original_cluster_by_exact_zero_pattern.csv",
+    "original_clusters_by_zero_pattern.csv",
+    "original_partition_diagnostics_on_zero_free.csv",
+    "treatment_d1_within_treatment_seed_stability.csv",
+    "treatment_silhouette_by_k_full_sample.csv",
+    "treatment_subset_comparison.csv",
+    "validation_checks.csv",
+    "zero_free_ari_comparisons.csv",
+    "zero_free_assignment_cross_tabs.csv",
+    "zero_free_cluster_profiles.csv",
+    "zero_free_cluster_size_changes_k3.csv",
+    "zero_free_cluster_sizes.csv",
+    "zero_free_k3_profile_differences_matched.csv",
+    "zero_free_kmeans_metrics.csv",
+    "zero_free_kmeans_seed_stability.csv",
+    "zero_free_pairwise_ari_matrix.csv",
+    "zero_free_resampling_stability.csv",
+    "zero_free_sample.csv",
+    "zero_free_silhouette_gaussian_reference.csv",
+    "zero_status_by_region_pct.csv",
+    "zero_status_population_summary.csv"
+  ]
+}

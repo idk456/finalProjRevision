@@ -1,0 +1,121 @@
+{
+  "additive_alters_zero_free": true,
+  "ref_rms_radius": [
+    2.4307311597434467,
+    1.5903647646683319,
+    2.064639202359828
+  ],
+  "ref_intercentroid": [
+    3.398471161848242,
+    5.2786899509795875,
+    3.3128000154726
+  ],
+  "n_checks": 51,
+  "n_zero_free": 3747,
+  "zero_free_metrics": [
+    {
+      "algorithm": "kmeans",
+      "k": 2,
+      "n_schools": 3747,
+      "silhouette": 0.22197628490956298,
+      "wss": 6212.0427005546135,
+      "calinski_harabasz": 1212.9408744993311,
+      "davies_bouldin": 1.6008224149411,
+      "cluster_sizes": "1673|2074",
+      "smallest_cluster_n": 1673,
+      "smallest_cluster_pct": 44.64905257539365,
+      "largest_cluster_pct": 55.35094742460635
+    },
+    {
+      "algorithm": "ward",
+      "k": 2,
+      "n_schools": 3747,
+      "silhouette": 0.17796759417127253,
+      "wss": 6778.791467896321,
+      "calinski_harabasz": 798.4264448280503,
+      "davies_bouldin": 1.7082600795566478,
+      "cluster_sizes": "961|2786",
+      "smallest_cluster_n": 961,
+      "smallest_cluster_pct": 25.647184414198026,
+      "largest_cluster_pct": 74.35281558580198
+    },
+    {
+      "algorithm": "kmeans",
+      "k": 3,
+      "n_schools": 3747,
+      "silhouette": 0.20967627121989435,
+      "wss": 5149.590930281436,
+      "calinski_harabasz": 1117.6274111814612,
+      "davies_bouldin": 1.5096683034665113,
+      "cluster_sizes": "1224|1050|1473",
+      "smallest_cluster_n": 1050,
+      "smallest_cluster_pct": 28.022417934347477,
+      "largest_cluster_pct": 39.31144915932746
+    },
+    {
+      "algorithm": "ward",
+      "k": 3,
+      "n_schools": 3747,
+      "silhouette": 0.1380864540334451,
+      "wss": 5877.079649920333,
+      "calinski_harabasz": 747.5592230487268,
+      "davies_bouldin": 1.6925257410757262,
+      "cluster_sizes": "961|2276|510",
+      "smallest_cluster_n": 510,
+      "smallest_cluster_pct": 13.610888710968775,
+      "largest_cluster_pct": 60.7419268748332
+    },
+    {
+      "algorithm": "kmeans",
+      "k": 4,
+      "n_schools": 3747,
+      "silhouette": 0.20327185077402773,
+      "wss": 4515.570311054738,
+      "calinski_harabasz": 1024.65556260513,
+      "davies_bouldin": 1.4172650572649585,
+      "cluster_sizes": "1035|826|867|1019",
+      "smallest_cluster_n": 826,
+      "smallest_cluster_pct": 22.04430210835335,
+      "largest_cluster_pct": 27.622097678142516
+    },
+    {
+      "algorithm": "ward",
+      "k": 4,
+      "n_schools": 3747,
+      "silhouette": 0.11942069291492546,
+      "wss": 5252.057065443023,
+      "calinski_harabasz": 706.0118002263628,
+      "davies_bouldin": 1.8345926027050996,
+      "cluster_sizes": "961|969|510|1307",
+      "smallest_cluster_n": 510,
+      "smallest_cluster_pct": 13.610888710968775,
+      "largest_cluster_pct": 34.88123832399253
+    },
+    {
+      "algorithm": "kmeans",
+      "k": 5,
+      "n_schools": 3747,
+      "silhouette": 0.18866078859609162,
+      "wss": 4114.482702388933,
+      "calinski_harabasz": 934.3746960916243,
+      "davies_bouldin": 1.3990226048942338,
+      "cluster_sizes": "840|877|792|618|620",
+      "smallest_cluster_n": 618,
+      "smallest_cluster_pct": 16.493194555644518,
+      "largest_cluster_pct": 23.405390979450228
+    },
+    {
+      "algorithm": "ward",
+      "k": 5,
+      "n_schools": 3747,
+      "silhouette": 0.10129147625445174,
+      "wss": 4862.807452280287,
+      "calinski_harabasz": 646.6245583343107,
+      "davies_bouldin": 1.8359819706104878,
+      "cluster_sizes": "961|969|849|510|458",
+      "smallest_cluster_n": 458,
+      "smallest_cluster_pct": 12.223111822791568,
+      "largest_cluster_pct": 25.86068855084067
+    }
+  ]
+}

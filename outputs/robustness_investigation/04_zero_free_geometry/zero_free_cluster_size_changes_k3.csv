@@ -1,0 +1,7 @@
+algorithm,original_n_restricted,original_n_full,zero_free_fit_n,cluster
+kmeans,172,991,1224,1
+kmeans,3383,3580,1050,2
+kmeans,192,1270,1473,3
+ward,172,991,961,1
+ward,3383,3580,2276,2
+ward,192,1270,510,3
