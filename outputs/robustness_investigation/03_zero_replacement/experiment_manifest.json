@@ -1,0 +1,308 @@
+{
+  "experiment": "03_zero_replacement",
+  "generated_utc": "2026-12-05T16:28:51.014646+00:00",
+  "runtime_seconds": 29.7,
+  "command_line": [
+    "scripts/experiment_03_zero_replacement.py",
+    "--original-assignments",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\final\\cluster_assignments.csv"
+  ],
+  "git_commit": "4cd633f1d03cdedafbd71e048ba809ba17e8a136",
+  "python": "3.14.5",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2"
+  },
+  "repository_inspection": {
+    "project_root": "E:\\Data Science\\FinalProjRevision",
+    "dataset": {
+      "path": "E:\\Data Science\\FinalProjRevision\\data\\CRLA_2025_2026.csv",
+      "sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840"
+    },
+    "original_implementation": "E:\\Data Science\\FinalProjRevision\\scripts\\crla_clustering_revised_v2.py",
+    "saved_assignments": {
+      "path": "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\final\\cluster_assignments.csv",
+      "sha256": "2d3e689d0b648e5e8ec2d87995d95275779ce233e2e874c0938b6ab752abfb01"
+    },
+    "environment_files_found": []
+  },
+  "population": {
+    "min_school_size": 12,
+    "eligible": 5841,
+    "zero_containing": 2094,
+    "zero_free": 3747,
+    "zero_components": 2789,
+    "zero_components_by_band_eligible": {
+      "LE": 122,
+      "HE": 1274,
+      "D": 479,
+      "T": 92,
+      "AGL": 822
+    },
+    "zero_schools_by_band_full_dataset": {
+      "LE": 203,
+      "HE": 1458,
+      "D": 603,
+      "T": 145,
+      "AGL": 971
+    }
+  },
+  "kmeans_settings": {
+    "n_clusters": 3,
+    "init": "k-means++",
+    "n_init": 20,
+    "max_iter": 300,
+    "random_state": 42,
+    "algorithm": "lloyd"
+  },
+  "treatments": [
+    {
+      "tid": "A",
+      "family": "A",
+      "description": "Original GBM: adjust=True, frac=0.65, leave-one-out pooled prior",
+      "kind": "gbm",
+      "reference": "loo",
+      "strength_multiplier": 1.0,
+      "frac": 0.65,
+      "adjust": true,
+      "minima_source": "eligible",
+      "pseudocount": 0.0,
+      "note": ""
+    },
+    {
+      "tid": "B",
+      "family": "B",
+      "description": "GBM without cap: adjust=False",
+      "kind": "gbm",
+      "reference": "loo",
+      "strength_multiplier": 1.0,
+      "frac": 0.65,
+      "adjust": false,
+      "minima_source": "eligible",
+      "pseudocount": 0.0,
+      "note": ""
+    },
+    {
+      "tid": "C_pc0.1",
+      "family": "C",
+      "description": "Additive pseudocount 0.1 added to all five counts",
+      "kind": "pseudocount",
+      "reference": "loo",
+      "strength_multiplier": 1.0,
+      "frac": 0.65,
+      "adjust": true,
+      "minima_source": "eligible",
+      "pseudocount": 0.1,
+      "note": "Sensitivity comparator; NOT a Bayesian posterior and NOT a recovered count."
+    },
+    {
+      "tid": "C_pc0.5",
+      "family": "C",
+      "description": "Additive pseudocount 0.5 added to all five counts",
+      "kind": "pseudocount",
+      "reference": "loo",
+      "strength_multiplier": 1.0,
+      "frac": 0.65,
+      "adjust": true,
+      "minima_source": "eligible",
+      "pseudocount": 0.5,
+      "note": "Sensitivity comparator; NOT a Bayesian posterior and NOT a recovered count."
+    },
+    {
+      "tid": "C_pc1.0",
+      "family": "C",
+      "description": "Additive pseudocount 1.0 added to all five counts",
+      "kind": "pseudocount",
+      "reference": "loo",
+      "strength_multiplier": 1.0,
+      "frac": 0.65,
+      "adjust": true,
+      "minima_source": "eligible",
+      "pseudocount": 1.0,
+      "note": "Sensitivity comparator; NOT a Bayesian posterior and NOT a recovered count."
+    },
+    {
+      "tid": "D_c0.5_adj",
+      "family": "D",
+      "description": "GBM prior-strength multiplier c=0.5, adjust=True",
+      "kind": "gbm",
+      "reference": "loo",
+      "strength_multiplier": 0.5,
+      "frac": 0.65,
+      "adjust": true,
+      "minima_source": "eligible",
+      "pseudocount": 0.0,
+      "note": ""
+    },
+    {
+      "tid": "D_c0.5_unadj",
+      "family": "D",
+      "description": "GBM prior-strength multiplier c=0.5, adjust=False",
+      "kind": "gbm",
+      "reference": "loo",
+      "strength_multiplier": 0.5,
+      "frac": 0.65,
+      "adjust": false,
+      "minima_source": "eligible",
+      "pseudocount": 0.0,
+      "note": ""
+    },
+    {
+      "tid": "D_c2.0_adj",
+      "family": "D",
+      "description": "GBM prior-strength multiplier c=2.0, adjust=True",
+      "kind": "gbm",
+      "reference": "loo",
+      "strength_multiplier": 2.0,
+      "frac": 0.65,
+      "adjust": true,
+      "minima_source": "eligible",
+      "pseudocount": 0.0,
+      "note": ""
+    },
+    {
+      "tid": "D_c2.0_unadj",
+      "family": "D",
+      "description": "GBM prior-strength multiplier c=2.0, adjust=False",
+      "kind": "gbm",
+      "reference": "loo",
+      "strength_multiplier": 2.0,
+      "frac": 0.65,
+      "adjust": false,
+      "minima_source": "eligible",
+      "pseudocount": 0.0,
+      "note": ""
+    },
+    {
+      "tid": "E_f0.25",
+      "family": "E",
+      "description": "GBM adjust=True, cap fraction frac=0.25",
+      "kind": "gbm",
+      "reference": "loo",
+      "strength_multiplier": 1.0,
+      "frac": 0.25,
+      "adjust": true,
+      "minima_source": "eligible",
+      "pseudocount": 0.0,
+      "note": ""
+    },
+    {
+      "tid": "E_f0.50",
+      "family": "E",
+      "description": "GBM adjust=True, cap fraction frac=0.50",
+      "kind": "gbm",
+      "reference": "loo",
+      "strength_multiplier": 1.0,
+      "frac": 0.5,
+      "adjust": true,
+      "minima_source": "eligible",
+      "pseudocount": 0.0,
+      "note": ""
+    },
+    {
+      "tid": "E_f0.80",
+      "family": "E",
+      "description": "GBM adjust=True, cap fraction frac=0.80",
+      "kind": "gbm",
+      "reference": "loo",
+      "strength_multiplier": 1.0,
+      "frac": 0.8,
+      "adjust": true,
+      "minima_source": "eligible",
+      "pseudocount": 0.0,
+      "note": ""
+    },
+    {
+      "tid": "E_f1.00",
+      "family": "E",
+      "description": "GBM adjust=True, cap fraction frac=1.00",
+      "kind": "gbm",
+      "reference": "loo",
+      "strength_multiplier": 1.0,
+      "frac": 1.0,
+      "adjust": true,
+      "minima_source": "eligible",
+      "pseudocount": 0.0,
+      "note": "frac=1.00 is outside the original code's 0<frac<1 guard; implemented here independently."
+    },
+    {
+      "tid": "F_full_adj",
+      "family": "F",
+      "description": "Prior pooled from full eligible sample (NOT leave-one-out), adjust=True",
+      "kind": "gbm",
+      "reference": "full",
+      "strength_multiplier": 1.0,
+      "frac": 0.65,
+      "adjust": true,
+      "minima_source": "eligible",
+      "pseudocount": 0.0,
+      "note": "Each replaced school contributes to its own prior (self-inclusion)."
+    },
+    {
+      "tid": "F_full_unadj",
+      "family": "F",
+      "description": "Prior pooled from full eligible sample (NOT leave-one-out), adjust=False",
+      "kind": "gbm",
+      "reference": "full",
+      "strength_multiplier": 1.0,
+      "frac": 0.65,
+      "adjust": false,
+      "minima_source": "eligible",
+      "pseudocount": 0.0,
+      "note": "Each replaced school contributes to its own prior (self-inclusion)."
+    },
+    {
+      "tid": "F_zf_adj",
+      "family": "F",
+      "description": "Prior pooled from original zero-free schools, adjust=True (m_j from eligible sample)",
+      "kind": "gbm",
+      "reference": "zero_free",
+      "strength_multiplier": 1.0,
+      "frac": 0.65,
+      "adjust": true,
+      "minima_source": "eligible",
+      "pseudocount": 0.0,
+      "note": "Reference defined by observed zero status; zero-free schools are not replaced, so no self-inclusion."
+    },
+    {
+      "tid": "F_zf_unadj",
+      "family": "F",
+      "description": "Prior pooled from original zero-free schools, adjust=False",
+      "kind": "gbm",
+      "reference": "zero_free",
+      "strength_multiplier": 1.0,
+      "frac": 0.65,
+      "adjust": false,
+      "minima_source": "eligible",
+      "pseudocount": 0.0,
+      "note": "Reference defined by observed zero status."
+    },
+    {
+      "tid": "F_zf_adj_refmin",
+      "family": "F",
+      "description": "Zero-free prior AND m_j taken from zero-free reference, adjust=True",
+      "kind": "gbm",
+      "reference": "zero_free",
+      "strength_multiplier": 1.0,
+      "frac": 0.65,
+      "adjust": true,
+      "minima_source": "reference",
+      "pseudocount": 0.0,
+      "note": "Changes two things at once (prior and cap minima); labeled as a joint reference assumption."
+    }
+  ],
+  "treatments_failed": {},
+  "reproduction_all_passed": true,
+  "validation_checks_run": 174,
+  "validation_all_passed": true,
+  "notes": [
+    "ARI measures partition agreement, not accuracy.",
+    "Replacement values are analytical estimates, not recovered counts.",
+    "No treatment was selected on the basis of agreement with the original model.",
+    "Zero-containing/zero-free subsets are defined from the ORIGINAL raw counts only."
+  ]
+}

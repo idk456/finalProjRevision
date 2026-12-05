@@ -1,0 +1,17 @@
+check,observed,expected,passed,note
+zero components,2789,2789,True,
+components reaching cap,2731,2731,True,
+uncapped components,58,58,True,
+cap rate %,97.92,97.92,True,
+independent impl. vs original module (A) max|diff|,5.55e-17,<1e-12,True,Own implementation vs scripts/crla_clustering_revised_v2.py
+independent impl. vs original module (B) max|diff|,1.11e-16,<1e-12,True,
+original posterior == t*s/(n+s) == alpha/(n+s),verified by construction in gbm_replace,identity,True,"alpha_ij = s_i t_ij, u = alpha/(n+s) = t s/(n+s); original code uses posterior = t*(s/(n+s))"
+uncapped posterior vs original diagnostics max|diff|,1.39e-17,<1e-12,True,
+saved assignments aligned to school IDs,True,True,True,
+Treatment A ARI vs saved original assignments,1.0,1.0,True,
+Treatment A cluster sizes,"[991, 1270, 3580]","[991, 1270, 3580]",True,
+ARI A vs B (overall),0.3999,0.3999,True,
+ARI A vs B (zero_containing),0.8182,0.8182,True,
+ARI A vs B (zero_free),0.1564,0.1564,True,
+matches saved gbm_adjust_sensitivity_clustering.csv (overall ARI),0.399921,0.399921,True,outputs\crla_clustering_results\gbm_adjusted\run_20261205_185110\tables\gbm_adjust_sensitivity_clustering.csv
+"saved presented-cluster sizes (C1,C2,C3)","[991, 3580, 1270]","[991, 3580, 1270]",True,

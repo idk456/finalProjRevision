@@ -1,0 +1,175 @@
+treatment,check,passed,detail
+A,school_ids_preserved_and_ordered,True,
+A,five_components_per_school,True,"(5841, 5)"
+A,all_components_positive,True,min=1.220e-03
+A,rows_sum_to_one,True,max_dev=2.22e-16
+A,clr_rows_sum_to_zero,True,max_abs_sum=4.44e-15
+A,no_nonfinite_or_missing,True,
+A,assignment_alignment,True,n=5841
+A,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+A,zero_free_schools_unchanged,True,
+A,replaced_components_positive,True,
+B,school_ids_preserved_and_ordered,True,
+B,five_components_per_school,True,"(5841, 5)"
+B,all_components_positive,True,min=1.220e-03
+B,rows_sum_to_one,True,max_dev=2.22e-16
+B,clr_rows_sum_to_zero,True,max_abs_sum=3.55e-15
+B,no_nonfinite_or_missing,True,
+B,assignment_alignment,True,n=5841
+B,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+B,zero_free_schools_unchanged,True,
+B,replaced_components_positive,True,
+C_pc0.1,school_ids_preserved_and_ordered,True,
+C_pc0.1,five_components_per_school,True,"(5841, 5)"
+C_pc0.1,all_components_positive,True,min=2.103e-04
+C_pc0.1,rows_sum_to_one,True,max_dev=5.55e-16
+C_pc0.1,clr_rows_sum_to_zero,True,max_abs_sum=4.00e-15
+C_pc0.1,no_nonfinite_or_missing,True,
+C_pc0.1,assignment_alignment,True,n=5841
+C_pc0.1,pseudocount_ratio_check_skipped_by_design,True,pseudocounts change nonzero ratios; ratio preservation intentionally not asserted
+C_pc0.5,school_ids_preserved_and_ordered,True,
+C_pc0.5,five_components_per_school,True,"(5841, 5)"
+C_pc0.5,all_components_positive,True,min=1.047e-03
+C_pc0.5,rows_sum_to_one,True,max_dev=2.22e-16
+C_pc0.5,clr_rows_sum_to_zero,True,max_abs_sum=3.55e-15
+C_pc0.5,no_nonfinite_or_missing,True,
+C_pc0.5,assignment_alignment,True,n=5841
+C_pc0.5,pseudocount_ratio_check_skipped_by_design,True,pseudocounts change nonzero ratios; ratio preservation intentionally not asserted
+C_pc1.0,school_ids_preserved_and_ordered,True,
+C_pc1.0,five_components_per_school,True,"(5841, 5)"
+C_pc1.0,all_components_positive,True,min=2.083e-03
+C_pc1.0,rows_sum_to_one,True,max_dev=2.22e-16
+C_pc1.0,clr_rows_sum_to_zero,True,max_abs_sum=3.55e-15
+C_pc1.0,no_nonfinite_or_missing,True,
+C_pc1.0,assignment_alignment,True,n=5841
+C_pc1.0,pseudocount_ratio_check_skipped_by_design,True,pseudocounts change nonzero ratios; ratio preservation intentionally not asserted
+D_c0.5_adj,school_ids_preserved_and_ordered,True,
+D_c0.5_adj,five_components_per_school,True,"(5841, 5)"
+D_c0.5_adj,all_components_positive,True,min=6.138e-04
+D_c0.5_adj,rows_sum_to_one,True,max_dev=2.22e-16
+D_c0.5_adj,clr_rows_sum_to_zero,True,max_abs_sum=4.44e-15
+D_c0.5_adj,no_nonfinite_or_missing,True,
+D_c0.5_adj,assignment_alignment,True,n=5841
+D_c0.5_adj,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+D_c0.5_adj,zero_free_schools_unchanged,True,
+D_c0.5_adj,replaced_components_positive,True,
+D_c0.5_unadj,school_ids_preserved_and_ordered,True,
+D_c0.5_unadj,five_components_per_school,True,"(5841, 5)"
+D_c0.5_unadj,all_components_positive,True,min=6.138e-04
+D_c0.5_unadj,rows_sum_to_one,True,max_dev=2.22e-16
+D_c0.5_unadj,clr_rows_sum_to_zero,True,max_abs_sum=3.55e-15
+D_c0.5_unadj,no_nonfinite_or_missing,True,
+D_c0.5_unadj,assignment_alignment,True,n=5841
+D_c0.5_unadj,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+D_c0.5_unadj,zero_free_schools_unchanged,True,
+D_c0.5_unadj,replaced_components_positive,True,
+D_c2.0_adj,school_ids_preserved_and_ordered,True,
+D_c2.0_adj,five_components_per_school,True,"(5841, 5)"
+D_c2.0_adj,all_components_positive,True,min=1.884e-03
+D_c2.0_adj,rows_sum_to_one,True,max_dev=2.22e-16
+D_c2.0_adj,clr_rows_sum_to_zero,True,max_abs_sum=4.44e-15
+D_c2.0_adj,no_nonfinite_or_missing,True,
+D_c2.0_adj,assignment_alignment,True,n=5841
+D_c2.0_adj,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+D_c2.0_adj,zero_free_schools_unchanged,True,
+D_c2.0_adj,replaced_components_positive,True,
+D_c2.0_unadj,school_ids_preserved_and_ordered,True,
+D_c2.0_unadj,five_components_per_school,True,"(5841, 5)"
+D_c2.0_unadj,all_components_positive,True,min=2.411e-03
+D_c2.0_unadj,rows_sum_to_one,True,max_dev=3.33e-16
+D_c2.0_unadj,clr_rows_sum_to_zero,True,max_abs_sum=3.55e-15
+D_c2.0_unadj,no_nonfinite_or_missing,True,
+D_c2.0_unadj,assignment_alignment,True,n=5841
+D_c2.0_unadj,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+D_c2.0_unadj,zero_free_schools_unchanged,True,
+D_c2.0_unadj,replaced_components_positive,True,
+E_f0.25,school_ids_preserved_and_ordered,True,
+E_f0.25,five_components_per_school,True,"(5841, 5)"
+E_f0.25,all_components_positive,True,min=7.246e-04
+E_f0.25,rows_sum_to_one,True,max_dev=2.22e-16
+E_f0.25,clr_rows_sum_to_zero,True,max_abs_sum=5.77e-15
+E_f0.25,no_nonfinite_or_missing,True,
+E_f0.25,assignment_alignment,True,n=5841
+E_f0.25,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+E_f0.25,zero_free_schools_unchanged,True,
+E_f0.25,replaced_components_positive,True,
+E_f0.50,school_ids_preserved_and_ordered,True,
+E_f0.50,five_components_per_school,True,"(5841, 5)"
+E_f0.50,all_components_positive,True,min=1.220e-03
+E_f0.50,rows_sum_to_one,True,max_dev=2.22e-16
+E_f0.50,clr_rows_sum_to_zero,True,max_abs_sum=5.77e-15
+E_f0.50,no_nonfinite_or_missing,True,
+E_f0.50,assignment_alignment,True,n=5841
+E_f0.50,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+E_f0.50,zero_free_schools_unchanged,True,
+E_f0.50,replaced_components_positive,True,
+E_f0.80,school_ids_preserved_and_ordered,True,
+E_f0.80,five_components_per_school,True,"(5841, 5)"
+E_f0.80,all_components_positive,True,min=1.220e-03
+E_f0.80,rows_sum_to_one,True,max_dev=2.22e-16
+E_f0.80,clr_rows_sum_to_zero,True,max_abs_sum=4.00e-15
+E_f0.80,no_nonfinite_or_missing,True,
+E_f0.80,assignment_alignment,True,n=5841
+E_f0.80,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+E_f0.80,zero_free_schools_unchanged,True,
+E_f0.80,replaced_components_positive,True,
+E_f1.00,school_ids_preserved_and_ordered,True,
+E_f1.00,five_components_per_school,True,"(5841, 5)"
+E_f1.00,all_components_positive,True,min=1.220e-03
+E_f1.00,rows_sum_to_one,True,max_dev=2.22e-16
+E_f1.00,clr_rows_sum_to_zero,True,max_abs_sum=4.00e-15
+E_f1.00,no_nonfinite_or_missing,True,
+E_f1.00,assignment_alignment,True,n=5841
+E_f1.00,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+E_f1.00,zero_free_schools_unchanged,True,
+E_f1.00,replaced_components_positive,True,
+F_full_adj,school_ids_preserved_and_ordered,True,
+F_full_adj,five_components_per_school,True,"(5841, 5)"
+F_full_adj,all_components_positive,True,min=1.219e-03
+F_full_adj,rows_sum_to_one,True,max_dev=2.22e-16
+F_full_adj,clr_rows_sum_to_zero,True,max_abs_sum=4.44e-15
+F_full_adj,no_nonfinite_or_missing,True,
+F_full_adj,assignment_alignment,True,n=5841
+F_full_adj,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+F_full_adj,zero_free_schools_unchanged,True,
+F_full_adj,replaced_components_positive,True,
+F_full_unadj,school_ids_preserved_and_ordered,True,
+F_full_unadj,five_components_per_school,True,"(5841, 5)"
+F_full_unadj,all_components_positive,True,min=1.219e-03
+F_full_unadj,rows_sum_to_one,True,max_dev=2.22e-16
+F_full_unadj,clr_rows_sum_to_zero,True,max_abs_sum=3.55e-15
+F_full_unadj,no_nonfinite_or_missing,True,
+F_full_unadj,assignment_alignment,True,n=5841
+F_full_unadj,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+F_full_unadj,zero_free_schools_unchanged,True,
+F_full_unadj,replaced_components_positive,True,
+F_zf_adj,school_ids_preserved_and_ordered,True,
+F_zf_adj,five_components_per_school,True,"(5841, 5)"
+F_zf_adj,all_components_positive,True,min=1.308e-03
+F_zf_adj,rows_sum_to_one,True,max_dev=2.22e-16
+F_zf_adj,clr_rows_sum_to_zero,True,max_abs_sum=4.44e-15
+F_zf_adj,no_nonfinite_or_missing,True,
+F_zf_adj,assignment_alignment,True,n=5841
+F_zf_adj,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+F_zf_adj,zero_free_schools_unchanged,True,
+F_zf_adj,replaced_components_positive,True,
+F_zf_unadj,school_ids_preserved_and_ordered,True,
+F_zf_unadj,five_components_per_school,True,"(5841, 5)"
+F_zf_unadj,all_components_positive,True,min=1.308e-03
+F_zf_unadj,rows_sum_to_one,True,max_dev=2.22e-16
+F_zf_unadj,clr_rows_sum_to_zero,True,max_abs_sum=3.55e-15
+F_zf_unadj,no_nonfinite_or_missing,True,
+F_zf_unadj,assignment_alignment,True,n=5841
+F_zf_unadj,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+F_zf_unadj,zero_free_schools_unchanged,True,
+F_zf_unadj,replaced_components_positive,True,
+F_zf_adj_refmin,school_ids_preserved_and_ordered,True,
+F_zf_adj_refmin,five_components_per_school,True,"(5841, 5)"
+F_zf_adj_refmin,all_components_positive,True,min=1.308e-03
+F_zf_adj_refmin,rows_sum_to_one,True,max_dev=2.22e-16
+F_zf_adj_refmin,clr_rows_sum_to_zero,True,max_abs_sum=4.44e-15
+F_zf_adj_refmin,no_nonfinite_or_missing,True,
+F_zf_adj_refmin,assignment_alignment,True,n=5841
+F_zf_adj_refmin,nonzero_component_ratios_preserved,True,max_rel_dev=2.22e-16
+F_zf_adj_refmin,zero_free_schools_unchanged,True,
+F_zf_adj_refmin,replaced_components_positive,True,

@@ -1,0 +1,75 @@
+00:28:21 | INFO    | Experiment 03 started; output directory: E:\Data Science\FinalProjRevision\outputs\robustness_investigation\03_zero_replacement
+00:28:21 | INFO    | Repository inspection: {
+ "project_root": "E:\\Data Science\\FinalProjRevision",
+ "dataset": {
+  "path": "E:\\Data Science\\FinalProjRevision\\data\\CRLA_2025_2026.csv",
+  "sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840"
+ },
+ "original_implementation": "E:\\Data Science\\FinalProjRevision\\scripts\\crla_clustering_revised_v2.py",
+ "saved_assignments": {
+  "path": "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\final\\cluster_assignments.csv",
+  "sha256": "2d3e689d0b648e5e8ec2d87995d95275779ce233e2e874c0938b6ab752abfb01"
+ },
+ "environment_files_found": []
+}
+00:28:21 | WARNING | No pre-existing dependency file in repo; this experiment adds requirements.txt at the repo root.
+00:28:21 | INFO    | Full dataset: 6121 rows, 51 columns
+00:28:21 | INFO    | Population verified: {'eligible': 5841, 'zero_containing': 2094, 'zero_free': 3747, 'zero_components': 2789}
+00:28:21 | INFO    | Eligible-sample zero components by band: {'LE': 122, 'HE': 1274, 'D': 479, 'T': 92, 'AGL': 822}  (full dataset: {'LE': 203, 'HE': 1458, 'D': 603, 'T': 145, 'AGL': 971})
+00:28:21 | INFO    | Treatment A                Original GBM: adjust=True, frac=0.65, leave-one-out pooled prior
+00:28:22 | INFO    | Treatment B                GBM without cap: adjust=False
+00:28:22 | INFO    | Treatment C_pc0.1          Additive pseudocount 0.1 added to all five counts
+00:28:22 | INFO    | Treatment C_pc0.5          Additive pseudocount 0.5 added to all five counts
+00:28:22 | INFO    | Treatment C_pc1.0          Additive pseudocount 1.0 added to all five counts
+00:28:22 | INFO    | Treatment D_c0.5_adj       GBM prior-strength multiplier c=0.5, adjust=True
+00:28:22 | INFO    | Treatment D_c0.5_unadj     GBM prior-strength multiplier c=0.5, adjust=False
+00:28:22 | INFO    | Treatment D_c2.0_adj       GBM prior-strength multiplier c=2.0, adjust=True
+00:28:22 | INFO    | Treatment D_c2.0_unadj     GBM prior-strength multiplier c=2.0, adjust=False
+00:28:22 | INFO    | Treatment E_f0.25          GBM adjust=True, cap fraction frac=0.25
+00:28:23 | INFO    | Treatment E_f0.50          GBM adjust=True, cap fraction frac=0.50
+00:28:23 | INFO    | Treatment E_f0.80          GBM adjust=True, cap fraction frac=0.80
+00:28:23 | INFO    | Treatment E_f1.00          GBM adjust=True, cap fraction frac=1.00
+00:28:23 | INFO    | Treatment F_full_adj       Prior pooled from full eligible sample (NOT leave-one-out), adjust=True
+00:28:23 | INFO    | Treatment F_full_unadj     Prior pooled from full eligible sample (NOT leave-one-out), adjust=False
+00:28:23 | INFO    | Treatment F_zf_adj         Prior pooled from original zero-free schools, adjust=True (m_j from eligible sample)
+00:28:23 | INFO    | Treatment F_zf_unadj       Prior pooled from original zero-free schools, adjust=False
+00:28:24 | INFO    | Treatment F_zf_adj_refmin  Zero-free prior AND m_j taken from zero-free reference, adjust=True
+00:28:24 | INFO    | [reproduction] zero components                                         observed=2789 expected=2789 -> OK
+00:28:24 | INFO    | [reproduction] components reaching cap                                 observed=2731 expected=2731 -> OK
+00:28:24 | INFO    | [reproduction] uncapped components                                     observed=58 expected=58 -> OK
+00:28:24 | INFO    | [reproduction] cap rate %                                              observed=97.92 expected=97.92 -> OK
+00:28:24 | INFO    | [reproduction] independent impl. vs original module (A) max|diff|      observed=5.55e-17 expected=<1e-12 -> OK
+00:28:24 | INFO    | [reproduction] independent impl. vs original module (B) max|diff|      observed=1.11e-16 expected=<1e-12 -> OK
+00:28:24 | INFO    | [reproduction] original posterior == t*s/(n+s) == alpha/(n+s)          observed=verified by construction in gbm_replace expected=identity -> OK
+00:28:24 | INFO    | [reproduction] uncapped posterior vs original diagnostics max|diff|    observed=1.39e-17 expected=<1e-12 -> OK
+00:28:24 | INFO    | [reproduction] saved assignments aligned to school IDs                 observed=True expected=True -> OK
+00:28:24 | INFO    | [reproduction] Treatment A ARI vs saved original assignments           observed=1.0 expected=1.0 -> OK
+00:28:24 | INFO    | [reproduction] Treatment A cluster sizes                               observed=[991, 1270, 3580] expected=[991, 1270, 3580] -> OK
+00:28:24 | INFO    | [reproduction] ARI A vs B (overall)                                    observed=0.3999 expected=0.3999 -> OK
+00:28:24 | INFO    | [reproduction] ARI A vs B (zero_containing)                            observed=0.8182 expected=0.8182 -> OK
+00:28:24 | INFO    | [reproduction] ARI A vs B (zero_free)                                  observed=0.1564 expected=0.1564 -> OK
+00:28:24 | INFO    | [reproduction] matches saved gbm_adjust_sensitivity_clustering.csv (overall ARI) observed=0.399921 expected=0.399921 -> OK
+00:28:24 | INFO    | [reproduction] saved presented-cluster sizes (C1,C2,C3)                observed=[991, 3580, 1270] expected=[991, 3580, 1270] -> OK
+00:28:24 | INFO    | wrote reproduction_checks.csv (16 rows)
+00:28:38 | INFO    | wrote replacement_comparison.csv (18 rows)
+00:28:38 | INFO    | wrote pairwise_ari_matrix.csv
+00:28:39 | INFO    | wrote zero_group_ari_comparison.csv (54 rows)
+00:28:39 | INFO    | wrote reassignment_by_size_and_zero_status.csv (108 rows)
+00:28:39 | INFO    | wrote cluster_size_comparison.csv (54 rows)
+00:28:39 | INFO    | wrote cluster_profile_comparison.csv (54 rows)
+00:28:39 | INFO    | wrote replacement_comparison.csv (18 rows)
+00:28:39 | INFO    | wrote cluster_zero_composition_by_treatment.csv (54 rows)
+00:28:39 | INFO    | wrote replacement_value_distributions.csv (180 rows)
+00:28:39 | INFO    | wrote prior_strength_comparison.csv (6 rows)
+00:28:39 | INFO    | wrote cap_fraction_comparison.csv (5 rows)
+00:28:39 | INFO    | wrote prior_reference_comparison.csv (7 rows)
+00:28:39 | INFO    | wrote replacement_parameter_sensitivity.csv (14 rows)
+00:28:39 | INFO    | wrote gbm_cap_diagnostics_treatment_A.csv (5 rows)
+00:28:39 | INFO    | wrote gbm_cap_diagnostics_by_school_size_treatment_A.csv (3 rows)
+00:28:45 | INFO    | wrote within_treatment_seed_stability.csv (18 rows)
+00:28:45 | INFO    | Seed-stability noise floor (min ARI vs own seed-42 solution): 0.9890
+00:28:45 | INFO    | wrote school_assignments_all_treatments.csv (5841 rows)
+00:28:45 | INFO    | wrote validation_checks.csv (174 rows)
+00:28:51 | INFO    | figures written to E:\Data Science\FinalProjRevision\outputs\robustness_investigation\03_zero_replacement\figures
+00:28:51 | INFO    | wrote experiment_manifest.json
+00:28:51 | INFO    | Done in 29.8s. Failed treatments: none
