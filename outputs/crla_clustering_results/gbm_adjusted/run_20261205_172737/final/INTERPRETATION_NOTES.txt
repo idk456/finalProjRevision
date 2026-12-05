@@ -1,0 +1,9 @@
+Interpretation notes
+--------------------
+* Cluster labels are ordered by ascending mean At Grade Level share FOR PRESENTATION ONLY.
+  The ordering is not a ranking of school quality.
+* Unweighted school-level means/medians are the primary descriptive results (the school is the
+  unit of analysis). Pooled student-count profiles are supplementary and student-weighted.
+* Regional tables are descriptive. They do not show that region causes a literacy profile;
+  region is entangled with school size, language and unequal retention under the n >= 12 rule.
+* Silhouette values from different native feature spaces are not directly comparable.

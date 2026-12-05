@@ -1,0 +1,4 @@
+cluster_a,cluster_b,max_abs_band_difference_pp,band_with_max_difference,centroid_distance_clr
+1,2,15.08248705323036,at_grade_level,3.398471161848242
+1,3,22.572994919024424,at_grade_level,5.2786899509795875
+2,3,12.398701568377279,high_emerging,3.3128000154726
