@@ -1,0 +1,196 @@
+Loading CRLA dataset...
+Dataset shape: (6121, 51)
+Python 3.14.4 / pandas 3.1.2 / NumPy 2.5.5 / SciPy 1.18.1 / scikit-learn 1.9.1
+GBM settings: adjust=True, frac=0.65
+
+Running data-quality checks...
+Detected school-wide feature scale: 0-1 proportions
+                                                    check       result                                                                     notes
+                                                     rows 6.121000e+03                                                                          
+                                                  columns 5.100000e+01                                                                          
+                                            missing_cells 0.000000e+00                                                                          
+                                     duplicate_school_ids 0.000000e+00                                                                          
+                             schools_below_10_test_takers 2.020000e+02                                                                          
+                             schools_below_20_test_takers 7.140000e+02                                                                          
+                                         distinct_regions 5.000000e+00 Expected 5: ['CAR', 'Region I', 'Region III', 'Region IX', 'Region VIII']
+                     schoolwide_band_count_sum_mismatches 0.000000e+00                 Five school-wide band counts compared with n_test_takers.
+          schoolwide_percentage_rows_outside_expected_sum 0.000000e+00                          Expected row sum approximately 1 before closure.
+ max_abs_difference_supplied_vs_count_derived_proportions 3.330669e-16               Supplied school percentages vs band counts / n_test_takers.
+            mother_tongue_sum_vs_n_test_takers_mismatches 7.640000e+02                              Diagnostic only; not used to filter schools.
+          Grade 1 Mother Tongue_band_count_sum_mismatches 0.000000e+00                                                                          
+                        Grade 1 Mother Tongue_zero_totals 3.100000e+01                                                                          
+Grade 1 Mother Tongue_zero_total_with_positive_band_count 0.000000e+00                                                                          
+          Grade 2 Mother Tongue_band_count_sum_mismatches 0.000000e+00                                                                          
+                        Grade 2 Mother Tongue_zero_totals 6.100000e+01                                                                          
+Grade 2 Mother Tongue_zero_total_with_positive_band_count 0.000000e+00                                                                          
+               Grade 2 Filipino_band_count_sum_mismatches 0.000000e+00                                                                          
+                             Grade 2 Filipino_zero_totals 2.500000e+01                                                                          
+     Grade 2 Filipino_zero_total_with_positive_band_count 0.000000e+00                                                                          
+          Grade 3 Mother Tongue_band_count_sum_mismatches 0.000000e+00                                                                          
+                        Grade 3 Mother Tongue_zero_totals 2.010000e+02                                                                          
+Grade 3 Mother Tongue_zero_total_with_positive_band_count 0.000000e+00                                                                          
+               Grade 3 Filipino_band_count_sum_mismatches 0.000000e+00                                                                          
+                             Grade 3 Filipino_zero_totals 6.500000e+01                                                                          
+     Grade 3 Filipino_zero_total_with_positive_band_count 0.000000e+00                                                                          
+                Grade 3 English_band_count_sum_mismatches 0.000000e+00                                                                          
+                              Grade 3 English_zero_totals 2.030000e+02                                                                          
+      Grade 3 English_zero_total_with_positive_band_count 0.000000e+00                                                                          
+   unique_schools_with_at_least_one_zero_assessment_block 3.950000e+02                                                                          
+                schools_with_all_three_grade3_blocks_zero 6.000000e+01                                                                          
+
+Retention by region under the n >= 12 rule:
+             total_schools  retained_schools  excluded_schools  pct_excluded
+region                                                                      
+CAR                    772               663               109         14.12
+Region I              1131              1104                27          2.39
+Region III            1384              1378                 6          0.43
+Region IX              810               797                13          1.60
+Region VIII           2024              1899               125          6.18
+Total                 6121              5841               280          4.57
+
+Primary sample: 5,841 schools (n_test_takers >= 12); excluded: 280
+
+Zero-valued school-wide band counts in primary sample:
+school_low_emerging_total       122
+school_high_emerging_total     1274
+school_developing_total         479
+school_transitioning_total       92
+school_at_grade_level_total     822
+Schools with at least one zero: 2094
+
+GBM cap summary (this run):
+ zero_schools  zero_components  components_exceeding_column_min  components_adjusted  pct_components_adjusted
+         2094             2789                             2731                 2731                    97.92
+                zero_components  exceeds_column_min  adjusted  column_min_positive_pct  cap_value_pct  pct_exceeding_column_min  pct_adjusted
+band                                                                                                                                         
+low_emerging                122                 122       122                    0.503          0.327                   100.000       100.000
+high_emerging              1274                1231      1231                    0.297          0.193                    96.625        96.625
+developing                  479                 466       466                    0.559          0.363                    97.286        97.286
+transitioning                92                  91        91                    1.195          0.777                    98.913        98.913
+at_grade_level              822                 821       821                    0.290          0.188                    99.878        99.878
+Max |CLR row sum| (should be ~0): 4.440892098500626e-15
+
+GBM cap summary (overall):
+ zero_schools  zero_components  components_exceeding_column_min  components_adjusted  pct_components_adjusted
+         2094             2789                             2731                 2731                    97.92
+
+Median replacement mass by school size (as run vs uncapped):
+            zero_schools  zero_components  median_mass_as_run_pct  median_mass_uncapped_pct
+size_group                                                                                 
+<=20                 421              680                   0.363                     5.198
+21-50                978             1305                   0.193                     2.091
+>50                  695              804                   0.193                     0.839
+
+Partition change, adjust=True vs adjust=False:
+     model  k  ari_adjust_true_vs_false  matched_agreement_all  ari_zero_containing_schools  ari_zero_free_schools  silhouette_clr_adjust_true  silhouette_clr_adjust_false cluster_sizes_adjust_true cluster_sizes_adjust_false
+kmeans_clr  3                    0.3999                 0.7615                       0.8182                 0.1564                      0.4014                       0.2273             3580|1270|991             2281|1807|1753
+kmeans_clr  5                    0.2283                 0.5513                       0.4669                 0.0810                      0.4055                       0.2050      3478|939|782|394|248     1567|1223|1165|976|910
+  ward_clr  3                    0.1265                 0.5994                       0.4216                 0.0023                      0.4044                       0.1474             4007|1019|815             2635|2006|1200
+  ward_clr  5                    0.2449                 0.5223                       0.5132                 0.0957                      0.2248                       0.1358    2166|1841|1019|615|200    2006|1200|1094|1047|494
+
+Unsupervised development/holdout split: 4,672 development, 1,169 holdout schools
+Development GBM prior = leave-one-out; holdout prior = development schools.
+Building Ward linkage tree on development data...
+
+Tuning baseline_kmeans_at_grade...
+  k=2: dev silhouette native/CLR = 0.6042/0.1414; holdout = 0.6073/0.1332
+  k=3: dev silhouette native/CLR = 0.5872/0.0985; holdout = 0.5766/0.0875
+  k=4: dev silhouette native/CLR = 0.5807/0.0615; holdout = 0.5616/0.0453
+  k=5: dev silhouette native/CLR = 0.5726/0.0349; holdout = 0.5629/0.0274
+  k=6: dev silhouette native/CLR = 0.5636/0.0222; holdout = 0.5609/0.0161
+  k=7: dev silhouette native/CLR = 0.5710/0.0202; holdout = 0.5675/0.0119
+  k=8: dev silhouette native/CLR = 0.5661/0.0120; holdout = 0.5696/0.0063
+
+Tuning kmeans_clr...
+  k=2: dev silhouette native/CLR = 0.3783/0.3783; holdout = 0.3751/0.3751
+  k=3: dev silhouette native/CLR = 0.3724/0.3724; holdout = 0.3740/0.3740
+  k=4: dev silhouette native/CLR = 0.3639/0.3639; holdout = 0.3680/0.3680
+  k=5: dev silhouette native/CLR = 0.3766/0.3766; holdout = 0.3792/0.3792
+  k=6: dev silhouette native/CLR = 0.3137/0.3137; holdout = 0.3097/0.3097
+  k=7: dev silhouette native/CLR = 0.2690/0.2690; holdout = 0.2660/0.2660
+  k=8: dev silhouette native/CLR = 0.2631/0.2631; holdout = 0.2644/0.2644
+
+Tuning ward_clr...
+  k=2: dev silhouette native/CLR = 0.3896/0.3896; holdout = 0.3864/0.3864
+  k=3: dev silhouette native/CLR = 0.3881/0.3881; holdout = 0.3906/0.3906
+  k=4: dev silhouette native/CLR = 0.3403/0.3403; holdout = 0.3387/0.3387
+  k=5: dev silhouette native/CLR = 0.3461/0.3461; holdout = 0.3453/0.3453
+  k=6: dev silhouette native/CLR = 0.2323/0.2323; holdout = 0.2512/0.2512
+  k=7: dev silhouette native/CLR = 0.2409/0.2409; holdout = 0.2685/0.2685
+  k=8: dev silhouette native/CLR = 0.2111/0.2111; holdout = 0.2519/0.2519
+
+Development and holdout comparison:
+                   model  k  development_silhouette_native  development_silhouette_clr  development_wss_native  development_wss_clr  development_smallest_cluster_n  development_largest_cluster_n  development_smallest_cluster_pct  development_largest_cluster_pct  development_number_of_clusters  holdout_silhouette_native  holdout_silhouette_clr  holdout_wss_native  holdout_wss_clr  holdout_smallest_cluster_n  holdout_largest_cluster_n  holdout_smallest_cluster_pct  holdout_largest_cluster_pct  holdout_number_of_clusters
+baseline_kmeans_at_grade  2                         0.6042                      0.1414                 29.0360           26234.0479                            1416                           3256                           30.3082                          69.6918                               2                     0.6073                  0.1332              6.3254        6640.9723                         344                        825                       29.4269                      70.5731                           2
+baseline_kmeans_at_grade  3                         0.5872                      0.0985                 15.1140           24057.1429                             523                           2363                           11.1943                          50.5779                               3                     0.5766                  0.0875              3.1965        6098.6021                         120                        601                       10.2652                      51.4115                           3
+baseline_kmeans_at_grade  4                         0.5807                      0.0615                  8.9020           23201.0583                             136                           1981                            2.9110                          42.4015                               4                     0.5616                  0.0453              2.0205        5869.6674                          36                        508                        3.0796                      43.4559                           4
+baseline_kmeans_at_grade  5                         0.5726                      0.0349                  5.5939           22338.4197                              89                           1639                            1.9050                          35.0813                               5                     0.5629                  0.0274              1.3165        5639.7792                          15                        404                        1.2831                      34.5595                           5
+baseline_kmeans_at_grade  6                         0.5636                      0.0222                  3.8477           21764.0864                              65                           1410                            1.3913                          30.1798                               6                     0.5609                  0.0161              0.8852        5487.5353                          10                        342                        0.8554                      29.2558                           6
+baseline_kmeans_at_grade  7                         0.5710                      0.0202                  2.8566           21254.3802                              62                           1190                            1.3271                          25.4709                               7                     0.5675                  0.0119              0.6016        5330.2161                          10                        286                        0.8554                      24.4654                           7
+baseline_kmeans_at_grade  8                         0.5661                      0.0120                  2.2581           20899.6042                              50                           1046                            1.0702                          22.3887                               8                     0.5696                  0.0063              0.4462        5226.0043                          10                        251                        0.8554                      21.4713                           8
+              kmeans_clr  2                         0.3783                      0.3783              20616.0707           20616.0707                            1272                           3400                           27.2260                          72.7740                               2                     0.3751                  0.3751           5163.0599        5163.0599                         330                        839                       28.2293                      71.7707                           2
+              kmeans_clr  3                         0.3724                      0.3724              15396.7267           15396.7267                             898                           2746                           19.2209                          58.7757                               3                     0.3740                  0.3740           3852.0097        3852.0097                         220                        688                       18.8195                      58.8537                           3
+              kmeans_clr  4                         0.3639                      0.3639              13467.9001           13467.9001                             276                           2741                            5.9075                          58.6687                               4                     0.3680                  0.3680           3339.8992        3339.8992                          69                        683                        5.9025                      58.4260                           4
+              kmeans_clr  5                         0.3766                      0.3766              11909.2741           11909.2741                             218                           2697                            4.6661                          57.7269                               5                     0.3792                  0.3792           2947.9157        2947.9157                          57                        677                        4.8760                      57.9127                           5
+              kmeans_clr  6                         0.3137                      0.3137              10625.8227           10625.8227                             215                           2352                            4.6019                          50.3425                               6                     0.3097                  0.3097           2574.0638        2574.0638                          57                        575                        4.8760                      49.1873                           6
+              kmeans_clr  7                         0.2690                      0.2690               9567.9655            9567.9655                             200                           1485                            4.2808                          31.7851                               7                     0.2660                  0.2660           2323.8188        2323.8188                          56                        372                        4.7904                      31.8221                           7
+              kmeans_clr  8                         0.2631                      0.2631               8821.7296            8821.7296                             200                           1033                            4.2808                          22.1104                               8                     0.2644                  0.2644           2128.8095        2128.8095                          56                        247                        4.7904                      21.1292                           8
+                ward_clr  2                         0.3896                      0.3896              21605.8675           21605.8675                             857                           3815                           18.3433                          81.6567                               2                     0.3864                  0.3864           5237.2417        5237.2417                         284                        885                       24.2943                      75.7057                           2
+                ward_clr  3                         0.3881                      0.3881              16427.5643           16427.5643                             581                           3234                           12.4358                          69.2209                               3                     0.3906                  0.3906           3867.5026        3867.5026                         193                        725                       16.5098                      62.0188                           3
+                ward_clr  4                         0.3403                      0.3403              14684.1177           14684.1177                             393                           2841                            8.4118                          60.8091                               4                     0.3387                  0.3387           3481.2174        3481.2174                         100                        644                        8.5543                      55.0898                           4
+                ward_clr  5                         0.3461                      0.3461              13210.3920           13210.3920                             121                           2841                            2.5899                          60.8091                               5                     0.3453                  0.3453           3001.7547        3001.7547                          51                        643                        4.3627                      55.0043                           5
+                ward_clr  6                         0.2323                      0.2323              11880.6283           11880.6283                             121                           1794                            2.5899                          38.3990                               6                     0.2512                  0.2512           2731.5764        2731.5764                          51                        413                        4.3627                      35.3293                           6
+                ward_clr  7                         0.2409                      0.2409              10584.5185           10584.5185                             121                           1794                            2.5899                          38.3990                               7                     0.2685                  0.2685           2348.0430        2348.0430                          50                        412                        4.2772                      35.2438                           7
+                ward_clr  8                         0.2111                      0.2111               9904.5079            9904.5079                             121                           1094                            2.5899                          23.4161                               8                     0.2519                  0.2519           2174.9285        2174.9285                          50                        258                        4.2772                      22.0701                           8
+
+Matched-k development ARI (NOTE: development set only):
+ k                  model_a    model_b    ari
+ 2 baseline_kmeans_at_grade kmeans_clr 0.1034
+ 2 baseline_kmeans_at_grade   ward_clr 0.1163
+ 2               kmeans_clr   ward_clr 0.6468
+ 3 baseline_kmeans_at_grade kmeans_clr 0.0873
+ 3 baseline_kmeans_at_grade   ward_clr 0.0445
+ 3               kmeans_clr   ward_clr 0.6860
+ 4 baseline_kmeans_at_grade kmeans_clr 0.1068
+ 4 baseline_kmeans_at_grade   ward_clr 0.0524
+ 4               kmeans_clr   ward_clr 0.5949
+ 5 baseline_kmeans_at_grade kmeans_clr 0.1265
+ 5 baseline_kmeans_at_grade   ward_clr 0.0493
+ 5               kmeans_clr   ward_clr 0.6288
+ 6 baseline_kmeans_at_grade kmeans_clr 0.1404
+ 6 baseline_kmeans_at_grade   ward_clr 0.1272
+ 6               kmeans_clr   ward_clr 0.4730
+ 7 baseline_kmeans_at_grade kmeans_clr 0.2022
+ 7 baseline_kmeans_at_grade   ward_clr 0.1318
+ 7               kmeans_clr   ward_clr 0.6124
+ 8 baseline_kmeans_at_grade kmeans_clr 0.1803
+ 8 baseline_kmeans_at_grade   ward_clr 0.1555
+ 8               kmeans_clr   ward_clr 0.5162
+
+Candidate-k evaluation: model=kmeans_clr, k=[3, 5]
+model                               kmeans_clr  kmeans_clr
+k                                            3           5
+silhouette_clr_exact                    0.4007      0.4035
+share_negative_silhouette               0.0344      0.0272
+wss_clr                             20323.7025  15959.6499
+smallest_cluster_n                         991         248
+smallest_cluster_pct                   16.9663      4.2458
+largest_cluster_n                         3580        3478
+largest_cluster_pct                    61.2909     59.5446
+min_pairwise_centroid_distance_clr      3.3128      3.1369
+lowest_cluster_mean_silhouette            0.26      0.2477
+ari_vs_baseline_kmeans_at_grade         0.0706      0.0993
+ari_vs_ward_clr                         0.7683      0.4233
+seed_ari_mean                           0.9977      0.6319
+seed_ari_sd                             0.0014      0.1507
+seed_ari_min                            0.9966      0.4069
+resample_ari_mean                       0.9756      0.8961
+resample_ari_sd                         0.0359      0.1103
+resample_ari_min                        0.9078       0.692
+Candidate-k outputs saved in: e:\Data Science\FinalProjRevision\notebooks\crla_clustering_results\candidate_k_evaluation
+
+PRELIMINARY STAGES COMPLETE. No final k has been selected.
+Review: e:\Data Science\FinalProjRevision\notebooks\crla_clustering_results\tables\model_comparison.csv
+        e:\Data Science\FinalProjRevision\notebooks\crla_clustering_results\tables\gbm_adjust_sensitivity_clustering.csv
+        e:\Data Science\FinalProjRevision\notebooks\crla_clustering_results\candidate_k_evaluation\candidate_k_summary.csv
+Then set SELECTED_K and SELECTED_MODEL and rerun for the final characterization.
