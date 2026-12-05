@@ -1,0 +1,6 @@
+region,school_count,pct_of_sample,median_test_takers,any_zero_n,any_zero_pct,zero_LE_pct,zero_HE_pct,zero_D_pct,zero_T_pct,zero_AGL_pct,mean_zero_components,cluster_1_n,P_Cluster1_given_Region_pct,P_Region_given_Cluster1_pct,cluster_2_n,P_Cluster2_given_Region_pct,P_Region_given_Cluster2_pct,cluster_3_n,P_Cluster3_given_Region_pct,P_Region_given_Cluster3_pct
+Region VIII,1899,32.51,46.0,847,44.6,2.42,24.54,10.9,2.84,20.01,0.6072,448,23.59,45.21,1032,54.34,28.83,419,22.06,32.99
+Region III,1378,23.59,128.0,233,16.91,0.8,11.47,3.63,0.51,4.93,0.2134,92,6.68,9.28,1073,77.87,29.97,213,15.46,16.77
+Region I,1104,18.9,74.0,340,30.8,1.99,18.3,5.43,0.82,11.96,0.385,168,15.22,16.95,723,65.49,20.2,213,19.29,16.77
+Region IX,797,13.64,59.0,334,41.91,1.63,30.87,8.16,1.25,13.55,0.5546,137,17.19,13.82,415,52.07,11.59,245,30.74,19.29
+CAR,663,11.35,39.0,340,51.28,4.52,30.47,14.63,1.81,20.21,0.7164,146,22.02,14.73,337,50.83,9.41,180,27.15,14.17

@@ -1,0 +1,415 @@
+{
+  "experiment_id": "01_zero_patterns",
+  "experiment_title": "EXPERIMENT 1 \u2014 Zero-Pattern Diagnostics in the Philippine CRLA 2025\u20132026 Dataset",
+  "execution_timestamp_utc": "2026-12-05T16:04:59.877720+00:00",
+  "project_root": "E:\\Data Science\\FinalProjRevision",
+  "random_seed": 42,
+  "authoritative_dataset_path": "data/CRLA_2025_2026.csv",
+  "authoritative_dataset_sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+  "authoritative_cluster_assignment_path": "outputs/crla_clustering_results/gbm_adjusted/run_20261205_185110/final/cluster_assignments.csv",
+  "selection_mode": "automatic_latest_of_identical_verified_duplicates",
+  "clustering_model_provenance": {
+    "run_id": "run_20261205_185110",
+    "algorithm": "K-Means",
+    "selected_model": "kmeans_clr",
+    "selected_k": 3,
+    "clr_treatment": "CLR",
+    "gbm_adjustment": "gbm_adjusted",
+    "gbm_adjust": true,
+    "gbm_frac": 0.65,
+    "written_utc": "2026-12-05T10:51:37.003060+00:00",
+    "dataset_sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+    "assignment_fingerprint": "ce04df7a4af60b2971c00edd149d2407bdb930324b543f638ec819961606b8a9",
+    "metadata_sources": [
+      "outputs/crla_clustering_results/gbm_adjusted/run_20261205_185110/analysis_configuration.json"
+    ]
+  },
+  "repository_inspection": {
+    "inspection_timestamp_utc": "2026-12-05T16:04:50.845583+00:00",
+    "root_dir": "E:\\Data Science\\FinalProjRevision",
+    "selected_dataset_path": "data/CRLA_2025_2026.csv",
+    "selected_dataset_sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+    "selected_cluster_path": "outputs/crla_clustering_results/gbm_adjusted/run_20261205_185110/final/cluster_assignments.csv",
+    "selection_mode": "automatic_latest_of_identical_verified_duplicates",
+    "cluster_run_metadata": {
+      "relative_path": "outputs/crla_clustering_results/gbm_adjusted/run_20261205_185110/final/cluster_assignments.csv",
+      "file_path": "outputs/crla_clustering_results/gbm_adjusted/run_20261205_185110/final/cluster_assignments.csv",
+      "run_id": "run_20261205_185110",
+      "algorithm": "K-Means",
+      "clr_treatment": "CLR",
+      "gbm_adjustment": "gbm_adjusted",
+      "gbm_frac": 0.65,
+      "gbm_adjust": true,
+      "selected_k": 3,
+      "selected_model": "kmeans_clr",
+      "status": "completed_final",
+      "error": null,
+      "started_utc": "2026-12-05T10:51:10.868826+00:00",
+      "written_utc": "2026-12-05T10:51:37.003060+00:00",
+      "dataset_sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+      "metadata_sources": [
+        "outputs/crla_clustering_results/gbm_adjusted/run_20261205_185110/analysis_configuration.json"
+      ],
+      "metadata_path": "outputs/crla_clustering_results/gbm_adjusted/run_20261205_185110/analysis_configuration.json",
+      "n_assignment_records": 5841,
+      "n_matched_filtered_schools": 5841,
+      "n_unmatched_filtered_schools": 0,
+      "n_distinct_clusters": 3,
+      "cluster_id_key": "school_id",
+      "cluster_col": "cluster_presented",
+      "canonical_label_mapping": {
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "actual_cluster_sizes": {
+        "1": 991,
+        "2": 3580,
+        "3": 1270
+      },
+      "actual_cluster_means": {
+        "1": {
+          "LE": 41.4592,
+          "HE": 13.2463,
+          "D": 17.7389,
+          "T": 27.277,
+          "AGL": 0.2785
+        },
+        "2": {
+          "LE": 28.239,
+          "HE": 12.6111,
+          "D": 13.5061,
+          "T": 30.2829,
+          "AGL": 15.361
+        },
+        "3": {
+          "LE": 29.5685,
+          "HE": 0.2124,
+          "D": 10.8193,
+          "T": 36.5483,
+          "AGL": 22.8515
+        }
+      },
+      "matches_expected_sizes_and_means": true,
+      "matches_primary_model_metadata": true,
+      "is_authoritative_match": true,
+      "assignment_fingerprint": "ce04df7a4af60b2971c00edd149d2407bdb930324b543f638ec819961606b8a9",
+      "dataset_sha256_matches": true,
+      "validation_notes": [
+        "VERIFIED: final K-Means CLR k=3, GBM adjust=true frac=0.65; dataset hash and cluster signature match."
+      ]
+    },
+    "schema_mapping": {
+      "school_id": "school_id",
+      "n_test_takers": "n_test_takers",
+      "LE": "school_low_emerging_total",
+      "HE": "school_high_emerging_total",
+      "D": "school_developing_total",
+      "T": "school_transitioning_total",
+      "AGL": "school_at_grade_level_total",
+      "region": "region",
+      "division": "division",
+      "language": "language",
+      "cluster_id_key": "school_id",
+      "cluster": "cluster_presented"
+    },
+    "candidate_audit": [
+      {
+        "relative_path": "outputs/crla_clustering_results/gbm_adjusted/run_20261205_172737/final/cluster_assignments.csv",
+        "file_path": "outputs/crla_clustering_results/gbm_adjusted/run_20261205_172737/final/cluster_assignments.csv",
+        "run_id": "run_20261205_172737",
+        "algorithm": "K-Means",
+        "clr_treatment": "CLR",
+        "gbm_adjustment": "gbm_adjusted",
+        "gbm_frac": 0.65,
+        "gbm_adjust": true,
+        "selected_k": 3,
+        "selected_model": "kmeans_clr",
+        "status": "completed_final",
+        "error": null,
+        "started_utc": "2026-12-05T09:27:37.524786+00:00",
+        "written_utc": "2026-12-05T09:28:43.580283+00:00",
+        "dataset_sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+        "metadata_sources": [
+          "outputs/crla_clustering_results/gbm_adjusted/run_20261205_172737/analysis_configuration.json"
+        ],
+        "metadata_path": "outputs/crla_clustering_results/gbm_adjusted/run_20261205_172737/analysis_configuration.json",
+        "n_assignment_records": 5841,
+        "n_matched_filtered_schools": 5841,
+        "n_unmatched_filtered_schools": 0,
+        "n_distinct_clusters": 3,
+        "cluster_id_key": "school_id",
+        "cluster_col": "cluster_presented",
+        "canonical_label_mapping": {
+          "1": 1,
+          "2": 2,
+          "3": 3
+        },
+        "actual_cluster_sizes": {
+          "1": 991,
+          "2": 3580,
+          "3": 1270
+        },
+        "actual_cluster_means": {
+          "1": {
+            "LE": 41.4592,
+            "HE": 13.2463,
+            "D": 17.7389,
+            "T": 27.277,
+            "AGL": 0.2785
+          },
+          "2": {
+            "LE": 28.239,
+            "HE": 12.6111,
+            "D": 13.5061,
+            "T": 30.2829,
+            "AGL": 15.361
+          },
+          "3": {
+            "LE": 29.5685,
+            "HE": 0.2124,
+            "D": 10.8193,
+            "T": 36.5483,
+            "AGL": 22.8515
+          }
+        },
+        "matches_expected_sizes_and_means": true,
+        "matches_primary_model_metadata": true,
+        "is_authoritative_match": true,
+        "assignment_fingerprint": "ce04df7a4af60b2971c00edd149d2407bdb930324b543f638ec819961606b8a9",
+        "dataset_sha256_matches": true,
+        "validation_notes": [
+          "VERIFIED: final K-Means CLR k=3, GBM adjust=true frac=0.65; dataset hash and cluster signature match."
+        ]
+      },
+      {
+        "relative_path": "outputs/crla_clustering_results/gbm_adjusted/run_20261205_185110/final/cluster_assignments.csv",
+        "file_path": "outputs/crla_clustering_results/gbm_adjusted/run_20261205_185110/final/cluster_assignments.csv",
+        "run_id": "run_20261205_185110",
+        "algorithm": "K-Means",
+        "clr_treatment": "CLR",
+        "gbm_adjustment": "gbm_adjusted",
+        "gbm_frac": 0.65,
+        "gbm_adjust": true,
+        "selected_k": 3,
+        "selected_model": "kmeans_clr",
+        "status": "completed_final",
+        "error": null,
+        "started_utc": "2026-12-05T10:51:10.868826+00:00",
+        "written_utc": "2026-12-05T10:51:37.003060+00:00",
+        "dataset_sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+        "metadata_sources": [
+          "outputs/crla_clustering_results/gbm_adjusted/run_20261205_185110/analysis_configuration.json"
+        ],
+        "metadata_path": "outputs/crla_clustering_results/gbm_adjusted/run_20261205_185110/analysis_configuration.json",
+        "n_assignment_records": 5841,
+        "n_matched_filtered_schools": 5841,
+        "n_unmatched_filtered_schools": 0,
+        "n_distinct_clusters": 3,
+        "cluster_id_key": "school_id",
+        "cluster_col": "cluster_presented",
+        "canonical_label_mapping": {
+          "1": 1,
+          "2": 2,
+          "3": 3
+        },
+        "actual_cluster_sizes": {
+          "1": 991,
+          "2": 3580,
+          "3": 1270
+        },
+        "actual_cluster_means": {
+          "1": {
+            "LE": 41.4592,
+            "HE": 13.2463,
+            "D": 17.7389,
+            "T": 27.277,
+            "AGL": 0.2785
+          },
+          "2": {
+            "LE": 28.239,
+            "HE": 12.6111,
+            "D": 13.5061,
+            "T": 30.2829,
+            "AGL": 15.361
+          },
+          "3": {
+            "LE": 29.5685,
+            "HE": 0.2124,
+            "D": 10.8193,
+            "T": 36.5483,
+            "AGL": 22.8515
+          }
+        },
+        "matches_expected_sizes_and_means": true,
+        "matches_primary_model_metadata": true,
+        "is_authoritative_match": true,
+        "assignment_fingerprint": "ce04df7a4af60b2971c00edd149d2407bdb930324b543f638ec819961606b8a9",
+        "dataset_sha256_matches": true,
+        "validation_notes": [
+          "VERIFIED: final K-Means CLR k=3, GBM adjust=true frac=0.65; dataset hash and cluster signature match."
+        ]
+      }
+    ],
+    "equivalent_duplicate_candidates": [
+      {
+        "file_path": "outputs/crla_clustering_results/gbm_adjusted/run_20261205_172737/final/cluster_assignments.csv",
+        "run_id": "run_20261205_172737",
+        "written_utc": "2026-12-05T09:28:43.580283+00:00",
+        "assignment_fingerprint": "ce04df7a4af60b2971c00edd149d2407bdb930324b543f638ec819961606b8a9"
+      },
+      {
+        "file_path": "outputs/crla_clustering_results/gbm_adjusted/run_20261205_185110/final/cluster_assignments.csv",
+        "run_id": "run_20261205_185110",
+        "written_utc": "2026-12-05T10:51:37.003060+00:00",
+        "assignment_fingerprint": "ce04df7a4af60b2971c00edd149d2407bdb930324b543f638ec819961606b8a9"
+      }
+    ]
+  },
+  "preflight_validation": {
+    "full_dataset_n": 6121,
+    "filtered_dataset_n": 5841,
+    "excluded_n": 280,
+    "sensitivity_n20_count": 5407,
+    "matched_school_ids": 5841,
+    "unmatched_school_ids": 0,
+    "original_cluster_labels": [
+      "1",
+      "2",
+      "3"
+    ],
+    "canonical_cluster_label_mapping": {
+      "1": 1,
+      "2": 2,
+      "3": 3
+    },
+    "expected_cluster_sizes": {
+      "Cluster 1": 991,
+      "Cluster 2": 3580,
+      "Cluster 3": 1270
+    },
+    "actual_cluster_sizes": {
+      "Cluster 1": 991,
+      "Cluster 2": 3580,
+      "Cluster 3": 1270
+    },
+    "expected_cluster_mean_profiles_pct": {
+      "Cluster 1": {
+        "LE": 41.46,
+        "HE": 13.25,
+        "D": 17.74,
+        "T": 27.28,
+        "AGL": 0.28
+      },
+      "Cluster 2": {
+        "LE": 28.24,
+        "HE": 12.61,
+        "D": 13.51,
+        "T": 30.28,
+        "AGL": 15.36
+      },
+      "Cluster 3": {
+        "LE": 29.57,
+        "HE": 0.21,
+        "D": 10.82,
+        "T": 36.55,
+        "AGL": 22.85
+      }
+    },
+    "actual_cluster_mean_profiles_pct": {
+      "Cluster 1": {
+        "LE": 41.4592,
+        "HE": 13.2463,
+        "D": 17.7389,
+        "T": 27.277,
+        "AGL": 0.2785
+      },
+      "Cluster 2": {
+        "LE": 28.239,
+        "HE": 12.6111,
+        "D": 13.5061,
+        "T": 30.2829,
+        "AGL": 15.361
+      },
+      "Cluster 3": {
+        "LE": 29.5685,
+        "HE": 0.2124,
+        "D": 10.8193,
+        "T": 36.5483,
+        "AGL": 22.8515
+      }
+    },
+    "zero_containing_schools": 2094,
+    "zero_free_schools": 3747,
+    "total_zero_band_cells": 2789,
+    "unique_five_band_zero_masks": 25,
+    "verified_run_id": "run_20261205_185110",
+    "verified_algorithm": "K-Means",
+    "verified_clr_treatment": "CLR",
+    "verified_gbm_adjustment": "gbm_adjusted",
+    "all_preflight_assertions_passed": true
+  },
+  "generated_tables": {
+    "zero_pattern_counts.csv": {
+      "rows": 25,
+      "cols": 16
+    },
+    "zero_pattern_presentation_table.csv": {
+      "rows": 12,
+      "cols": 16
+    },
+    "zero_pattern_distribution_by_cluster.csv": {
+      "rows": 75,
+      "cols": 10
+    },
+    "cluster_zero_cross_tabs.csv": {
+      "rows": 48,
+      "cols": 13
+    },
+    "cluster_zero_consolidated_summary.csv": {
+      "rows": 4,
+      "cols": 18
+    },
+    "cluster_zero_effect_sizes.csv": {
+      "rows": 18,
+      "cols": 14
+    },
+    "individual_band_zero_summary.csv": {
+      "rows": 5,
+      "cols": 23
+    },
+    "division_zero_summary.csv": {
+      "rows": 44,
+      "cols": 21
+    },
+    "division_cluster_summary.csv": {
+      "rows": 44,
+      "cols": 12
+    },
+    "region_zero_summary.csv": {
+      "rows": 5,
+      "cols": 21
+    },
+    "language_zero_summary.csv": {
+      "rows": 13,
+      "cols": 21
+    }
+  },
+  "generated_figures": [
+    "figures/fig1_zero_prevalence_by_cluster.png",
+    "figures/fig2_individual_zero_heatmap.png",
+    "figures/fig3_joint_zero_patterns_heatmap.png",
+    "figures/fig4_zero_count_distribution_by_cluster.png",
+    "figures/fig5_division_zero_prevalence.png",
+    "figures/fig6_division_by_cluster_heatmap.png",
+    "figures/fig7_school_size_vs_zero_prevalence.png"
+  ],
+  "intermediate_file": "intermediate/school_level_zero_diagnostics.csv",
+  "report_file": "README.md",
+  "statistical_notes": {
+    "holm_adjustment": "Applied to the five band-specific cluster-by-zero tests as one family.",
+    "division_residuals": "Exploratory descriptive flags; no family-wise multiplicity correction is applied to the many division-level residuals.",
+    "interpretation": "Associations are descriptive because the same five-part compositions were used to construct the clustering solution."
+  },
+  "all_assertions_passed": true
+}

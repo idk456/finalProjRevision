@@ -1,0 +1,49 @@
+table_group,row_category,cluster,count,row_pct,col_pct,overall_pct,expected_count,chi2,dof,p_value,cramers_v,sparse_warning
+Any-Zero Status,No zeros (Complete positive),Cluster 1,172,4.59,17.36,2.94,635.73,3704.7938,2,0.0,0.7964,OK: All expected cell counts >= 5
+Any-Zero Status,No zeros (Complete positive),Cluster 2,3383,90.29,94.5,57.92,2296.57,3704.7938,2,0.0,0.7964,OK: All expected cell counts >= 5
+Any-Zero Status,No zeros (Complete positive),Cluster 3,192,5.12,15.12,3.29,814.7,3704.7938,2,0.0,0.7964,OK: All expected cell counts >= 5
+Any-Zero Status,At least one zero (>= 1 zero),Cluster 1,819,39.11,82.64,14.02,355.27,3704.7938,2,0.0,0.7964,OK: All expected cell counts >= 5
+Any-Zero Status,At least one zero (>= 1 zero),Cluster 2,197,9.41,5.5,3.37,1283.43,3704.7938,2,0.0,0.7964,OK: All expected cell counts >= 5
+Any-Zero Status,At least one zero (>= 1 zero),Cluster 3,1078,51.48,84.88,18.46,455.3,3704.7938,2,0.0,0.7964,OK: All expected cell counts >= 5
+Number of Zero Components,0 zeros,Cluster 1,172,4.59,17.36,2.94,635.73,3829.2332,6,0.0,0.5725,OK: All expected cell counts >= 5
+Number of Zero Components,0 zeros,Cluster 2,3383,90.29,94.5,57.92,2296.57,3829.2332,6,0.0,0.5725,OK: All expected cell counts >= 5
+Number of Zero Components,0 zeros,Cluster 3,192,5.12,15.12,3.29,814.7,3829.2332,6,0.0,0.5725,OK: All expected cell counts >= 5
+Number of Zero Components,1 zero,Cluster 1,529,35.22,53.38,9.06,254.83,3829.2332,6,0.0,0.5725,OK: All expected cell counts >= 5
+Number of Zero Components,1 zero,Cluster 2,184,12.25,5.14,3.15,920.59,3829.2332,6,0.0,0.5725,OK: All expected cell counts >= 5
+Number of Zero Components,1 zero,Cluster 3,789,52.53,62.13,13.51,326.58,3829.2332,6,0.0,0.5725,OK: All expected cell counts >= 5
+Number of Zero Components,2 zeros,Cluster 1,222,44.49,22.4,3.8,84.66,3829.2332,6,0.0,0.5725,OK: All expected cell counts >= 5
+Number of Zero Components,2 zeros,Cluster 2,11,2.2,0.31,0.19,305.84,3829.2332,6,0.0,0.5725,OK: All expected cell counts >= 5
+Number of Zero Components,2 zeros,Cluster 3,266,53.31,20.94,4.55,108.5,3829.2332,6,0.0,0.5725,OK: All expected cell counts >= 5
+Number of Zero Components,3 or more zeros,Cluster 1,68,73.12,6.86,1.16,15.78,3829.2332,6,0.0,0.5725,OK: All expected cell counts >= 5
+Number of Zero Components,3 or more zeros,Cluster 2,2,2.15,0.06,0.03,57.0,3829.2332,6,0.0,0.5725,OK: All expected cell counts >= 5
+Number of Zero Components,3 or more zeros,Cluster 3,23,24.73,1.81,0.39,20.22,3829.2332,6,0.0,0.5725,OK: All expected cell counts >= 5
+Individual Band: LE,LE > 0 (Positive),Cluster 1,979,17.12,98.79,16.76,970.3,61.9768,2,3.482653539209407e-14,0.103,OK: All expected cell counts >= 5
+Individual Band: LE,LE > 0 (Positive),Cluster 2,3532,61.76,98.66,60.47,3505.23,61.9768,2,3.482653539209407e-14,0.103,OK: All expected cell counts >= 5
+Individual Band: LE,LE > 0 (Positive),Cluster 3,1208,21.12,95.12,20.68,1243.47,61.9768,2,3.482653539209407e-14,0.103,OK: All expected cell counts >= 5
+Individual Band: LE,LE = 0 (Zero),Cluster 1,12,9.84,1.21,0.21,20.7,61.9768,2,3.482653539209407e-14,0.103,OK: All expected cell counts >= 5
+Individual Band: LE,LE = 0 (Zero),Cluster 2,48,39.34,1.34,0.82,74.77,61.9768,2,3.482653539209407e-14,0.103,OK: All expected cell counts >= 5
+Individual Band: LE,LE = 0 (Zero),Cluster 3,62,50.82,4.88,1.06,26.53,61.9768,2,3.482653539209407e-14,0.103,OK: All expected cell counts >= 5
+Individual Band: HE,HE > 0 (Positive),Cluster 1,791,17.32,79.82,13.54,774.85,3923.1018,2,0.0,0.8195,OK: All expected cell counts >= 5
+Individual Band: HE,HE > 0 (Positive),Cluster 2,3579,78.37,99.97,61.27,2799.15,3923.1018,2,0.0,0.8195,OK: All expected cell counts >= 5
+Individual Band: HE,HE > 0 (Positive),Cluster 3,197,4.31,15.51,3.37,993.0,3923.1018,2,0.0,0.8195,OK: All expected cell counts >= 5
+Individual Band: HE,HE = 0 (Zero),Cluster 1,200,15.7,20.18,3.42,216.15,3923.1018,2,0.0,0.8195,OK: All expected cell counts >= 5
+Individual Band: HE,HE = 0 (Zero),Cluster 2,1,0.08,0.03,0.02,780.85,3923.1018,2,0.0,0.8195,OK: All expected cell counts >= 5
+Individual Band: HE,HE = 0 (Zero),Cluster 3,1073,84.22,84.49,18.37,277.0,3923.1018,2,0.0,0.8195,OK: All expected cell counts >= 5
+Individual Band: D,D > 0 (Positive),Cluster 1,901,16.8,90.92,15.43,909.73,295.622,2,6.404642288691125e-65,0.225,OK: All expected cell counts >= 5
+Individual Band: D,D > 0 (Positive),Cluster 2,3437,64.1,96.01,58.84,3286.42,295.622,2,6.404642288691125e-65,0.225,OK: All expected cell counts >= 5
+Individual Band: D,D > 0 (Positive),Cluster 3,1024,19.1,80.63,17.53,1165.85,295.622,2,6.404642288691125e-65,0.225,OK: All expected cell counts >= 5
+Individual Band: D,D = 0 (Zero),Cluster 1,90,18.79,9.08,1.54,81.27,295.622,2,6.404642288691125e-65,0.225,OK: All expected cell counts >= 5
+Individual Band: D,D = 0 (Zero),Cluster 2,143,29.85,3.99,2.45,293.58,295.622,2,6.404642288691125e-65,0.225,OK: All expected cell counts >= 5
+Individual Band: D,D = 0 (Zero),Cluster 3,246,51.36,19.37,4.21,104.15,295.622,2,6.404642288691125e-65,0.225,OK: All expected cell counts >= 5
+Individual Band: T,T > 0 (Positive),Cluster 1,928,16.14,93.64,15.89,975.39,176.1951,2,5.491825125288536e-39,0.1737,OK: All expected cell counts >= 5
+Individual Band: T,T > 0 (Positive),Cluster 2,3560,61.92,99.44,60.95,3523.61,176.1951,2,5.491825125288536e-39,0.1737,OK: All expected cell counts >= 5
+Individual Band: T,T > 0 (Positive),Cluster 3,1261,21.93,99.29,21.59,1250.0,176.1951,2,5.491825125288536e-39,0.1737,OK: All expected cell counts >= 5
+Individual Band: T,T = 0 (Zero),Cluster 1,63,68.48,6.36,1.08,15.61,176.1951,2,5.491825125288536e-39,0.1737,OK: All expected cell counts >= 5
+Individual Band: T,T = 0 (Zero),Cluster 2,20,21.74,0.56,0.34,56.39,176.1951,2,5.491825125288536e-39,0.1737,OK: All expected cell counts >= 5
+Individual Band: T,T = 0 (Zero),Cluster 3,9,9.78,0.71,0.15,20.0,176.1951,2,5.491825125288536e-39,0.1737,OK: All expected cell counts >= 5
+Individual Band: AGL,AGL > 0 (Positive),Cluster 1,172,3.43,17.36,2.94,851.54,4640.7029,2,0.0,0.8914,OK: All expected cell counts >= 5
+Individual Band: AGL,AGL > 0 (Positive),Cluster 2,3578,71.29,99.94,61.26,3076.19,4640.7029,2,0.0,0.8914,OK: All expected cell counts >= 5
+Individual Band: AGL,AGL > 0 (Positive),Cluster 3,1269,25.28,99.92,21.73,1091.27,4640.7029,2,0.0,0.8914,OK: All expected cell counts >= 5
+Individual Band: AGL,AGL = 0 (Zero),Cluster 1,819,99.64,82.64,14.02,139.46,4640.7029,2,0.0,0.8914,OK: All expected cell counts >= 5
+Individual Band: AGL,AGL = 0 (Zero),Cluster 2,2,0.24,0.06,0.03,503.81,4640.7029,2,0.0,0.8914,OK: All expected cell counts >= 5
+Individual Band: AGL,AGL = 0 (Zero),Cluster 3,1,0.12,0.08,0.02,178.73,4640.7029,2,0.0,0.8914,OK: All expected cell counts >= 5

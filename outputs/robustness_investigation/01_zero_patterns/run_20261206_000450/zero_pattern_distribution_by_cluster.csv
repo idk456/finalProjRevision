@@ -1,0 +1,76 @@
+cluster,cluster_total_n,zero_mask,zero_bands_description,n_zeros,schools_in_cluster_with_pattern,pct_within_cluster,pct_of_pattern_total,pattern_total_schools,rank_within_cluster
+Cluster 1,991,00001,Zero in: AGL,1,529,53.38,100.0,529,1
+Cluster 1,991,00000,No zeros (All 5 bands > 0),0,172,17.36,4.59,3747,2
+Cluster 1,991,01001,"Zero in: HE, AGL",2,147,14.83,100.0,147,3
+Cluster 1,991,01101,"Zero in: HE, D, AGL",3,37,3.73,97.37,38,4
+Cluster 1,991,00011,"Zero in: T, AGL",2,35,3.53,100.0,35,5
+Cluster 1,991,00101,"Zero in: D, AGL",2,31,3.13,100.0,31,6
+Cluster 1,991,00111,"Zero in: D, T, AGL",3,15,1.51,100.0,15,7
+Cluster 1,991,10001,"Zero in: LE, AGL",2,9,0.91,100.0,9,8
+Cluster 1,991,01111,"Zero in: HE, D, T, AGL",4,7,0.71,100.0,7,9
+Cluster 1,991,01011,"Zero in: HE, T, AGL",3,6,0.61,100.0,6,10
+Cluster 1,991,11001,"Zero in: LE, HE, AGL",3,3,0.3,100.0,3,11
+Cluster 1,991,00010,Zero in: T,1,0,0.0,0.0,12,12
+Cluster 1,991,00100,Zero in: D,1,0,0.0,0.0,134,13
+Cluster 1,991,00110,"Zero in: D, T",2,0,0.0,0.0,7,14
+Cluster 1,991,01000,Zero in: HE,1,0,0.0,0.0,784,15
+Cluster 1,991,01010,"Zero in: HE, T",2,0,0.0,0.0,6,16
+Cluster 1,991,01100,"Zero in: HE, D",2,0,0.0,0.0,219,17
+Cluster 1,991,01110,"Zero in: HE, D, T",3,0,0.0,0.0,2,18
+Cluster 1,991,10000,Zero in: LE,1,0,0.0,0.0,43,19
+Cluster 1,991,10100,"Zero in: LE, D",2,0,0.0,0.0,4,20
+Cluster 1,991,10111,"Zero in: LE, D, T, AGL",4,0,0.0,0.0,1,21
+Cluster 1,991,11000,"Zero in: LE, HE",2,0,0.0,0.0,41,22
+Cluster 1,991,11100,"Zero in: LE, HE, D",3,0,0.0,0.0,19,23
+Cluster 1,991,11101,"Zero in: LE, HE, D, AGL",4,0,0.0,0.0,1,24
+Cluster 1,991,11110,"Zero in: LE, HE, D, T",4,0,0.0,0.0,1,25
+Cluster 2,3580,00000,No zeros (All 5 bands > 0),0,3383,94.5,90.29,3747,1
+Cluster 2,3580,00100,Zero in: D,1,130,3.63,97.01,134,2
+Cluster 2,3580,10000,Zero in: LE,1,42,1.17,97.67,43,3
+Cluster 2,3580,00010,Zero in: T,1,12,0.34,100.0,12,4
+Cluster 2,3580,00110,"Zero in: D, T",2,7,0.2,100.0,7,5
+Cluster 2,3580,10100,"Zero in: LE, D",2,4,0.11,100.0,4,6
+Cluster 2,3580,10111,"Zero in: LE, D, T, AGL",4,1,0.03,100.0,1,7
+Cluster 2,3580,11101,"Zero in: LE, HE, D, AGL",4,1,0.03,100.0,1,8
+Cluster 2,3580,00001,Zero in: AGL,1,0,0.0,0.0,529,9
+Cluster 2,3580,00011,"Zero in: T, AGL",2,0,0.0,0.0,35,10
+Cluster 2,3580,00101,"Zero in: D, AGL",2,0,0.0,0.0,31,11
+Cluster 2,3580,00111,"Zero in: D, T, AGL",3,0,0.0,0.0,15,12
+Cluster 2,3580,01000,Zero in: HE,1,0,0.0,0.0,784,13
+Cluster 2,3580,01001,"Zero in: HE, AGL",2,0,0.0,0.0,147,14
+Cluster 2,3580,01010,"Zero in: HE, T",2,0,0.0,0.0,6,15
+Cluster 2,3580,01011,"Zero in: HE, T, AGL",3,0,0.0,0.0,6,16
+Cluster 2,3580,01100,"Zero in: HE, D",2,0,0.0,0.0,219,17
+Cluster 2,3580,01101,"Zero in: HE, D, AGL",3,0,0.0,0.0,38,18
+Cluster 2,3580,01110,"Zero in: HE, D, T",3,0,0.0,0.0,2,19
+Cluster 2,3580,01111,"Zero in: HE, D, T, AGL",4,0,0.0,0.0,7,20
+Cluster 2,3580,10001,"Zero in: LE, AGL",2,0,0.0,0.0,9,21
+Cluster 2,3580,11000,"Zero in: LE, HE",2,0,0.0,0.0,41,22
+Cluster 2,3580,11001,"Zero in: LE, HE, AGL",3,0,0.0,0.0,3,23
+Cluster 2,3580,11100,"Zero in: LE, HE, D",3,0,0.0,0.0,19,24
+Cluster 2,3580,11110,"Zero in: LE, HE, D, T",4,0,0.0,0.0,1,25
+Cluster 3,1270,01000,Zero in: HE,1,784,61.73,100.0,784,1
+Cluster 3,1270,01100,"Zero in: HE, D",2,219,17.24,100.0,219,2
+Cluster 3,1270,00000,No zeros (All 5 bands > 0),0,192,15.12,5.12,3747,3
+Cluster 3,1270,11000,"Zero in: LE, HE",2,41,3.23,100.0,41,4
+Cluster 3,1270,11100,"Zero in: LE, HE, D",3,19,1.5,100.0,19,5
+Cluster 3,1270,01010,"Zero in: HE, T",2,6,0.47,100.0,6,6
+Cluster 3,1270,00100,Zero in: D,1,4,0.31,2.99,134,7
+Cluster 3,1270,01110,"Zero in: HE, D, T",3,2,0.16,100.0,2,8
+Cluster 3,1270,01101,"Zero in: HE, D, AGL",3,1,0.08,2.63,38,9
+Cluster 3,1270,10000,Zero in: LE,1,1,0.08,2.33,43,10
+Cluster 3,1270,11110,"Zero in: LE, HE, D, T",4,1,0.08,100.0,1,11
+Cluster 3,1270,00001,Zero in: AGL,1,0,0.0,0.0,529,12
+Cluster 3,1270,00010,Zero in: T,1,0,0.0,0.0,12,13
+Cluster 3,1270,00011,"Zero in: T, AGL",2,0,0.0,0.0,35,14
+Cluster 3,1270,00101,"Zero in: D, AGL",2,0,0.0,0.0,31,15
+Cluster 3,1270,00110,"Zero in: D, T",2,0,0.0,0.0,7,16
+Cluster 3,1270,00111,"Zero in: D, T, AGL",3,0,0.0,0.0,15,17
+Cluster 3,1270,01001,"Zero in: HE, AGL",2,0,0.0,0.0,147,18
+Cluster 3,1270,01011,"Zero in: HE, T, AGL",3,0,0.0,0.0,6,19
+Cluster 3,1270,01111,"Zero in: HE, D, T, AGL",4,0,0.0,0.0,7,20
+Cluster 3,1270,10001,"Zero in: LE, AGL",2,0,0.0,0.0,9,21
+Cluster 3,1270,10100,"Zero in: LE, D",2,0,0.0,0.0,4,22
+Cluster 3,1270,10111,"Zero in: LE, D, T, AGL",4,0,0.0,0.0,1,23
+Cluster 3,1270,11001,"Zero in: LE, HE, AGL",3,0,0.0,0.0,3,24
+Cluster 3,1270,11101,"Zero in: LE, HE, D, AGL",4,0,0.0,0.0,1,25

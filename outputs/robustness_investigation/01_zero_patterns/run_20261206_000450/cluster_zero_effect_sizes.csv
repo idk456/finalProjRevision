@@ -1,0 +1,19 @@
+association_pair,analysis_section,n,table_dimensions,chi2,dof,asymptotic_p_value,permutation_p_value,cramers_v,effect_size_label,min_expected_count,sparse_cells_lt5,notes,holm_adjusted_p_value
+Cluster vs Any-Zero Status (0 vs >=1 zero),D_Consolidated_Associations,5841,2x3,3704.7938,2,0.0,,0.7964,Large,355.27,0,OK: All expected cell counts >= 5,
+"Cluster vs Zero-Component Count Category (0, 1, 2, 3+)",B_Zero_Component_Count,5841,4x3,3829.2332,6,0.0,,0.5725,Large,15.78,0,OK: All expected cell counts >= 5,
+Cluster vs zero_LE (Low Emerging),A_Individual_Zero_Indicator,5841,2x3,61.9768,2,3.482653539209407e-14,,0.103,Small,20.7,0,OK: All expected cell counts >= 5,3.482653539209407e-14
+Cluster vs zero_HE (High Emerging),A_Individual_Zero_Indicator,5841,2x3,3923.1018,2,0.0,,0.8195,Large,216.15,0,OK: All expected cell counts >= 5,0.0
+Cluster vs zero_D (Developing),A_Individual_Zero_Indicator,5841,2x3,295.622,2,6.404642288691125e-65,,0.225,Small,81.27,0,OK: All expected cell counts >= 5,1.9213926866073377e-64
+Cluster vs zero_T (Transitioning),A_Individual_Zero_Indicator,5841,2x3,176.1951,2,5.491825125288536e-39,,0.1737,Small,15.61,0,OK: All expected cell counts >= 5,1.0983650250577072e-38
+Cluster vs zero_AGL (At Grade Level),A_Individual_Zero_Indicator,5841,2x3,4640.7029,2,0.0,,0.8914,Large,139.46,0,OK: All expected cell counts >= 5,0.0
+Cluster vs Complete 5-Band Zero Mask (25 observed patterns),D_Consolidated_Associations,5841,25x3,9300.2808,48,0.0,0.0001,0.8923,Large,0.17,38,"Asymptotic chi-square inappropriate due to 38/75 cells with E < 5; verified via 10,000-iteration Monte Carlo permutation test.",
+Cluster vs Aggregated Joint Zero Mask (12 levels: masks n>=25 + pooled tail),D_Consolidated_Associations,5841,12x3,9046.0915,22,0.0,,0.88,Large,5.26,0,All expected cell counts >= 5 after pooling rare patterns (<25 schools).,
+Division (44 SDOs) vs Cluster Membership,E_Division_Diagnostics,5841,44x3,758.4923,86,3.260692152453554e-108,0.0002,0.2548,Medium,2.38,3,"3 sparse expected cells (<5); verified via 5,000 permutations.",
+Division (44 SDOs) vs Any-Zero Status,E_Division_Diagnostics,5841,44x2,633.0816,43,5.905007249010593e-106,,0.3292,Medium,5.02,0,0 sparse expected cells (<5).,
+Division (44 SDOs) vs Zero HE,E_Division_Diagnostics,5841,44x2,348.0314,43,2.3303089021858616e-49,,0.2441,Small,3.05,1,1 sparse expected cells (<5).,
+Division (44 SDOs) vs Zero AGL,E_Division_Diagnostics,5841,44x2,425.4342,43,2.173704868930756e-64,,0.2699,Small,1.97,5,5 sparse expected cells (<5).,
+Division (44 SDOs) vs Aggregated Joint Zero Mask,E_Division_Diagnostics,5841,44x12,1277.3115,473,3.6482584649544213e-75,0.0002,0.141,Medium,0.07,376,"376 sparse expected cells (<5); verified via 5,000 permutations.",
+Region (5 Regions) vs Cluster Membership,F_Region_Language_Diagnostics,5841,5x3,316.6786,8,1.1560926944295047e-63,,0.1646,Small,112.49,0,OK: All expected cell counts >= 5,
+Region (5 Regions) vs Any-Zero Status,F_Region_Language_Diagnostics,5841,5x2,371.8573,4,3.3410567932338664e-79,,0.2523,Small,237.69,0,OK: All expected cell counts >= 5,
+Assessment Language (13 Languages) vs Cluster Membership,F_Region_Language_Diagnostics,5841,13x3,267.4606,24,5.571880162468605e-43,0.0002,0.1513,Small,0.17,21,"21 sparse expected cells (<5); verified via 5,000 permutations.",
+Assessment Language (13 Languages) vs Any-Zero Status,F_Region_Language_Diagnostics,5841,13x2,276.7045,12,3.597506146553999e-52,,0.2177,Small,0.36,14,14 sparse expected cells (<5).,

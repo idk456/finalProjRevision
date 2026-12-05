@@ -1,0 +1,13 @@
+zero_mask,zero_bands_description,n_zeros,total_schools,pct_of_eligible_sample,cluster_1_n,cluster_2_n,cluster_3_n,cluster_1_row_pct,cluster_2_row_pct,cluster_3_row_pct,cluster_1_col_pct,cluster_2_col_pct,cluster_3_col_pct,dominant_cluster_in_pattern,dominant_cluster_share_pct
+00000,No zeros (All 5 bands > 0),0,3747,64.15,172,3383,192,4.59,90.29,5.12,17.36,94.5,15.12,Cluster 2,90.29
+01000,Zero in: HE,1,784,13.42,0,0,784,0.0,0.0,100.0,0.0,0.0,61.73,Cluster 3,100.0
+00001,Zero in: AGL,1,529,9.06,529,0,0,100.0,0.0,0.0,53.38,0.0,0.0,Cluster 1,100.0
+01100,"Zero in: HE, D",2,219,3.75,0,0,219,0.0,0.0,100.0,0.0,0.0,17.24,Cluster 3,100.0
+01001,"Zero in: HE, AGL",2,147,2.52,147,0,0,100.0,0.0,0.0,14.83,0.0,0.0,Cluster 1,100.0
+00100,Zero in: D,1,134,2.29,0,130,4,0.0,97.01,2.99,0.0,3.63,0.31,Cluster 2,97.01
+10000,Zero in: LE,1,43,0.74,0,42,1,0.0,97.67,2.33,0.0,1.17,0.08,Cluster 2,97.67
+11000,"Zero in: LE, HE",2,41,0.7,0,0,41,0.0,0.0,100.0,0.0,0.0,3.23,Cluster 3,100.0
+01101,"Zero in: HE, D, AGL",3,38,0.65,37,0,1,97.37,0.0,2.63,3.73,0.0,0.08,Cluster 1,97.37
+00011,"Zero in: T, AGL",2,35,0.6,35,0,0,100.0,0.0,0.0,3.53,0.0,0.0,Cluster 1,100.0
+00101,"Zero in: D, AGL",2,31,0.53,31,0,0,100.0,0.0,0.0,3.13,0.0,0.0,Cluster 1,100.0
+Other (14 rare masks),Combined sparse masks (<25 schools each),-1,93,1.59,40,25,28,43.01,26.88,30.11,4.04,0.7,2.2,Mixed,

@@ -17,6 +17,7 @@ Author: Senior Data Scientist (Compositional & Educational Administrative Data)
 import os
 import re
 import sys
+import hashlib
 import json
 import math
 import argparse
@@ -71,9 +72,14 @@ EXPECTED_CLUSTER_MEANS = {
     3: {"LE": 29.57, "HE": 0.21, "D": 10.82, "T": 36.55, "AGL": 22.85},
 }
 
-OUTPUT_DIR = Path("outputs/robustness_investigation/01_zero_patterns")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+OUTPUT_BASE_DIR = PROJECT_ROOT / "outputs" / "robustness_investigation" / "01_zero_patterns"
+# These are reassigned to a timestamped run directory after preflight succeeds.
+OUTPUT_DIR = OUTPUT_BASE_DIR
 FIGURES_DIR = OUTPUT_DIR / "figures"
 INTERMEDIATE_DIR = OUTPUT_DIR / "intermediate"
+EXPECTED_DATASET_SHA256 = "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840"
+EXPECTED_GBM_FRAC = 0.65
 
 
 # ==============================================================================
@@ -189,252 +195,273 @@ def resolve_canonical_cluster_mapping(
 
 
 class RepositoryInspector:
-    """
-    Deterministically inspects the project workspace, audits all candidate cluster
-    assignment files against run metadata and exact primary model signatures, and
-    prevents silent selection of an unverified or non-primary clustering run.
+    """Resolve the CRLA data and verify the primary final K-Means/GBM/CLR k=3 run.
+
+    Discovery is intentionally narrow: only final/cluster_assignments.csv files
+    backed by their own analysis_configuration.json are eligible automatically.
+    Candidate-k subruns and unrelated CSVs are audited separately, not mistaken
+    for the primary assignment file.
     """
 
-    def __init__(self, root_dir: Path = Path(".")):
-        self.root_dir = root_dir.resolve()
+    REQUIRED_DATA_COLUMNS = [
+        "school_id", "n_test_takers",
+        "school_low_emerging_total", "school_high_emerging_total",
+        "school_developing_total", "school_transitioning_total",
+        "school_at_grade_level_total", "region", "division", "language",
+    ]
+
+    def __init__(self, root_dir: Path = PROJECT_ROOT):
+        self.root_dir = Path(root_dir).expanduser().resolve()
         self.manifest: Dict[str, Any] = {
             "inspection_timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "root_dir": str(self.root_dir),
-            "discovered_files": [],
-            "candidate_audit": [],
             "selected_dataset_path": None,
+            "selected_dataset_sha256": None,
             "selected_cluster_path": None,
             "selection_mode": None,
             "cluster_run_metadata": {},
             "schema_mapping": {},
+            "candidate_audit": [],
+            "equivalent_duplicate_candidates": [],
         }
-
-    def scan_workspace(self) -> List[Path]:
-        """Lists relevant tabular files in the repository excluding new outputs."""
-        extensions = {".csv", ".parquet", ".xlsx", ".xls", ".feather", ".tsv"}
-        candidates = []
-        for path in self.root_dir.rglob("*"):
-            if path.is_file() and path.suffix.lower() in extensions:
-                if "01_zero_patterns" not in str(path):
-                    candidates.append(path)
-        candidates.sort(key=lambda p: str(p))
-        self.manifest["discovered_files"] = [str(p.relative_to(self.root_dir)) for p in candidates]
-        return candidates
 
     @staticmethod
     def _read_table(path: Path) -> pd.DataFrame:
+        path = Path(path)
         ext = path.suffix.lower()
         if ext == ".csv":
             return pd.read_csv(path, low_memory=False)
-        elif ext == ".tsv":
+        if ext == ".tsv":
             return pd.read_csv(path, sep="\t", low_memory=False)
-        elif ext == ".parquet":
+        if ext == ".parquet":
             return pd.read_parquet(path)
-        elif ext in {".xlsx", ".xls"}:
+        if ext in {".xlsx", ".xls"}:
             return pd.read_excel(path)
-        elif ext == ".feather":
+        if ext == ".feather":
             return pd.read_feather(path)
         raise ValueError(f"Unsupported file extension: {ext}")
 
+    @staticmethod
+    def _sha256(path: Path) -> str:
+        digest = hashlib.sha256()
+        with Path(path).open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+
+    def resolve_dataset_path(self, explicit_path: Optional[str] = None) -> Path:
+        configured = explicit_path or os.environ.get("CRLA_DATA_PATH", "").strip()
+        if configured:
+            path = Path(configured).expanduser()
+            if not path.is_absolute():
+                path = self.root_dir / path
+            path = path.resolve()
+            if not path.is_file():
+                raise FileNotFoundError(f"Configured CRLA dataset does not exist: {path}")
+            return path
+
+        preferred = self.root_dir / "data" / "CRLA_2025_2026.csv"
+        if preferred.is_file():
+            return preferred
+
+        # Narrow fallback: look only in data/ rather than scanning every output CSV.
+        data_dir = self.root_dir / "data"
+        candidates = sorted(data_dir.glob("*.csv")) if data_dir.is_dir() else []
+        matching = []
+        for candidate in candidates:
+            try:
+                head = pd.read_csv(candidate, nrows=0)
+                if all(c in head.columns for c in self.REQUIRED_DATA_COLUMNS):
+                    matching.append(candidate)
+            except Exception:
+                continue
+        if len(matching) == 1:
+            return matching[0]
+        if len(matching) > 1:
+            raise RuntimeError(
+                "Multiple CRLA-like datasets found under data/. Pass --data-file to select one: "
+                + "; ".join(str(p.relative_to(self.root_dir)) for p in matching)
+            )
+        raise FileNotFoundError(
+            f"Could not find data/CRLA_2025_2026.csv under {self.root_dir}. "
+            "Pass --data-file or set CRLA_DATA_PATH."
+        )
+
+    def candidate_assignment_paths(self, include_subruns: bool = False) -> List[Path]:
+        """Return only assignment artifacts, never the hundreds of unrelated output tables."""
+        results_dir = self.root_dir / "outputs" / "crla_clustering_results"
+        if not results_dir.is_dir():
+            return []
+        paths = []
+        for path in results_dir.rglob("cluster_assignments.csv"):
+            rel = path.relative_to(self.root_dir).as_posix().lower()
+            if "candidate_k_evaluation" in rel:
+                continue
+            if path.parent.name.lower() != "final":
+                continue
+            if "gbm_adjusted" not in rel:
+                continue
+            paths.append(path)
+        if include_subruns:
+            for path in results_dir.rglob("school_assignments.csv"):
+                rel = path.relative_to(self.root_dir).as_posix().lower()
+                if "candidate_k_evaluation" in rel:
+                    paths.append(path)
+        return sorted(set(paths), key=lambda p: p.as_posix().lower())
+
+    def scan_workspace(self) -> List[Path]:
+        """Compatibility helper for audit mode: dataset + actual assignment artifacts only."""
+        result = []
+        try:
+            result.append(self.resolve_dataset_path())
+        except FileNotFoundError:
+            pass
+        result.extend(self.candidate_assignment_paths(include_subruns=True))
+        return sorted(set(result), key=lambda p: p.as_posix().lower())
+
+    def _infer_raw_dataset_schema(self, raw_df: pd.DataFrame) -> Dict[str, str]:
+        """Use the dataset's documented column names; do not infer bands from zero counts."""
+        missing = [c for c in self.REQUIRED_DATA_COLUMNS if c not in raw_df.columns]
+        if missing:
+            raise KeyError("CRLA dataset is missing required columns: " + ", ".join(missing))
+        if len(raw_df) != EXPECTED_FULL_N:
+            raise ValueError(f"Expected {EXPECTED_FULL_N:,} CRLA rows, found {len(raw_df):,}.")
+        if raw_df["school_id"].isna().any() or raw_df["school_id"].nunique() != EXPECTED_FULL_N:
+            raise ValueError("school_id must be present and unique across all 6,121 source rows.")
+
+        numeric_cols = [
+            "n_test_takers", "school_low_emerging_total", "school_high_emerging_total",
+            "school_developing_total", "school_transitioning_total", "school_at_grade_level_total",
+        ]
+        numeric = raw_df[numeric_cols].apply(pd.to_numeric, errors="coerce")
+        if numeric.isna().any().any():
+            bad = numeric.isna().sum()
+            raise ValueError("Non-numeric/missing count fields: " + str(bad[bad > 0].to_dict()))
+        values = numeric.to_numpy(dtype=float)
+        if not np.isfinite(values).all() or (values < 0).any():
+            raise ValueError("CRLA count fields must be finite and non-negative.")
+        if not np.allclose(values, np.round(values), atol=1e-8, rtol=0):
+            raise ValueError("CRLA count fields must be integer-valued.")
+        band_cols = [
+            "school_low_emerging_total", "school_high_emerging_total",
+            "school_developing_total", "school_transitioning_total",
+            "school_at_grade_level_total",
+        ]
+        row_sums = numeric[band_cols].sum(axis=1).to_numpy(dtype=float)
+        n_values = numeric["n_test_takers"].to_numpy(dtype=float)
+        if not np.array_equal(row_sums, n_values):
+            bad_n = int((row_sums != n_values).sum())
+            raise ValueError(
+                f"Five school-wide proficiency counts do not equal n_test_takers in {bad_n} rows. "
+                "Do not proceed until the aggregation discrepancy is reconciled."
+            )
+        if (n_values <= 0).any():
+            raise ValueError("n_test_takers must be positive for every source row.")
+
+        categorical_expected = {"region": 5, "division": 44, "language": 13}
+        for col, n_levels in categorical_expected.items():
+            if raw_df[col].isna().any() or raw_df[col].nunique(dropna=True) != n_levels:
+                raise ValueError(
+                    f"Expected {n_levels} non-missing unique values in {col}; "
+                    f"found {raw_df[col].nunique(dropna=True)}."
+                )
+
+        return {
+            "school_id": "school_id",
+            "n_test_takers": "n_test_takers",
+            "LE": "school_low_emerging_total",
+            "HE": "school_high_emerging_total",
+            "D": "school_developing_total",
+            "T": "school_transitioning_total",
+            "AGL": "school_at_grade_level_total",
+            "region": "region",
+            "division": "division",
+            "language": "language",
+        }
+
     def _extract_run_metadata(self, assignment_path: Path) -> Dict[str, Any]:
-        """
-        Inspects parent directories of `assignment_path` for JSON manifests,
-        configs, or README files to establish run_id, algorithm, CLR treatment,
-        and GBM adjustment status from actual metadata rather than guessing.
-        """
-        rel_str = str(assignment_path.relative_to(self.root_dir)).replace("\\", "/")
-        parts = rel_str.split("/")
-
-        run_id = next((p for p in parts if p.startswith("run_")), "unknown_run")
-        is_candidate_eval = "candidate_k_evaluation" in rel_str.lower()
-
+        rel = self._display_path(assignment_path)
+        run_dir = assignment_path.parent.parent if assignment_path.parent.name.lower() == "final" else assignment_path.parent
+        config_path = run_dir / "analysis_configuration.json"
         meta: Dict[str, Any] = {
-            "relative_path": rel_str,
-            "run_id": run_id,
-            "is_candidate_k_evaluation_subrun": is_candidate_eval,
+            "relative_path": rel,
+            "file_path": rel,
+            "run_id": run_dir.name if run_dir.name.startswith("run_") else "unknown_run",
             "algorithm": "unknown",
             "clr_treatment": "unknown",
             "gbm_adjustment": "unknown",
+            "gbm_frac": None,
+            "gbm_adjust": None,
+            "selected_k": None,
+            "selected_model": None,
+            "status": "metadata_missing",
+            "error": None,
+            "started_utc": None,
+            "written_utc": None,
+            "dataset_sha256": None,
             "metadata_sources": [],
-            "raw_metadata_snippets": {},
+            "metadata_path": None,
         }
+        if not config_path.is_file():
+            return meta
+        try:
+            payload = json.loads(config_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            meta["status"] = "metadata_unreadable"
+            meta["metadata_error"] = str(exc)
+            return meta
 
-        # Infer baseline hints from directory structure (to be overridden by JSON metadata if present)
-        lower_path = rel_str.lower()
-        if "gbm_adjusted" in lower_path:
-            meta["gbm_adjustment"] = "gbm_adjusted"
-        elif "gbm_unadjusted" in lower_path:
-            meta["gbm_adjustment"] = "gbm_unadjusted"
-
-        if "kmeans" in lower_path or "k_means" in lower_path:
-            meta["algorithm"] = "K-Means"
-        elif "ward" in lower_path:
-            meta["algorithm"] = "Ward Hierarchical"
-
-        if "clr" in lower_path:
-            meta["clr_treatment"] = "CLR"
-
-        # Walk up up to 4 parent directories looking for metadata/manifest JSONs
-        search_dirs = [assignment_path.parent] + list(assignment_path.parents)[:4]
-        for d in search_dirs:
-            if not str(d).startswith(str(self.root_dir)):
-                break
-            for jfile in sorted(d.glob("*.json")):
-                if any(k in jfile.name.lower() for k in ["manifest", "meta", "config", "summary", "params", "model", "result"]):
-                    try:
-                        payload = json.loads(jfile.read_text(encoding="utf-8"))
-                        rel_j = str(jfile.relative_to(self.root_dir)).replace("\\", "/")
-                        meta["metadata_sources"].append(rel_j)
-                        flat_txt = json.dumps(payload).lower()
-
-                        if "kmeans" in flat_txt or "k-means" in flat_txt:
-                            meta["algorithm"] = "K-Means"
-                        elif "ward" in flat_txt:
-                            meta["algorithm"] = "Ward Hierarchical"
-
-                        if "gbm_adjusted" in flat_txt or '"gbm": true' in flat_txt or "gbm-adjusted" in flat_txt:
-                            meta["gbm_adjustment"] = "gbm_adjusted"
-                        elif "gbm_unadjusted" in flat_txt or '"gbm": false' in flat_txt or "unadjusted" in flat_txt:
-                            meta["gbm_adjustment"] = "gbm_unadjusted"
-
-                        if "clr" in flat_txt:
-                            meta["clr_treatment"] = "CLR"
-
-                        # Retain compact subset of scalar metadata fields
-                        if isinstance(payload, dict):
-                            scalar_subset = {
-                                k: v for k, v in payload.items()
-                                if isinstance(v, (str, int, float, bool))
-                            }
-                            if scalar_subset:
-                                meta["raw_metadata_snippets"][rel_j] = scalar_subset
-                    except Exception:
-                        continue
-
+        gbm = payload.get("gbm") or {}
+        dataset = payload.get("dataset") or {}
+        selected_model = payload.get("selected_model")
+        meta.update({
+            "status": payload.get("status"),
+            "error": payload.get("error"),
+            "started_utc": payload.get("started_utc"),
+            "written_utc": payload.get("written_utc"),
+            "selected_model": selected_model,
+            "selected_k": payload.get("selected_k"),
+            "gbm_adjust": gbm.get("adjust"),
+            "gbm_frac": gbm.get("frac"),
+            "dataset_sha256": dataset.get("sha256"),
+            "clr_treatment": "CLR" if "clr" in str(selected_model).lower() else "unknown",
+            "algorithm": "K-Means" if selected_model == "kmeans_clr" else str(selected_model or "unknown"),
+            "gbm_adjustment": "gbm_adjusted" if gbm.get("adjust") is True else (
+                "gbm_unadjusted" if gbm.get("adjust") is False else "unknown"
+            ),
+            "metadata_sources": [self._display_path(config_path)],
+            "metadata_path": self._display_path(config_path),
+        })
         return meta
 
-    def _infer_raw_dataset_schema(self, raw_df: pd.DataFrame) -> Dict[str, str]:
-        """Discovers exact column names in the 6,121-school authoritative CRLA dataset."""
-        cols = list(raw_df.columns)
+    def _display_path(self, path: Path) -> str:
+        path = Path(path).resolve()
+        try:
+            return path.relative_to(self.root_dir).as_posix()
+        except ValueError:
+            return str(path)
 
-        # 1. School ID column (unique identifier across all 6,121 rows)
-        id_candidates = [
-            c for c in cols
-            if any(k in c.lower() for k in ["school_id", "schoolid", "beis", "id", "code"])
-            and raw_df[c].nunique(dropna=True) == EXPECTED_FULL_N
-        ]
-        if not id_candidates:
-            raise KeyError("Could not identify a unique School ID column with 6,121 distinct values.")
-
-        school_id_col = id_candidates[0]
-        for pref in ["school_id", "beis_school_id", "schoolid", "id"]:
-            exact = [c for c in id_candidates if pref in c.lower()]
-            if exact:
-                school_id_col = exact[0]
-                break
-
-        # 2. Total test takers column
-        n_takers_col = None
-        for c in cols:
-            if pd.api.types.is_numeric_dtype(raw_df[c]):
-                if int((raw_df[c] >= 12).sum()) == EXPECTED_FILTERED_N:
-                    if any(k in c.lower() for k in ["n_test_takers", "total_test_takers", "test_takers", "total_assessed"]):
-                        n_takers_col = c
-                        break
-                    if n_takers_col is None:
-                        n_takers_col = c
-        if n_takers_col is None:
-            raise KeyError(
-                f"Could not find n_test_takers column yielding {EXPECTED_FILTERED_N} schools at >= 12."
-            )
-
-        # 3. Five school-wide proficiency-band count columns (LE, HE, D, T, AGL)
-        expected_full_zeros = {"LE": 203, "HE": 1458, "D": 603, "T": 145, "AGL": 971}
-        band_patterns = {
-            "LE": ["low_emerging", "low emerging", "_le", "le_"],
-            "HE": ["high_emerging", "high emerging", "_he", "he_"],
-            "D": ["developing", "_d_", "_d", "d_count", "d_total"],
-            "T": ["transitioning", "_t_", "_t", "t_count", "t_total"],
-            "AGL": ["at_grade_level", "at grade level", "grade_level", "_agl", "agl_"],
-        }
-
-        numeric_cols = [c for c in cols if pd.api.types.is_numeric_dtype(raw_df[c])]
-        band_cols: Dict[str, str] = {}
-
-        for band, target_zeros in expected_full_zeros.items():
-            matched = []
-            for c in numeric_cols:
-                cl = c.lower()
-                if any(g in cl for g in ["g1_", "g2_", "g3_", "grade_1", "grade_2", "grade_3", "pct", "prop", "share", "rate", "clr"]):
-                    continue
-                if int((raw_df[c] == 0).sum()) == target_zeros:
-                    matched.append(c)
-
-            if len(matched) == 1:
-                band_cols[band] = matched[0]
-            elif len(matched) > 1:
-                kw_matched = [c for c in matched if any(p in c.lower() for p in band_patterns[band])]
-                band_cols[band] = kw_matched[0] if kw_matched else matched[0]
-            else:
-                for c in numeric_cols:
-                    cl = c.lower()
-                    if any(g in cl for g in ["g1_", "g2_", "g3_", "grade_1", "grade_2", "grade_3", "pct", "prop", "share"]):
-                        continue
-                    if any(p in cl for p in band_patterns[band]):
-                        band_cols[band] = c
-                        break
-
-        if len(band_cols) != 5:
-            raise KeyError(f"Failed to map all 5 proficiency bands. Mapped: {band_cols}")
-
-        band_sum = raw_df[[band_cols[b] for b in BAND_ORDER]].sum(axis=1)
-        if not np.allclose(band_sum, raw_df[n_takers_col], atol=1e-6):
-            raise AssertionError(
-                "Sum of the 5 discovered proficiency band columns does not equal n_test_takers!"
-            )
-
-        # 4. Region (5 unique), Division (44 unique), Assessment Language (13 unique)
-        region_col = self._find_categorical_by_cardinality(raw_df, 5, ["region"])
-        division_col = self._find_categorical_by_cardinality(raw_df, 44, ["division", "sdo"])
-        language_col = self._find_categorical_by_cardinality(raw_df, 13, ["language", "lang", "moi", "medium"])
-
-        return {
-            "school_id": school_id_col,
-            "n_test_takers": n_takers_col,
-            "LE": band_cols["LE"],
-            "HE": band_cols["HE"],
-            "D": band_cols["D"],
-            "T": band_cols["T"],
-            "AGL": band_cols["AGL"],
-            "region": region_col,
-            "division": division_col,
-            "language": language_col,
-        }
+    @staticmethod
+    def _assignment_fingerprint(merged: pd.DataFrame, school_id_col: str, cluster_col: str) -> str:
+        compact = pd.DataFrame({
+            "school_id": merged[school_id_col].astype(str).str.strip(),
+            "cluster_label": normalize_cluster_labels(merged[cluster_col]),
+        }).sort_values("school_id", kind="mergesort")
+        payload = compact.to_csv(index=False, lineterminator="\n").encode("utf-8")
+        return hashlib.sha256(payload).hexdigest()
 
     def inspect_candidate_assignment_file(
         self,
         candidate_path: Path,
         raw_df: pd.DataFrame,
         base_schema: Dict[str, str],
+        dataset_sha256: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """
-        Independently evaluates a single candidate school assignment file against
-        the authoritative CRLA dataset (filtered to n_test_takers >= 12) and run metadata.
-        """
-        rel_path = str(candidate_path.relative_to(self.root_dir)).replace("\\", "/")
+        """Check ID coverage, canonical cluster signature, and final-run metadata."""
+        candidate_path = Path(candidate_path).expanduser().resolve()
         meta = self._extract_run_metadata(candidate_path)
-        sid = base_schema["school_id"]
-        ncol = base_schema["n_test_takers"]
-
-        audit_record: Dict[str, Any] = {
-            "file_path": rel_path,
-            "run_id": meta["run_id"],
-            "algorithm": meta["algorithm"],
-            "clr_treatment": meta["clr_treatment"],
-            "gbm_adjustment": meta["gbm_adjustment"],
-            "is_candidate_k_evaluation_subrun": meta["is_candidate_k_evaluation_subrun"],
-            "metadata_sources": meta["metadata_sources"],
-            "raw_metadata_snippets": meta["raw_metadata_snippets"],
+        audit: Dict[str, Any] = {
+            **meta,
             "n_assignment_records": 0,
             "n_matched_filtered_schools": 0,
             "n_unmatched_filtered_schools": EXPECTED_FILTERED_N,
@@ -447,266 +474,275 @@ class RepositoryInspector:
             "matches_expected_sizes_and_means": False,
             "matches_primary_model_metadata": False,
             "is_authoritative_match": False,
+            "assignment_fingerprint": None,
+            "dataset_sha256_matches": None,
             "validation_notes": [],
         }
-
         try:
             cdf = self._read_table(candidate_path)
         except Exception as exc:
-            audit_record["validation_notes"].append(f"Unreadable table: {exc}")
-            return audit_record
+            audit["validation_notes"].append(f"Unreadable assignment file: {exc}")
+            return audit
 
-        audit_record["n_assignment_records"] = int(len(cdf))
+        audit["n_assignment_records"] = int(len(cdf))
         if len(cdf) not in {EXPECTED_FILTERED_N, EXPECTED_FULL_N}:
-            audit_record["validation_notes"].append(
-                f"Row count {len(cdf)} not in {{{EXPECTED_FILTERED_N}, {EXPECTED_FULL_N}}}."
+            audit["validation_notes"].append(
+                f"Row count {len(cdf)} is not {EXPECTED_FILTERED_N} or {EXPECTED_FULL_N}."
             )
-            return audit_record
+            return audit
 
-        # Identify School ID column in candidate file
-        cluster_id_col = None
-        if sid in cdf.columns and cdf[sid].nunique(dropna=True) == len(cdf):
-            cluster_id_col = sid
+        sid = base_schema["school_id"]
+        ncol = base_schema["n_test_takers"]
+        if sid in cdf.columns:
+            id_col = sid
         else:
-            raw_ids = set(raw_df[sid])
-            for c in cdf.columns:
-                if cdf[c].nunique(dropna=True) == len(cdf):
-                    if len(raw_ids.intersection(set(cdf[c]))) == len(cdf):
-                        cluster_id_col = c
-                        break
-        # Identify 3-level cluster assignment column (avoid ID, count, or percentage columns)
-        cluster_col = None
-        excluded_name_tokens = ("id", "n_test", "total", "pct", "percent", "prop", "share", "clr", "score", "dist")
-        prioritized_cols = [
-            c for c in cdf.columns
-            if c != cluster_id_col and any(k in c.lower() for k in ["cluster", "km", "label", "segment", "assign"])
-        ] + [
-            c for c in cdf.columns
-            if c != cluster_id_col
-            and not any(tok in c.lower() for tok in excluded_name_tokens)
-            and c not in {base_schema["LE"], base_schema["HE"], base_schema["D"], base_schema["T"], base_schema["AGL"]}
-        ]
+            # Only permit an unambiguous exact full-set identifier match.
+            raw_ids = set(raw_df[sid].astype(str).str.strip())
+            matches = []
+            for col in cdf.columns:
+                vals = cdf[col].dropna().astype(str).str.strip()
+                if vals.nunique() == len(cdf) and set(vals).issubset(raw_ids) and len(vals) == len(cdf):
+                    matches.append(col)
+            if len(matches) != 1:
+                audit["validation_notes"].append(
+                    f"Could not identify one unique school-ID column (candidates: {matches})."
+                )
+                return audit
+            id_col = matches[0]
 
-        for c in prioritized_cols:
-            if cdf[c].dropna().nunique() == 3:
-                cluster_col = c
-                break
-
+        preferred_cluster_cols = ["cluster_presented", "cluster_id", "cluster", "cluster_label", "label"]
+        cluster_col = next((c for c in preferred_cluster_cols if c in cdf.columns and c != id_col), None)
         if cluster_col is None:
-            audit_record["validation_notes"].append("No column with exactly 3 distinct cluster labels found.")
-            return audit_record
-        audit_record["cluster_col"] = cluster_col
+            likely = [
+                c for c in cdf.columns
+                if c != id_col and any(tok in c.lower() for tok in ("cluster", "label", "assign"))
+                and cdf[c].dropna().nunique() == 3
+            ]
+            if len(likely) == 1:
+                cluster_col = likely[0]
+        if cluster_col is None:
+            audit["validation_notes"].append("Could not identify an unambiguous 3-level cluster-label column.")
+            return audit
 
-        # Filter authoritative CRLA dataset to n_test_takers >= 12 and join strictly on School ID
-        filtered_raw = raw_df[raw_df[ncol] >= 12].copy()
-        merged = pd.merge(
-            filtered_raw,
-            cdf[[cluster_id_col, cluster_col]],
-            left_on=sid,
-            right_on=cluster_id_col,
-            how="inner",
-            validate="one_to_one",
-        )
-        audit_record["n_matched_filtered_schools"] = int(len(merged))
-        audit_record["n_unmatched_filtered_schools"] = int(EXPECTED_FILTERED_N - len(merged))
+        audit["cluster_id_key"] = id_col
+        audit["cluster_col"] = cluster_col
+        c_sub = cdf[[id_col, cluster_col]].copy()
+        if c_sub[id_col].isna().any():
+            audit["validation_notes"].append("Assignment school IDs contain missing values.")
+            return audit
+        c_sub[id_col] = c_sub[id_col].astype(str).str.strip()
+        raw_for_join = raw_df.copy()
+        raw_for_join[sid] = raw_for_join[sid].astype(str).str.strip()
+        if (c_sub[id_col].str.len() == 0).any() or c_sub[id_col].duplicated().any():
+            audit["validation_notes"].append("Assignment school IDs are blank or duplicated.")
+            return audit
+        if c_sub[cluster_col].isna().any():
+            audit["validation_notes"].append("Assignment cluster labels contain missing values.")
+            return audit
 
-        if len(merged) != EXPECTED_FILTERED_N:
-            audit_record["validation_notes"].append(
-                f"Matched only {len(merged)}/{EXPECTED_FILTERED_N} retained schools by School ID."
+        filtered = raw_for_join.loc[pd.to_numeric(raw_for_join[ncol], errors="coerce") >= 12]
+        try:
+            merged = filtered.merge(
+                c_sub, left_on=sid, right_on=id_col, how="inner", validate="one_to_one"
             )
-            return audit_record
+        except Exception as exc:
+            audit["validation_notes"].append(f"ID join failed one-to-one validation: {exc}")
+            return audit
 
-        audit_record["n_distinct_clusters"] = int(merged[cluster_col].nunique(dropna=True))
+        audit["n_matched_filtered_schools"] = int(len(merged))
+        audit["n_unmatched_filtered_schools"] = int(EXPECTED_FILTERED_N - len(merged))
+        expected_ids = set(filtered[sid])
+        matched_ids = set(merged[sid])
+        if len(merged) != EXPECTED_FILTERED_N or matched_ids != expected_ids:
+            audit["validation_notes"].append(
+                f"Assignment IDs do not exactly cover the retained sample: {len(matched_ids)}/{EXPECTED_FILTERED_N}."
+            )
+            return audit
 
-        # Check size + profile match across all 6 label permutations
+        audit["n_distinct_clusters"] = int(merged[cluster_col].nunique(dropna=True))
         matched_sig, mapping, actual_sizes, actual_means, reasons = resolve_canonical_cluster_mapping(
             merged, cluster_col, base_schema, tolerance=MEAN_TOLERANCE_PCT
         )
-        audit_record["canonical_label_mapping"] = mapping
-        audit_record["actual_cluster_sizes"] = actual_sizes
-        audit_record["actual_cluster_means"] = actual_means
-        audit_record["matches_expected_sizes_and_means"] = matched_sig
-
-        # Verify model metadata alignment (K-Means + GBM-adjusted CLR, not candidate_k_evaluation)
-        meta_ok = (
-            not meta["is_candidate_k_evaluation_subrun"]
-            and meta["gbm_adjustment"] != "gbm_unadjusted"
-            and meta["algorithm"] != "Ward Hierarchical"
-        )
-        audit_record["matches_primary_model_metadata"] = meta_ok
-
+        audit["canonical_label_mapping"] = mapping
+        audit["actual_cluster_sizes"] = actual_sizes
+        audit["actual_cluster_means"] = actual_means
+        audit["matches_expected_sizes_and_means"] = bool(matched_sig)
+        audit["assignment_fingerprint"] = self._assignment_fingerprint(merged, sid, cluster_col)
         if not matched_sig:
-            audit_record["validation_notes"].extend(reasons)
-        if not meta_ok:
-            audit_record["validation_notes"].append(
-                f"Metadata/path indicates non-primary configuration (algo={meta['algorithm']}, "
-                f"gbm={meta['gbm_adjustment']}, candidate_eval={meta['is_candidate_k_evaluation_subrun']})."
-            )
+            audit["validation_notes"].extend(reasons)
 
-        audit_record["is_authoritative_match"] = bool(matched_sig and meta_ok)
-        if audit_record["is_authoritative_match"]:
-            audit_record["validation_notes"].append(
-                "EXACT MATCH: Verified primary K-Means GBM-adjusted CLR k=3 cluster assignments."
-            )
+        config_exists = bool(meta.get("metadata_path"))
+        sha_matches = None
+        if meta.get("dataset_sha256") and dataset_sha256:
+            sha_matches = str(meta["dataset_sha256"]).lower() == str(dataset_sha256).lower()
+        audit["dataset_sha256_matches"] = sha_matches
 
-        return audit_record
+        metadata_ok = (
+            meta.get("status") == "completed_final"
+            and meta.get("error") in (None, "")
+            and meta.get("selected_model") == "kmeans_clr"
+            and int(meta.get("selected_k") or -1) == 3
+            and meta.get("gbm_adjust") is True
+            and meta.get("gbm_frac") is not None
+            and abs(float(meta["gbm_frac"]) - EXPECTED_GBM_FRAC) < 1e-12
+            and sha_matches is True
+            and "candidate_k_evaluation" not in self._display_path(candidate_path).lower()
+        )
+        audit["matches_primary_model_metadata"] = bool(metadata_ok)
+        audit["is_authoritative_match"] = bool(matched_sig and metadata_ok)
+        if matched_sig and not metadata_ok:
+            reasons_meta = []
+            if not config_exists:
+                reasons_meta.append("analysis_configuration.json is missing")
+            if meta.get("status") != "completed_final":
+                reasons_meta.append(f"status={meta.get('status')!r}, expected 'completed_final'")
+            if meta.get("selected_model") != "kmeans_clr" or int(meta.get("selected_k") or -1) != 3:
+                reasons_meta.append(
+                    f"selected_model/k={meta.get('selected_model')!r}/{meta.get('selected_k')!r}, expected kmeans_clr/k=3"
+                )
+            if meta.get("gbm_adjust") is not True or meta.get("gbm_frac") is None or abs(float(meta.get("gbm_frac") or 0) - EXPECTED_GBM_FRAC) >= 1e-12:
+                reasons_meta.append("GBM metadata does not specify adjust=true and frac=0.65")
+            if sha_matches is not True:
+                reasons_meta.append("run dataset SHA-256 does not match the currently selected CRLA file")
+            audit["validation_notes"].append("Primary metadata check failed: " + "; ".join(reasons_meta))
+        elif audit["is_authoritative_match"]:
+            audit["validation_notes"].append(
+                "VERIFIED: final K-Means CLR k=3, GBM adjust=true frac=0.65; dataset hash and cluster signature match."
+            )
+        return audit
 
     def locate_authoritative_files(
-        self, explicit_cluster_path: Optional[str] = None
+        self,
+        explicit_cluster_path: Optional[str] = None,
+        explicit_data_path: Optional[str] = None,
     ) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[str, str], Dict[str, Any]]:
+        """Find the dataset and uniquely identify the final primary k=3 assignments.
+
+        If multiple final runs match the full signature but their school-to-cluster
+        assignments are identical, keep the newest completed run and record all
+        duplicates. If they differ, stop and request an explicit --cluster-file.
         """
-        Locates the authoritative 6,121-school CRLA dataset, audits all candidate
-        assignment files in the repository, and selects the authoritative k=3
-        assignment file deterministically (via explicit path or unique verified match).
-        """
-        candidates = self.scan_workspace()
-        if not candidates:
-            raise FileNotFoundError(
-                f"No tabular data files found in repository root: {self.root_dir}."
-            )
-
-        # Step 1: Locate exact 6,121-row dataset (prefer 51 columns)
-        raw_df = None
-        raw_path = None
-        for p in candidates:
-            try:
-                df = self._read_table(p)
-            except Exception:
-                continue
-            if len(df) == EXPECTED_FULL_N:
-                if raw_df is None or df.shape[1] == 51:
-                    raw_df = df
-                    raw_path = p
-                    if df.shape[1] == 51:
-                        break
-
-        if raw_df is None or raw_path is None:
-            raise RuntimeError(
-                f"Could not locate the authoritative {EXPECTED_FULL_N}-row CRLA dataset "
-                f"among discovered files: {self.manifest['discovered_files']}"
-            )
-
-        self.manifest["selected_dataset_path"] = str(raw_path.relative_to(self.root_dir)).replace("\\", "/")
+        data_path = self.resolve_dataset_path(explicit_data_path)
+        raw_df = self._read_table(data_path)
         base_schema = self._infer_raw_dataset_schema(raw_df)
+        dataset_sha = self._sha256(data_path)
+        self.manifest["selected_dataset_path"] = self._display_path(data_path)
+        self.manifest["selected_dataset_sha256"] = dataset_sha
 
-        # Step 2: Audit every plausible assignment candidate in the workspace
-        plausible_paths = [
-            p for p in candidates
-            if p != raw_path
-            and any(k in str(p).lower() for k in ["assign", "cluster", "k3", "k_3", "final", "primary"])
-        ]
-        # Also include any other file with 5,841 or 6,121 rows just in case
-        for p in candidates:
-            if p != raw_path and p not in plausible_paths:
-                try:
-                    if len(self._read_table(p)) in {EXPECTED_FILTERED_N, EXPECTED_FULL_N}:
-                        plausible_paths.append(p)
-                except Exception:
-                    continue
-
-        audit_reports = [
-            self.inspect_candidate_assignment_file(p, raw_df, base_schema)
-            for p in plausible_paths
-        ]
-        self.manifest["candidate_audit"] = audit_reports
-
-        # Step 3: Determine authoritative cluster file (explicit configuration vs unique verified match)
-        env_override = os.environ.get(ENV_PRIMARY_CLUSTER_FILE, "").strip()
-        configured_target = explicit_cluster_path or env_override
-
-        selected_report: Optional[Dict[str, Any]] = None
-        selected_path: Optional[Path] = None
-
-        if configured_target:
-            self.manifest["selection_mode"] = (
-                "explicit_cli_argument" if explicit_cluster_path else f"env:{ENV_PRIMARY_CLUSTER_FILE}"
-            )
-            target_p = Path(configured_target)
-            if not target_p.is_absolute():
-                target_p = (self.root_dir / target_p).resolve()
-            if not target_p.exists():
-                raise FileNotFoundError(
-                    f"Configured primary cluster assignment file does not exist: {target_p}"
-                )
-            selected_path = target_p
-            selected_report = self.inspect_candidate_assignment_file(target_p, raw_df, base_schema)
-            if not selected_report["matches_expected_sizes_and_means"]:
+        if explicit_cluster_path:
+            target = Path(explicit_cluster_path).expanduser()
+            if not target.is_absolute():
+                target = self.root_dir / target
+            target = target.resolve()
+            if not target.is_file():
+                raise FileNotFoundError(f"Explicit cluster assignment file does not exist: {target}")
+            report = self.inspect_candidate_assignment_file(target, raw_df, base_schema, dataset_sha)
+            if not report["matches_expected_sizes_and_means"]:
                 raise AssertionError(
-                    f"Configured cluster assignment file '{selected_report['file_path']}' failed "
-                    f"preflight signature validation:\n  - " + "\n  - ".join(selected_report["validation_notes"])
+                    f"Explicit cluster file failed the primary k=3 signature check: {target}\n- "
+                    + "\n- ".join(report["validation_notes"])
                 )
+            if report.get("metadata_path") and not report.get("matches_primary_model_metadata"):
+                raise AssertionError(
+                    "Explicit assignment file has a run configuration, but it does not verify as "
+                    "the primary GBM-adjusted K-Means CLR k=3 run:\n- "
+                    + "\n- ".join(report["validation_notes"])
+                )
+            report["is_authoritative_match"] = True
+            self.manifest["selection_mode"] = "explicit_cli_argument"
+            self.manifest["candidate_audit"] = [report]
+            chosen_report = report
+            selected_path = target
         else:
-            self.manifest["selection_mode"] = "deterministic_metadata_and_profile_discovery"
-            exact_matches = [r for r in audit_reports if r["is_authoritative_match"]]
-            if len(exact_matches) == 1:
-                selected_report = exact_matches[0]
-                selected_path = (self.root_dir / selected_report["file_path"]).resolve()
-            else:
-                summary_lines = []
-                for r in audit_reports:
-                    summary_lines.append(
-                        f"  * {r['file_path']} | run={r['run_id']} | algo={r['algorithm']} | "
-                        f"gbm={r['gbm_adjustment']} | cand_eval={r['is_candidate_k_evaluation_subrun']} | "
-                        f"sig_ok={r['matches_expected_sizes_and_means']} | meta_ok={r['matches_primary_model_metadata']} | "
-                        f"sizes={r['actual_cluster_sizes']} | notes={' ; '.join(r['validation_notes'])}"
-                    )
+            candidates = self.candidate_assignment_paths(include_subruns=False)
+            reports = [
+                self.inspect_candidate_assignment_file(p, raw_df, base_schema, dataset_sha)
+                for p in candidates
+            ]
+            self.manifest["candidate_audit"] = reports
+            exact = [r for r in reports if r["is_authoritative_match"]]
+            if not exact:
+                summary = "\n".join(
+                    f"- {r['file_path']}: signature={r['matches_expected_sizes_and_means']}, "
+                    f"metadata={r['matches_primary_model_metadata']}; {'; '.join(r['validation_notes'])}"
+                    for r in reports
+                ) or "- No final GBM-adjusted cluster_assignments.csv artifacts were found."
                 raise RuntimeError(
-                    f"\nDeterministic discovery found {len(exact_matches)} authoritative match(es) "
-                    f"(expected exactly 1). Set {ENV_PRIMARY_CLUSTER_FILE} (or --cluster-file) "
-                    f"to the verified primary assignment file.\nAudited candidates ({len(audit_reports)}):\n"
-                    + "\n".join(summary_lines)
-                )
-                raise RuntimeError(
-                    f"Deterministic discovery found {len(exact_matches)} authoritative match(es) "
-                    f"(expected exactly 1). Set {ENV_PRIMARY_CLUSTER_FILE} to the verified primary "
-                    f"school_assignments.csv path.\nAudited candidates:\n" + "\n".join(summary_lines)
+                    "Could not identify a verified primary assignment file. Expected a final "
+                    "K-Means CLR k=3 run with GBM adjust=true, frac=0.65 and a matching dataset hash.\n"
+                    "Use --cluster-file only after verifying the intended file. Candidate audit:\n" + summary
                 )
 
-        assert selected_path is not None and selected_report is not None
+            fingerprints = {r["assignment_fingerprint"] for r in exact}
+            if len(fingerprints) > 1:
+                summary = "\n".join(
+                    f"- {r['file_path']} | run={r['run_id']} | fingerprint={r['assignment_fingerprint']} | "
+                    f"written={r.get('written_utc')}"
+                    for r in exact
+                )
+                raise RuntimeError(
+                    "More than one verified primary run exists and the school-to-cluster assignments "
+                    "are not identical. Automatic selection is unsafe. Select one explicitly with "
+                    "--cluster-file after comparing the runs:\n" + summary
+                )
+
+            # Duplicate runs are harmless only because the full school-level partition is identical.
+            def recency_key(report: Dict[str, Any]) -> Tuple[str, str]:
+                return (str(report.get("written_utc") or ""), str(report.get("run_id") or ""))
+
+            exact_sorted = sorted(exact, key=recency_key)
+            chosen_report = exact_sorted[-1]
+            selected_path = (self.root_dir / chosen_report["file_path"]).resolve()
+            if len(exact_sorted) > 1:
+                self.manifest["equivalent_duplicate_candidates"] = [
+                    {
+                        "file_path": r["file_path"],
+                        "run_id": r["run_id"],
+                        "written_utc": r.get("written_utc"),
+                        "assignment_fingerprint": r["assignment_fingerprint"],
+                    }
+                    for r in exact_sorted
+                ]
+            self.manifest["selection_mode"] = (
+                "automatic_unique_match" if len(exact_sorted) == 1
+                else "automatic_latest_of_identical_verified_duplicates"
+            )
+
         cluster_df = self._read_table(selected_path)
-
         full_schema = dict(base_schema)
-        full_schema["cluster_id_key"] = selected_report["cluster_id_key"]
-        full_schema["cluster"] = selected_report["cluster_col"]
-
-        self.manifest["selected_cluster_path"] = selected_report["file_path"]
-        self.manifest["cluster_run_metadata"] = selected_report
+        full_schema["cluster_id_key"] = chosen_report["cluster_id_key"]
+        full_schema["cluster"] = chosen_report["cluster_col"]
+        self.manifest["selected_cluster_path"] = self._display_path(selected_path)
+        self.manifest["cluster_run_metadata"] = chosen_report
         self.manifest["schema_mapping"] = full_schema
-
-        return raw_df, cluster_df, full_schema, selected_report
-
-    @staticmethod
-    def _find_categorical_by_cardinality(
-        df: pd.DataFrame, expected_nunique: int, keywords: List[str]
-    ) -> str:
-        for c in df.columns:
-            if any(k in c.lower() for k in keywords) and df[c].nunique(dropna=True) == expected_nunique:
-                return c
-        for c in df.columns:
-            if df[c].nunique(dropna=True) == expected_nunique:
-                return c
-        raise KeyError(f"Could not find column with {expected_nunique} unique levels for {keywords}.")
+        return raw_df, cluster_df, full_schema, chosen_report
 
 
 # ==============================================================================
 # 2. STATISTICAL & COMPOSITIONAL HELPER FUNCTIONS
 # ==============================================================================
 def cramers_v(contingency_table: pd.DataFrame) -> Tuple[float, float, int, float, np.ndarray, int]:
-    """
-    Computes Pearson's chi-square, p-value, degrees of freedom, Cramér's V,
-    expected frequencies, and count of sparse expected cells (< 5).
+    """Pearson chi-square and Cramer's V, safely excluding empty margins.
+
+    The returned expected-frequency matrix retains the original table shape so
+    downstream crosstab exports remain aligned even when an ordered category is absent.
     """
     obs = contingency_table.to_numpy(dtype=float)
-    n = obs.sum()
-    if n == 0:
-        return 0.0, 1.0, 0, 0.0, obs, 0
+    expected_full = np.zeros_like(obs, dtype=float)
+    row_keep = obs.sum(axis=1) > 0
+    col_keep = obs.sum(axis=0) > 0
+    reduced = obs[np.ix_(row_keep, col_keep)]
+    n = float(reduced.sum())
+    if n <= 0 or min(reduced.shape, default=0) < 2:
+        return 0.0, 1.0, 0, 0.0, expected_full, 0
 
-    chi2, p_val, dof, expected = stats.chi2_contingency(obs, correction=False)
-    r, k = obs.shape
+    chi2, p_val, dof, expected = stats.chi2_contingency(reduced, correction=False)
+    expected_full[np.ix_(row_keep, col_keep)] = expected
+    r, k = reduced.shape
     min_dim = min(r - 1, k - 1)
-    v = math.sqrt(chi2 / (n * min_dim)) if (n > 0 and min_dim > 0) else 0.0
+    v = math.sqrt(float(chi2) / (n * min_dim)) if min_dim > 0 else 0.0
     sparse_cells = int((expected < 5.0).sum())
-    return float(chi2), float(p_val), int(dof), float(v), expected, sparse_cells
+    return float(chi2), float(p_val), int(dof), float(v), expected_full, sparse_cells
 
 
 def permutation_chi2_test(
@@ -753,24 +789,25 @@ def permutation_chi2_test(
 
 
 def standardized_residuals(contingency_table: pd.DataFrame) -> pd.DataFrame:
-    """
-    Computes Haberman (1973) adjusted standardized residuals:
-        z_ij = (O_ij - E_ij) / sqrt(E_ij * (1 - p_i.) * (1 - p_.j))
-    Values |z_ij| > 2 (or > 3) indicate substantial departure from independence.
-    """
+    """Haberman adjusted standardized residuals; empty margins are returned as NaN."""
     obs = contingency_table.to_numpy(dtype=float)
-    n = obs.sum()
-    row_sums = obs.sum(axis=1, keepdims=True)
-    col_sums = obs.sum(axis=0, keepdims=True)
+    result = np.full_like(obs, np.nan, dtype=float)
+    row_keep = obs.sum(axis=1) > 0
+    col_keep = obs.sum(axis=0) > 0
+    reduced = obs[np.ix_(row_keep, col_keep)]
+    n = float(reduced.sum())
+    if n <= 0 or min(reduced.shape, default=0) < 2:
+        return pd.DataFrame(result, index=contingency_table.index, columns=contingency_table.columns)
+    row_sums = reduced.sum(axis=1, keepdims=True)
+    col_sums = reduced.sum(axis=0, keepdims=True)
     expected = (row_sums @ col_sums) / n
-
     p_i = row_sums / n
     p_j = col_sums / n
     denom = np.sqrt(expected * (1.0 - p_i) * (1.0 - p_j))
     with np.errstate(divide="ignore", invalid="ignore"):
-        adj_res = np.where(denom > 0, (obs - expected) / denom, 0.0)
-
-    return pd.DataFrame(adj_res, index=contingency_table.index, columns=contingency_table.columns)
+        adjusted = np.where(denom > 0, (reduced - expected) / denom, np.nan)
+    result[np.ix_(row_keep, col_keep)] = adjusted
+    return pd.DataFrame(result, index=contingency_table.index, columns=contingency_table.columns)
 
 
 def effect_size_label(v: float, df_star: int = 1) -> str:
@@ -785,6 +822,40 @@ def effect_size_label(v: float, df_star: int = 1) -> str:
         return "Medium"
     else:
         return "Large"
+
+
+def holm_adjust(p_values: List[float]) -> List[float]:
+    """Holm step-down family-wise adjustment, preserving NaNs and input order."""
+    values = np.asarray(p_values, dtype=float)
+    adjusted = np.full(values.shape, np.nan, dtype=float)
+    valid = np.isfinite(values)
+    if not valid.any():
+        return adjusted.tolist()
+    p = np.clip(values[valid], 0.0, 1.0)
+    order = np.argsort(p, kind="mergesort")
+    ranked = p[order]
+    m = len(ranked)
+    ranked_adj = np.maximum.accumulate((m - np.arange(m)) * ranked)
+    ranked_adj = np.clip(ranked_adj, 0.0, 1.0)
+    restored = np.empty(m, dtype=float)
+    restored[order] = ranked_adj
+    adjusted[valid] = restored
+    return adjusted.tolist()
+
+
+def format_p_value(value: Any) -> str:
+    """Format a p-value without inventing precision below floating-point resolution."""
+    try:
+        p = float(value)
+    except (TypeError, ValueError):
+        return "not available"
+    if not np.isfinite(p):
+        return "not available"
+    if p == 0.0:
+        return "< 1e-300 (numerical underflow)"
+    if p < 0.001:
+        return f"{p:.2g}"
+    return f"{p:.3f}"
 
 
 # ==============================================================================
@@ -1063,6 +1134,12 @@ def run_section_a_individual_zeros(
                     "cramers_v": round(v, 4),
                     "sparse_warning": sparse_warning,
                 })
+
+    # The five band-specific tests are one planned family; report Holm-adjusted p-values.
+    adjusted = holm_adjust([row["p_value"] for row in summary_rows])
+    for i, adjusted_p in enumerate(adjusted):
+        summary_rows[i]["holm_adjusted_p_value"] = adjusted_p
+        effect_rows[i]["holm_adjusted_p_value"] = adjusted_p
 
     return pd.DataFrame(summary_rows), pd.DataFrame(crosstab_rows), pd.DataFrame(effect_rows)
 
@@ -1384,6 +1461,11 @@ def run_section_d_cluster_associations(
     )
     chi2_ma, p_ma, dof_ma, v_ma, exp_ma, sparse_ma = cramers_v(ct_mask_agg)
 
+    perm_p_ma = np.nan
+    if sparse_ma > 0:
+        _, perm_p_ma, _ = permutation_chi2_test(
+            agg_mask_series.to_numpy(), df["cluster_label"].to_numpy(), n_permutations=5000
+        )
     effect_mask_agg = {
         "association_pair": f"Cluster vs Aggregated Joint Zero Mask ({ct_mask_agg.shape[0]} levels: masks n>=25 + pooled tail)",
         "analysis_section": "D_Consolidated_Associations",
@@ -1392,14 +1474,15 @@ def run_section_d_cluster_associations(
         "chi2": round(chi2_ma, 4),
         "dof": dof_ma,
         "asymptotic_p_value": p_ma,
-        "permutation_p_value": np.nan,
+        "permutation_p_value": round(perm_p_ma, 6) if np.isfinite(perm_p_ma) else np.nan,
         "cramers_v": round(v_ma, 4),
-        "effect_size_label": effect_size_label(v_ma, 2),
+        "effect_size_label": effect_size_label(v_ma, min(ct_mask_agg.shape[0] - 1, ct_mask_agg.shape[1] - 1)),
         "min_expected_count": round(float(exp_ma.min()), 2),
         "sparse_cells_lt5": sparse_ma,
         "notes": (
-            "All expected cell counts >= 5 after pooling rare patterns (<25 schools); "
-            "confirms Cramér's V stability."
+            "All expected cell counts >= 5 after pooling rare patterns (<25 schools)."
+            if sparse_ma == 0 else
+            f"{sparse_ma} expected cells remain below 5 after pooling; a 5,000-permutation test is also reported."
         ),
     }
 
@@ -2030,7 +2113,7 @@ def generate_all_figures(
         dc_mat,
         annot=True,
         fmt=".1f",
-        cmap="Viridis",
+        cmap="viridis",
         vmin=0,
         vmax=100,
         cbar_kws={"label": "Within-Division Cluster Share (%)", "format": "%.0f%%"},
@@ -2143,12 +2226,16 @@ def write_markdown_report(
     v_any = effect_df.loc[effect_df["association_pair"].str.contains("Any-Zero"), "cramers_v"].iloc[0]
     chi2_any = effect_df.loc[effect_df["association_pair"].str.contains("Any-Zero"), "chi2"].iloc[0]
 
-    v_cnt = effect_df.loc[effect_df["association_pair"].str.contains("Zero-Component Count"), "cramers_v"].iloc[0]
-    chi2_cnt = effect_df.loc[effect_df["association_pair"].str.contains("Zero-Component Count"), "chi2"].iloc[0]
+    cnt_effect = effect_df.loc[effect_df["association_pair"].str.contains("Zero-Component Count")].iloc[0]
+    v_cnt = cnt_effect["cramers_v"]
+    chi2_cnt = cnt_effect["chi2"]
 
     v_mask = effect_df.loc[effect_df["association_pair"].str.contains("Complete 5-Band"), "cramers_v"].iloc[0]
     chi2_mask = effect_df.loc[effect_df["association_pair"].str.contains("Complete 5-Band"), "chi2"].iloc[0]
     perm_p_mask = effect_df.loc[effect_df["association_pair"].str.contains("Complete 5-Band"), "permutation_p_value"].iloc[0]
+    agg_mask_effect = effect_df.loc[effect_df["association_pair"].str.contains("Aggregated Joint Zero Mask")].iloc[0]
+    agg_mask_p = agg_mask_effect["permutation_p_value"] if np.isfinite(agg_mask_effect["permutation_p_value"]) else agg_mask_effect["asymptotic_p_value"]
+    agg_mask_p_label = "permutation p" if np.isfinite(agg_mask_effect["permutation_p_value"]) else "asymptotic p"
 
     indiv_map = indiv_summary_df.set_index("band")
     cons_map = consolidated_df.set_index("cluster")
@@ -2211,22 +2298,31 @@ def write_markdown_report(
         "",
         "---",
         "",
+        "## Interpretation Boundary",
+        "",
+        "These are descriptive association diagnostics, not an independent validation of the clusters. "
+        "The original clustering was fitted using the same five proficiency-band compositions after zero replacement and CLR transformation. "
+        "Consequently, an association between cluster membership and the original zero indicators is expected to be possible by construction. "
+        "The analyses can document how zero patterns are distributed across the fixed assignments, but cannot by themselves establish that zero replacement caused the clusters or that the clusters are educationally invalid.",
+        "",
         "## Answers to Core Diagnostic Questions",
         "",
         "### 1. Are the existing clusters strongly associated with individual zero indicators?",
         "",
-        "**Yes — extraordinarily so for High Emerging (`zero_HE`) and At Grade Level (`zero_AGL`), and moderately so for Developing (`zero_D`).** "
-        "Evaluating effect sizes via Cramér's *V* (where *V* >= 0.50 indicates a large association for 1 degree of freedom):",
+        "The five band-specific contingency tables quantify how frequently zero-valued components occur within each existing cluster. "
+        "Cramér's *V* summarizes association magnitude; the five raw p-values are accompanied by Holm-adjusted values for this family of tests:", 
         "",
-        f"- **`zero_HE` (High Emerging = 0):** $\\chi^2 = {indiv_map.loc['HE', 'chi2']:,.2f}$ (df = 2, $p < 10^{{-300}}$), **Cramér's V = {indiv_map.loc['HE', 'cramers_v']:.4f}** (Large).",
-        f"- **`zero_AGL` (At Grade Level = 0):** $\\chi^2 = {indiv_map.loc['AGL', 'chi2']:,.2f}$ (df = 2, $p < 10^{{-300}}$), **Cramér's V = {indiv_map.loc['AGL', 'cramers_v']:.4f}** (Large).",
-        f"- **`zero_D` (Developing = 0):** $\\chi^2 = {indiv_map.loc['D', 'chi2']:,.2f}$ (df = 2, $p < 10^{{-100}}$), **Cramér's V = {indiv_map.loc['D', 'cramers_v']:.4f}** (Small-to-Medium).",
-        f"- **`zero_LE` (Low Emerging = 0):** $\\chi^2 = {indiv_map.loc['LE', 'chi2']:,.2f}$ (df = 2), **Cramér's V = {indiv_map.loc['LE', 'cramers_v']:.4f}** (Negligible).",
-        f"- **`zero_T` (Transitioning = 0):** $\\chi^2 = {indiv_map.loc['T', 'chi2']:,.2f}$ (df = 2), **Cramér's V = {indiv_map.loc['T', 'cramers_v']:.4f}** (Negligible).",
+        *[
+            f"- **`zero_{b}` ({BAND_FULL_NAMES[b]} = 0):** "
+            f"$\\chi^2 = {indiv_map.loc[b, 'chi2']:,.2f}$ (df = 2; raw p = {format_p_value(indiv_map.loc[b, 'p_value'])}; "
+            f"Holm-adjusted p = {format_p_value(indiv_map.loc[b, 'holm_adjusted_p_value'])}), "
+            f"**Cramér's V = {indiv_map.loc[b, 'cramers_v']:.4f}** ({indiv_map.loc[b, 'effect_size_interpretation']})."
+            for b in BAND_ORDER
+        ],
         "",
-        "### 2. Are Clusters 1 and 3 disproportionately associated with zero AGL and zero HE, respectively?",
+        "### 2. How are zero AGL and zero HE distributed across the clusters?",
         "",
-        "**Yes. The diagnostic confirms a near-deterministic structural separation driven by zero AGL in Cluster 1 and zero HE in Cluster 3:**",
+        "The following percentages report zero prevalence within each cluster and the distribution of zero-bearing schools across clusters. They describe the observed partition; they do not establish that a zero pattern caused cluster membership:",
         "",
         f"- **Cluster 1 and `zero_AGL`:** Of the {EXPECTED_CLUSTER_SIZES[1]:,} schools in Cluster 1, **{int(indiv_map.loc['AGL', 'cluster_1_zero_n']):,} ({indiv_map.loc['AGL', 'cluster_1_zero_pct']:.2f}%)** have zero learners in At Grade Level (`AGL = 0`). Conversely, out of all {int(indiv_map.loc['AGL', 'filtered_zero_n']):,} schools with `AGL = 0` in the filtered dataset, **{indiv_map.loc['AGL', 'cluster_1_zero_n'] / indiv_map.loc['AGL', 'filtered_zero_n'] * 100:.2f}%** belong to Cluster 1 (compared to {indiv_map.loc['AGL', 'cluster_2_zero_pct']:.2f}% in Cluster 2 and {indiv_map.loc['AGL', 'cluster_3_zero_pct']:.2f}% in Cluster 3).",
         f"- **Cluster 3 and `zero_HE`:** Of the {EXPECTED_CLUSTER_SIZES[3]:,} schools in Cluster 3, **{int(indiv_map.loc['HE', 'cluster_3_zero_n']):,} ({indiv_map.loc['HE', 'cluster_3_zero_pct']:.2f}%)** have zero learners in High Emerging (`HE = 0`). Conversely, out of all {int(indiv_map.loc['HE', 'filtered_zero_n']):,} schools with `HE = 0` in the filtered dataset, **{indiv_map.loc['HE', 'cluster_3_zero_n'] / indiv_map.loc['HE', 'filtered_zero_n'] * 100:.2f}%** belong to Cluster 3 (compared to {indiv_map.loc['HE', 'cluster_1_zero_pct']:.2f}% in Cluster 1 and {indiv_map.loc['HE', 'cluster_2_zero_pct']:.2f}% in Cluster 2).",
@@ -2234,10 +2330,13 @@ def write_markdown_report(
         "",
         "### 3. Do certain joint zero patterns dominate particular clusters?",
         "",
-        f"**Yes.** Across the retained sample, **{len(complete_pattern_df)} unique 5-character zero masks** (`LE-HE-D-T-AGL`) occur. "
-        f"Because several joint masks are rare, an unaggregated chi-square test contains sparse expected cells; "
-        f"however, both a 10,000-iteration Monte Carlo permutation test ($\\chi^2 = {chi2_mask:,.2f}$, permutation $p = {perm_p_mask:.4f}$, **Cramér's V = {v_mask:.4f}**) "
-        f"and an aggregated test pooling masks with <25 schools confirm a massive joint association:",
+        f"The retained sample contains **{len(complete_pattern_df)} observed 5-character zero masks** (`LE-HE-D-T-AGL`). "
+        f"For the unaggregated table, the 10,000-iteration Monte Carlo permutation test gives $\\chi^2 = {chi2_mask:,.2f}$, "
+        f"permutation $p = {format_p_value(perm_p_mask)}$, and **Cramér's V = {v_mask:.4f}**. "
+        f"A supplementary table pools masks occurring in fewer than 25 schools: $\\chi^2 = {agg_mask_effect['chi2']:,.2f}$ "
+        f"(df = {int(agg_mask_effect['dof'])}, {agg_mask_p_label} = {format_p_value(agg_mask_p)}; "
+        f"Cramér's V = {agg_mask_effect['cramers_v']:.4f}; sparse expected cells = {int(agg_mask_effect['sparse_cells_lt5'])}). "
+        "These tests quantify association in the observed contingency tables; they are not independent validation of the clustering.",
         "",
         "- **Cluster 1 Dominant Masks:**",
     ])
@@ -2263,8 +2362,9 @@ def write_markdown_report(
         "",
         "### 4. Does the number of zeros vary substantially between clusters?",
         "",
-        f"**Yes.** Cross-tabulating the number of zero bands per school (0, 1, 2, 3+) against cluster membership yields "
-        f"$\\chi^2 = {chi2_cnt:,.2f}$ (df = 6, $p < 10^{{-300}}$) and **Cramér's V = {v_cnt:.4f}** (Large):",
+        f"Cross-tabulating the number of zero bands per school (0, 1, 2, 3+) against cluster membership yields "
+        f"$\\chi^2 = {chi2_cnt:,.2f}$ (df = {int(cnt_effect['dof'])}, p = {format_p_value(cnt_effect['asymptotic_p_value'])}) "
+        f"and **Cramér's V = {v_cnt:.4f}** ({cnt_effect['effect_size_label']} under the script's descriptive benchmark):",
         "",
         f"- **Cluster 1:** Mean = **{cons_map.loc['Cluster 1', 'mean_zero_components']:.3f}** zeros/school (SD = {cons_map.loc['Cluster 1', 'sd_zero_components']:.3f}); only **{cons_map.loc['Cluster 1', 'without_zeros_pct']:.2f}%** are zero-free.",
         f"- **Cluster 2:** Mean = **{cons_map.loc['Cluster 2', 'mean_zero_components']:.3f}** zeros/school (SD = {cons_map.loc['Cluster 2', 'sd_zero_components']:.3f}); **{cons_map.loc['Cluster 2', 'without_zeros_pct']:.2f}%** are zero-free.",
@@ -2272,22 +2372,23 @@ def write_markdown_report(
         "",
         "### 5. Are zero patterns concentrated in certain divisions, regions, or school-size groups?",
         "",
-        "**Yes — substantial heterogeneity exists across school cohort sizes, divisions, and regions:**",
+        "The tables below describe how the observed zero indicators vary across the two school-size groups, divisions, regions, and assessment languages:",
         "",
-        f"- **School Size (`n_test_takers`):** Zero prevalence declines monotonically with school cohort size. "
-        f"In the smallest retained stratum (`12 <= n_test_takers < 20`, n = {len(small_12_19):,}), **{small_12_19['has_any_zero'].mean() * 100:.2f}%** of schools have at least one zero component "
-        f"(mean = {small_12_19['n_zeros'].mean():.3f} zeros/school), compared to **{large_20_plus['has_any_zero'].mean() * 100:.2f}%** among schools with `n_test_takers >= 20` (n = {len(large_20_plus):,}).",
+        f"- **School Size (`n_test_takers`):** Any-zero prevalence is **{small_12_19['has_any_zero'].mean() * 100:.2f}%** "
+        f"among schools with `12 <= n_test_takers < 20` (n = {len(small_12_19):,}; mean = {small_12_19['n_zeros'].mean():.3f} zero components/school), "
+        f"compared with **{large_20_plus['has_any_zero'].mean() * 100:.2f}%** among schools with `n_test_takers >= 20` (n = {len(large_20_plus):,}). "
+        "This is a two-group contrast, not evidence of a monotonic trend across all school sizes.",
         "- **Divisions (44 SDOs):** Division-level any-zero prevalence spans from "
         f"**{bot_divs['any_zero_pct'].min():.2f}%** (`{bot_divs.iloc[-1]['division']}`) up to "
         f"**{top_divs['any_zero_pct'].max():.2f}%** (`{top_divs.iloc[0]['division']}`), with division-by-cluster "
         f"Cramér's V = **{effect_df.loc[effect_df['association_pair'].str.contains('Division \\(44 SDOs\\) vs Cluster'), 'cramers_v'].iloc[0]:.4f}** "
         f"and division-by-any-zero Cramér's V = **{effect_df.loc[effect_df['association_pair'].str.contains('Division \\(44 SDOs\\) vs Any-Zero'), 'cramers_v'].iloc[0]:.4f}**. "
-        "Haberman adjusted standardized residuals (`std_res_any_zero`, `std_res_zero_HE`, `std_res_zero_AGL` in `division_zero_summary.csv`) identify SDOs with statistically extreme concentrations (|z| > 3), likely reflecting local school-size demographics and assessment administration structures rather than a single uniform mechanism.",
+        "Haberman adjusted standardized residuals (`std_res_any_zero`, `std_res_zero_HE`, `std_res_zero_AGL` in `division_zero_summary.csv`) are descriptive flags. Because many division-by-outcome cells are inspected, |z| thresholds should not be interpreted as multiplicity-adjusted discoveries; follow-up inference would require a prespecified correction or validation design.",
         "- **Regions & Assessment Languages:** Regional and language distributions are documented in `region_zero_summary.csv` and `language_zero_summary.csv`, explicitly separating $P(\\text{Cluster} \\mid \\text{Language})$ from $P(\\text{Language} \\mid \\text{Cluster})$ to prevent base-rate confusion across major vs. minority mother-tongue languages.",
         "",
         "### 6. What does the diagnostic establish, and what remains unproven?",
         "",
-        "- **What is established:** The existing *k* = 3 clustering solution is strongly aligned with discrete boundary zero patterns—specifically `zero_AGL = 1` in Cluster 1, `zero_HE = 1` in Cluster 3, and zero-free interior compositions in Cluster 2. Furthermore, zero prevalence is heavily structured by small school size (`n_test_takers`) and varies substantially across administrative divisions.",
+        "- **What is established:** The outputs document the distribution of individual zeros, joint zero masks, zero counts, and administrative descriptors across the fixed primary assignments. The CSV tables provide the corresponding counts, percentages, chi-square statistics, Cramér's V values, p-values, and exploratory division-level residuals.",
         "- **What remains unproven (critical methodological boundary):** Association alone **does not prove** that the GBM zero-replacement imputation values or CLR log-ratio boundary distortion artificially generated these clusters. Genuine educational differences (e.g., small remote schools truly having zero At Grade Level readers, or specific cohorts lacking High Emerging learners) could co-occur with small cohort sizes. Establishing whether the cluster geometry is robust or sensitive to zero-replacement imputation requires **subsequent perturbation and replacement-sensitivity experiments** (e.g., varying multiplicative/Bayesian-multiplicative replacement parameters $\\delta$, testing alternative simplex geometries, and evaluating cluster assignment stability across zero-modified vs. zero-free strata).",
     ])
 
@@ -2302,67 +2403,96 @@ def parse_args() -> argparse.Namespace:
         description="EXPERIMENT 1 — Zero-Pattern Diagnostics in the Philippine CRLA 2025–2026 Dataset"
     )
     parser.add_argument(
-        "--cluster-file",
-        type=str,
-        default=None,
-        help=(
-            f"Explicit path to the authoritative school_assignments.csv file "
-            f"(overrides {ENV_PRIMARY_CLUSTER_FILE} and automatic discovery)."
-        ),
+        "--data-file", type=str, default=None,
+        help="Optional CRLA CSV path. Defaults to data/CRLA_2025_2026.csv under the project root; CRLA_DATA_PATH is also supported.",
     )
     parser.add_argument(
-        "--audit-candidates-only",
-        action="store_true",
-        help=(
-            "Inspect and report all candidate school_assignments.csv files in the repository "
-            "without running the full diagnostic pipeline or writing outputs."
-        ),
+        "--cluster-file", type=str, default=None,
+        help="Explicit path to a primary final cluster_assignments.csv. Still subject to ID, cluster-size and profile validation.",
+    )
+    parser.add_argument(
+        "--output-dir", type=str, default=None,
+        help="Optional exact output directory. By default, a new timestamped directory is created under outputs/robustness_investigation/01_zero_patterns/.",
+    )
+    parser.add_argument(
+        "--audit-candidates-only", action="store_true",
+        help="Audit final assignment artifacts and candidate-k subruns without running the diagnostic pipeline.",
     )
     return parser.parse_args()
 
 
+def _new_output_directory(requested: Optional[str], root: Path) -> Path:
+    if requested:
+        path = Path(requested).expanduser()
+        if not path.is_absolute():
+            path = root / path
+        path = path.resolve()
+        if path.exists() and any(path.iterdir()):
+            raise FileExistsError(
+                f"Output directory already exists and is not empty: {path}. "
+                "Choose a new --output-dir so previous experiment results are preserved."
+            )
+        return path
+
+    parent = root / "outputs" / "robustness_investigation" / "01_zero_patterns"
+    stamp = datetime.now().strftime("run_%Y%m%d_%H%M%S")
+    candidate = parent / stamp
+    suffix = 1
+    while candidate.exists():
+        candidate = parent / f"{stamp}_{suffix:02d}"
+        suffix += 1
+    return candidate
+
+
 def main() -> None:
+    global OUTPUT_DIR, FIGURES_DIR, INTERMEDIATE_DIR
+
     args = parse_args()
     print("=" * 88)
     print("EXPERIMENT 1: Zero-Pattern Diagnostics in Philippine CRLA 2025-2026 Dataset")
     print("=" * 88)
 
-    inspector = RepositoryInspector(Path("."))
+    inspector = RepositoryInspector(PROJECT_ROOT)
 
-    # If --audit-candidates-only is requested, inspect all candidates and print full diagnostic table
     if args.audit_candidates_only:
-        candidates = inspector.scan_workspace()
-        raw_df = None
-        for p in candidates:
-            try:
-                df_try = inspector._read_table(p)
-                if len(df_try) == EXPECTED_FULL_N and (raw_df is None or df_try.shape[1] == 51):
-                    raw_df = df_try
-            except Exception:
-                continue
-        if raw_df is None:
-            raise RuntimeError(f"Could not locate {EXPECTED_FULL_N}-row CRLA dataset.")
-        base_schema = inspector._infer_raw_dataset_schema(raw_df)
-        reports = []
-        for p in candidates:
-            if any(k in str(p).lower() for k in ["assign", "cluster", "k3", "k_3", "final", "primary"]):
-                reports.append(inspector.inspect_candidate_assignment_file(p, raw_df, base_schema))
-        print(json.dumps(reports, indent=2))
+        data_path = inspector.resolve_dataset_path(args.data_file)
+        raw_df = inspector._read_table(data_path)
+        schema = inspector._infer_raw_dataset_schema(raw_df)
+        data_sha = inspector._sha256(data_path)
+        reports = [
+            inspector.inspect_candidate_assignment_file(p, raw_df, schema, data_sha)
+            for p in inspector.candidate_assignment_paths(include_subruns=True)
+        ]
+        print(json.dumps({
+            "dataset": inspector._display_path(data_path),
+            "dataset_sha256": data_sha,
+            "primary_candidates": reports,
+        }, indent=2, default=str))
         return
 
-    # Step 1: Repository inspection & deterministic primary assignment selection
+    # Step 1: dataset resolution + deterministic authoritative assignment selection.
     raw_df, cluster_df, schema, run_metadata = inspector.locate_authoritative_files(
-        explicit_cluster_path=args.cluster_file
+        explicit_cluster_path=args.cluster_file,
+        explicit_data_path=args.data_file,
     )
-    print(f"[1/6] Located dataset: {inspector.manifest['selected_dataset_path']} ({raw_df.shape[0]:,} x {raw_df.shape[1]})")
-    print(f"      Located clusters: {inspector.manifest['selected_cluster_path']} ({len(cluster_df):,} rows)")
+    dataset_path = inspector.manifest["selected_dataset_path"]
+    selected_cluster = inspector.manifest["selected_cluster_path"]
+    print(f"[1/6] Located dataset: {dataset_path} ({raw_df.shape[0]:,} x {raw_df.shape[1]})")
+    print(f"      Dataset SHA256 : {inspector.manifest['selected_dataset_sha256']}")
+    print(f"      Located clusters: {selected_cluster} ({len(cluster_df):,} rows)")
     print(f"      Selection mode  : {inspector.manifest['selection_mode']}")
     print(
-        f"      Verified model  : run={run_metadata['run_id']} | algo={run_metadata['algorithm']} | "
-        f"gbm={run_metadata['gbm_adjustment']} | clr={run_metadata['clr_treatment']}"
+        f"      Verified model  : run={run_metadata.get('run_id')} | algo={run_metadata.get('algorithm')} | "
+        f"GBM adjust={run_metadata.get('gbm_adjust')} frac={run_metadata.get('gbm_frac')} | "
+        f"k={run_metadata.get('selected_k')}"
     )
+    if inspector.manifest.get("equivalent_duplicate_candidates"):
+        print(
+            "      Duplicate note : multiple final runs contain the identical school-to-cluster partition; "
+            "the newest completed run was selected."
+        )
 
-    # Step 2: Strict preflight validation BEFORE creating/overwriting any output directories
+    # Step 2: Strict preflight BEFORE creating outputs.
     full_df, df, preflight_summary = prepare_and_validate_data(
         raw_df, cluster_df, schema, run_metadata
     )
@@ -2372,39 +2502,27 @@ def main() -> None:
         f"Sizes: {preflight_summary['actual_cluster_sizes']}"
     )
 
-    # Create output directories only after all preflight assertions pass
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    INTERMEDIATE_DIR.mkdir(parents=True, exist_ok=True)
+    # Create a new output directory only after every core preflight check passes.
+    OUTPUT_DIR = _new_output_directory(args.output_dir, PROJECT_ROOT)
+    FIGURES_DIR = OUTPUT_DIR / "figures"
+    INTERMEDIATE_DIR = OUTPUT_DIR / "intermediate"
+    FIGURES_DIR.mkdir(parents=True, exist_ok=False)
+    INTERMEDIATE_DIR.mkdir(parents=True, exist_ok=False)
 
-    # Step 3: Save de-identified intermediate school-level diagnostic table
+    # Step 3: Save a school-level diagnostic extract. School IDs are retained for reproducibility;
+    # no learner-level records are present in this file.
     sid = schema["school_id"]
     ncol = schema["n_test_takers"]
     intermediate_cols = [
-        sid,
-        "original_cluster_label",
-        "cluster_id",
-        "cluster_label",
-        ncol,
-        schema["LE"],
-        schema["HE"],
-        schema["D"],
-        schema["T"],
-        schema["AGL"],
-        "zero_LE",
-        "zero_HE",
-        "zero_D",
-        "zero_T",
-        "zero_AGL",
-        "n_zeros",
-        "has_any_zero",
-        "zero_mask",
+        sid, "original_cluster_label", "cluster_id", "cluster_label", ncol,
+        schema["LE"], schema["HE"], schema["D"], schema["T"], schema["AGL"],
+        "zero_LE", "zero_HE", "zero_D", "zero_T", "zero_AGL", "n_zeros", "has_any_zero", "zero_mask",
     ]
     intermediate_path = INTERMEDIATE_DIR / "school_level_zero_diagnostics.csv"
     df[intermediate_cols].to_csv(intermediate_path, index=False)
     print(f"[3/6] Saved intermediate school-level diagnostic file: {intermediate_path}")
 
-    # Step 4: Execute diagnostic sections A through F
+    # Step 4: Execute diagnostic sections A through F.
     indiv_summary_df, indiv_ct_df, effect_a_df = run_section_a_individual_zeros(full_df, df, schema)
     cnt_ct_df, _, effect_b_dict = run_section_b_zero_counts(df)
     complete_pattern_df, dist_pattern_df, pres_pattern_df = run_section_c_joint_patterns(df)
@@ -2413,11 +2531,11 @@ def main() -> None:
     reg_df, lang_df, rl_effects = run_section_f_region_and_language(df, schema)
 
     master_effects_df = pd.concat(
-        [all_effects_df, pd.DataFrame(div_effects), pd.DataFrame(rl_effects)],
-        ignore_index=True,
+        [all_effects_df, pd.DataFrame(div_effects), pd.DataFrame(rl_effects)], ignore_index=True
     )
     master_crosstabs_df = pd.concat([any_ct_df, cnt_ct_df, indiv_ct_df], ignore_index=True)
 
+    # Step 5: Export data tables and publication figures.
     outputs_saved = {}
     csv_specs = {
         "zero_pattern_counts.csv": complete_pattern_df,
@@ -2436,66 +2554,65 @@ def main() -> None:
         fpath = OUTPUT_DIR / fname
         table_df.to_csv(fpath, index=False)
         outputs_saved[fname] = {"rows": int(len(table_df)), "cols": int(table_df.shape[1])}
-
     print(f"[4/6] Exported {len(csv_specs)} diagnostic CSV tables to {OUTPUT_DIR}")
 
-    # Step 5: Generate all 7 publication-quality figures
     figure_paths = generate_all_figures(
-        df=df,
-        schema=schema,
-        consolidated_df=consolidated_df,
-        indiv_summary_df=indiv_summary_df,
-        complete_pattern_df=complete_pattern_df,
-        div_zero_df=div_zero_df,
-        div_cluster_df=div_cluster_df,
+        df=df, schema=schema, consolidated_df=consolidated_df,
+        indiv_summary_df=indiv_summary_df, complete_pattern_df=complete_pattern_df,
+        div_zero_df=div_zero_df, div_cluster_df=div_cluster_df,
     )
     print(f"[5/6] Generated {len(figure_paths)} publication-resolution PNG figures in {FIGURES_DIR}")
 
-    # Step 6: Write README.md (final report) and comprehensive experiment_manifest.json
+    # Step 6: Write report + provenance manifest.
     readme_path = OUTPUT_DIR / "README.md"
     write_markdown_report(
-        out_path=readme_path,
-        schema=schema,
-        run_metadata=run_metadata,
-        preflight_summary=preflight_summary,
-        indiv_summary_df=indiv_summary_df,
-        consolidated_df=consolidated_df,
-        effect_df=master_effects_df,
-        complete_pattern_df=complete_pattern_df,
-        dist_pattern_df=dist_pattern_df,
-        div_zero_df=div_zero_df,
-        div_cluster_df=div_cluster_df,
-        reg_df=reg_df,
-        lang_df=lang_df,
-        df=df,
+        out_path=readme_path, schema=schema, run_metadata=run_metadata,
+        preflight_summary=preflight_summary, indiv_summary_df=indiv_summary_df,
+        consolidated_df=consolidated_df, effect_df=master_effects_df,
+        complete_pattern_df=complete_pattern_df, dist_pattern_df=dist_pattern_df,
+        div_zero_df=div_zero_df, div_cluster_df=div_cluster_df,
+        reg_df=reg_df, lang_df=lang_df, df=df,
     )
 
     manifest_payload = {
         "experiment_id": "01_zero_patterns",
         "experiment_title": "EXPERIMENT 1 — Zero-Pattern Diagnostics in the Philippine CRLA 2025–2026 Dataset",
         "execution_timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "project_root": str(PROJECT_ROOT),
         "random_seed": RANDOM_SEED,
         "authoritative_dataset_path": inspector.manifest["selected_dataset_path"],
+        "authoritative_dataset_sha256": inspector.manifest["selected_dataset_sha256"],
         "authoritative_cluster_assignment_path": inspector.manifest["selected_cluster_path"],
         "selection_mode": inspector.manifest["selection_mode"],
         "clustering_model_provenance": {
             "run_id": run_metadata.get("run_id"),
             "algorithm": run_metadata.get("algorithm"),
+            "selected_model": run_metadata.get("selected_model"),
+            "selected_k": run_metadata.get("selected_k"),
             "clr_treatment": run_metadata.get("clr_treatment"),
             "gbm_adjustment": run_metadata.get("gbm_adjustment"),
+            "gbm_adjust": run_metadata.get("gbm_adjust"),
+            "gbm_frac": run_metadata.get("gbm_frac"),
+            "written_utc": run_metadata.get("written_utc"),
+            "dataset_sha256": run_metadata.get("dataset_sha256"),
+            "assignment_fingerprint": run_metadata.get("assignment_fingerprint"),
             "metadata_sources": run_metadata.get("metadata_sources", []),
-            "raw_metadata_snippets": run_metadata.get("raw_metadata_snippets", {}),
         },
-        "preflight_validation": preflight_summary,
         "repository_inspection": inspector.manifest,
+        "preflight_validation": preflight_summary,
         "generated_tables": outputs_saved,
-        "generated_figures": figure_paths,
+        "generated_figures": [str(p) for p in figure_paths],
         "intermediate_file": str(intermediate_path.relative_to(OUTPUT_DIR)).replace("\\", "/"),
         "report_file": "README.md",
+        "statistical_notes": {
+            "holm_adjustment": "Applied to the five band-specific cluster-by-zero tests as one family.",
+            "division_residuals": "Exploratory descriptive flags; no family-wise multiplicity correction is applied to the many division-level residuals.",
+            "interpretation": "Associations are descriptive because the same five-part compositions were used to construct the clustering solution.",
+        },
         "all_assertions_passed": True,
     }
     manifest_path = OUTPUT_DIR / "experiment_manifest.json"
-    manifest_path.write_text(json.dumps(manifest_payload, indent=2), encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest_payload, indent=2, default=str), encoding="utf-8")
 
     print(f"[6/6] Completed report ({readme_path}) and manifest ({manifest_path}).")
     print("=" * 88)
