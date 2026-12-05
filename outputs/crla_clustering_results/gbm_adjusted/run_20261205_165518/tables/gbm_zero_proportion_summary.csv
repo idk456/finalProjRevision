@@ -1,0 +1,2 @@
+z_warning,components_per_school,schools,schools_exceeding_z_warning,schools_exactly_at_z_warning,schools_below_z_warning,max_zero_components_observed,action
+0.8,5,5841,0,10,5831,4,reported_only; no school removed or modified
