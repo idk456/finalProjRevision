@@ -1,0 +1,4 @@
+k,model_a,model_b,ari_full_data
+3,baseline_kmeans_at_grade,kmeans_clr,0.07058500010562478
+3,baseline_kmeans_at_grade,ward_clr,0.03812526965053392
+3,kmeans_clr,ward_clr,0.7682653676495473

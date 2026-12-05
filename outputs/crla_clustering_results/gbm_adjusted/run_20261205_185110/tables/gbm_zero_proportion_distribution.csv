@@ -1,0 +1,7 @@
+zero_components_in_school,zero_proportion,schools,pct_of_schools,status
+0,0.0,3747,64.14997431946584,below_z_warning
+1,0.2,1502,25.714774867317242,below_z_warning
+2,0.4,499,8.54305769560007,below_z_warning
+3,0.6,83,1.4209895565827768,below_z_warning
+4,0.8,10,0.1712035610340695,exactly_at_z_warning
+5,1.0,0,0.0,exceeds_z_warning

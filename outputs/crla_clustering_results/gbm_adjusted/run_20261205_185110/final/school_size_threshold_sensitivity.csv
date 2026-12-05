@@ -1,0 +1,2 @@
+selected_model,selected_k,primary_threshold,alternative_threshold,primary_school_count,alternative_school_count,shared_school_count,ari_on_shared_schools
+kmeans_clr,3,12,20,5841,5407,5407,0.9925264364464527

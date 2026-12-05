@@ -1,0 +1,3 @@
+model,k,ari_adjust_true_vs_false,matched_agreement_all,n_zero_containing_schools,ari_zero_containing_schools,n_zero_free_schools,ari_zero_free_schools,silhouette_clr_exact_adjust_true,silhouette_clr_exact_adjust_false,cluster_sizes_adjust_true,cluster_sizes_adjust_false
+kmeans_clr,3,0.39992050145212404,0.7615134394795412,2094,0.8181576863091784,3747,0.15636430357883105,0.40067264596831154,0.2283658693047003,3580|1270|991,2281|1807|1753
+kmeans_clr,5,0.2282914766776389,0.5512754665297038,2094,0.46685036387964146,3747,0.08102836317156199,0.40351489176208705,0.20575550118124333,3478|939|782|394|248,1567|1223|1165|976|910

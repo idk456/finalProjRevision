@@ -1,0 +1,15 @@
+language,total_schools_before_filtering,eligible_schools,excluded_schools,pct_eligible,pct_excluded
+Bahasa Sug,1,1,0,100.0,0.0
+Chavacano,1,1,0,100.0,0.0
+Ilocano,940,873,67,92.87234042553192,7.127659574468086
+Kapampangan,83,83,0,100.0,0.0
+Other,4,3,1,75.0,25.0
+Pangasinan,157,157,0,100.0,0.0
+Sambal,7,7,0,100.0,0.0
+Sinugbuanong Binisaya,1352,1324,28,97.92899408284023,2.0710059171597637
+Southern Sorsoganon,2,2,0,100.0,0.0
+Surigaonon,3,3,0,100.0,0.0
+Tagalog,2135,2061,74,96.53395784543326,3.4660421545667446
+Waray,1435,1325,110,92.33449477351915,7.665505226480835
+Yakan,1,1,0,100.0,0.0
+Total,6121,5841,280,95.425584054893,4.574415945107009
