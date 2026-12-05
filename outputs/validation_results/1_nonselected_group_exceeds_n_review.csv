@@ -1,0 +1,27 @@
+school_id,region,division,language,exceeds_n_g2_mt,exceeds_n_g3_mt,exceeds_n_g3_fil,any_nonselected_group_exceeds_n
+134986,CAR,Abra,Tagalog,False,False,True,True
+135009,CAR,Abra,Ilocano,False,False,True,True
+135397,CAR,Benguet,Tagalog,True,False,False,True
+135415,CAR,Benguet,Tagalog,True,False,False,True
+135474,CAR,Benguet,Tagalog,False,True,True,True
+135476,CAR,Benguet,Tagalog,True,False,False,True
+502177,CAR,Benguet,Tagalog,True,False,False,True
+135521,CAR,Benguet,Tagalog,True,False,False,True
+135534,CAR,Benguet,Tagalog,False,True,True,True
+135791,CAR,Ifugao,Tagalog,False,True,True,True
+135817,CAR,Ifugao,Tagalog,False,True,True,True
+100723,Region I,Ilocos Sur,Ilocano,False,True,True,True
+101154,Region I,"Pangasinan I, Lingayen",Tagalog,True,False,False,True
+157512,Region III,Aurora,Tagalog,True,False,False,True
+104809,Region III,Bulacan,Tagalog,True,False,False,True
+106064,Region III,Mabalacat City,Tagalog,False,False,True,True
+106054,Region III,Pampanga,Tagalog,True,False,False,True
+106055,Region III,Pampanga,Tagalog,True,False,False,True
+500630,Region III,Science City of Muñoz,Tagalog,True,False,False,True
+502602,Region III,Tarlac,Tagalog,True,False,False,True
+106650,Region III,Tarlac,Tagalog,True,False,False,True
+501304,Region III,Zambales,Tagalog,True,False,False,True
+124944,Region IX,Zamboanga del Sur,Sinugbuanong Binisaya,False,False,True,True
+123009,Region VIII,Northern Samar,Waray,False,True,True,True
+122062,Region VIII,Southern Leyte,Sinugbuanong Binisaya,False,False,True,True
+195003,Region VIII,Tacloban City,Waray,False,False,True,True

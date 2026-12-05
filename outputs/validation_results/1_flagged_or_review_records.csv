@@ -1,0 +1,27 @@
+school_id,region,division,language,blank_school_id,blank_region,blank_division,blank_language,blank_numeric_cell,nonnumeric_numeric_cell,nonfinite_numeric_value,negative_count_value,noninteger_count_value,n_test_takers_not_positive,selected_group_total_exceeds_n,nonselected_group_total_exceeds_n_review,schoolwide_band_total_exceeds_n,zero_group_total_with_positive_bands,duplicate_school_id,fully_duplicated_row,duplicate_content_different_school_id_review,any_flag_or_review
+134986,CAR,Abra,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+135009,CAR,Abra,Ilocano,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+135397,CAR,Benguet,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+135415,CAR,Benguet,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+135474,CAR,Benguet,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+135476,CAR,Benguet,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+502177,CAR,Benguet,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+135521,CAR,Benguet,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+135534,CAR,Benguet,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+135791,CAR,Ifugao,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+135817,CAR,Ifugao,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+100723,Region I,Ilocos Sur,Ilocano,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+101154,Region I,"Pangasinan I, Lingayen",Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+157512,Region III,Aurora,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+104809,Region III,Bulacan,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+106064,Region III,Mabalacat City,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+106054,Region III,Pampanga,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+106055,Region III,Pampanga,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+500630,Region III,Science City of Muñoz,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+502602,Region III,Tarlac,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+106650,Region III,Tarlac,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+501304,Region III,Zambales,Tagalog,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+124944,Region IX,Zamboanga del Sur,Sinugbuanong Binisaya,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+123009,Region VIII,Northern Samar,Waray,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+122062,Region VIII,Southern Leyte,Sinugbuanong Binisaya,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True
+195003,Region VIII,Tacloban City,Waray,False,False,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False,True

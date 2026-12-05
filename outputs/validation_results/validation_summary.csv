@@ -1,0 +1,64 @@
+check,item,flagged,checked,unit,note
+1_records,blank numeric cells,0,287687,cells,
+1_records,nonnumeric numeric cells,0,287687,cells,
+1_records,infinite numeric cells,0,287687,cells,
+1_records,blank school_id,0,6121,schools,
+1_records,blank region,0,6121,schools,
+1_records,blank division,0,6121,schools,
+1_records,blank language,0,6121,schools,
+1_records,negative count cells,0,257082,cells,
+1_records,noninteger count cells,0,257082,cells,
+1_records,n_test_takers not positive,0,6121,schools,
+1_records,Grade 1 Mother Tongue total exceeds n_test_takers,0,6121,schools,
+1_records,Grade 2 Filipino total exceeds n_test_takers,0,6121,schools,
+1_records,Grade 3 English total exceeds n_test_takers,0,6121,schools,
+1_records,Grade 2 Mother Tongue total exceeds n_test_takers (review),14,6121,schools,Diagnostic only; not part of the selected school-wide aggregation.
+1_records,Grade 3 Mother Tongue total exceeds n_test_takers (review),6,6121,schools,Diagnostic only; not part of the selected school-wide aggregation.
+1_records,Grade 3 Filipino total exceeds n_test_takers (review),12,6121,schools,Diagnostic only; not part of the selected school-wide aggregation.
+1_records,duplicate school_id (all copies),0,6121,schools,
+1_records,fully duplicated rows (all copies),0,6121,schools,
+1_records,identical content under different school_id (review),0,6121,schools,Potentially legitimate; review rather than automatically delete.
+1_records,Grade 1 Mother Tongue: zero total (informational),31,6121,schools,May be legitimate where a school has no learners in that grade/language group.
+1_records,Grade 2 Mother Tongue: zero total (informational),61,6121,schools,May be legitimate where a school has no learners in that grade/language group.
+1_records,Grade 2 Filipino: zero total (informational),25,6121,schools,May be legitimate where a school has no learners in that grade/language group.
+1_records,Grade 3 Mother Tongue: zero total (informational),201,6121,schools,May be legitimate where a school has no learners in that grade/language group.
+1_records,Grade 3 Filipino: zero total (informational),65,6121,schools,May be legitimate where a school has no learners in that grade/language group.
+1_records,Grade 3 English: zero total (informational),203,6121,schools,May be legitimate where a school has no learners in that grade/language group.
+2_internal_band_totals,Grade 1 Mother Tongue,0,6121,schools,Maximum absolute difference: 0
+2_internal_band_totals,Grade 1 Mother Tongue: incomplete comparison,0,6121,schools,
+2_internal_band_totals,Grade 2 Mother Tongue,0,6121,schools,Maximum absolute difference: 0
+2_internal_band_totals,Grade 2 Mother Tongue: incomplete comparison,0,6121,schools,
+2_internal_band_totals,Grade 2 Filipino,0,6121,schools,Maximum absolute difference: 0
+2_internal_band_totals,Grade 2 Filipino: incomplete comparison,0,6121,schools,
+2_internal_band_totals,Grade 3 Mother Tongue,0,6121,schools,Maximum absolute difference: 0
+2_internal_band_totals,Grade 3 Mother Tongue: incomplete comparison,0,6121,schools,
+2_internal_band_totals,Grade 3 Filipino,0,6121,schools,Maximum absolute difference: 0
+2_internal_band_totals,Grade 3 Filipino: incomplete comparison,0,6121,schools,
+2_internal_band_totals,Grade 3 English,0,6121,schools,Maximum absolute difference: 0
+2_internal_band_totals,Grade 3 English: incomplete comparison,0,6121,schools,
+3_schoolwide_counts,sum of five school-wide band counts == n_test_takers,0,6121,schools,
+3_schoolwide_counts,school-wide band sum comparison incomplete,0,6121,schools,
+3_schoolwide_counts,low_emerging: school-wide count == selected grade-language sum,0,6121,schools,
+3_schoolwide_counts,low_emerging: school-wide comparison incomplete,0,6121,schools,
+3_schoolwide_counts,high_emerging: school-wide count == selected grade-language sum,0,6121,schools,
+3_schoolwide_counts,high_emerging: school-wide comparison incomplete,0,6121,schools,
+3_schoolwide_counts,developing: school-wide count == selected grade-language sum,0,6121,schools,
+3_schoolwide_counts,developing: school-wide comparison incomplete,0,6121,schools,
+3_schoolwide_counts,transitioning: school-wide count == selected grade-language sum,0,6121,schools,
+3_schoolwide_counts,transitioning: school-wide comparison incomplete,0,6121,schools,
+3_schoolwide_counts,at_grade_level: school-wide count == selected grade-language sum,0,6121,schools,
+3_schoolwide_counts,at_grade_level: school-wide comparison incomplete,0,6121,schools,
+3_schoolwide_counts,n_test_takers == g1_mt + g2_fil + g3_eng,0,6121,schools,Observed identity in this extract; verify official definition in the codebook.
+3_schoolwide_counts,selected total comparison incomplete,0,6121,schools,
+4_percentages,"percentage values outside [0, 1]",0,6121,schools,
+4_percentages,schools with incomplete percentage components,0,6121,schools,
+4_percentages,schools with non-finite percentage components,0,6121,schools,
+4_percentages,five school-wide proportions sum to 1,0,6121,schools,min=1; max=1; tolerance=1e-06
+4_percentages,reported proportions == school-wide counts / n_test_takers,0,6121,schools,maximum absolute component difference=1.11022302463e-16
+4_percentages,percentage-from-count comparison incomplete,0,6121,schools,
+4_percentages,rows with all five percentages equal to zero,0,6121,schools,
+4_percentages,schools with at least one zero-valued school-wide band,2366,6121,schools,Zero components are retained for compositional zero-treatment decisions.
+5_cross_language,Grade 2 Filipino vs Grade 2 Mother Tongue total differs,412,6121,schools,Descriptive difference; not automatically an error.
+5_cross_language,Grade 3 Filipino vs Grade 3 Mother Tongue total differs,251,6121,schools,Descriptive difference; not automatically an error.
+5_cross_language,Grade 3 English vs Grade 3 Mother Tongue total differs,434,6121,schools,Descriptive difference; not automatically an error.
+5_cross_language,Grade 3 English vs Grade 3 Filipino total differs,293,6121,schools,Descriptive difference; not automatically an error.

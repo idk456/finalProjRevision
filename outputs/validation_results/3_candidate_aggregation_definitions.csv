@@ -1,0 +1,5 @@
+definition,schools_checked_for_n,n_test_takers_mismatches,n_test_takers_match_rate,schools_checked_for_all_bands,schools_with_any_band_mismatch,note
+G1 MT + G2 FIL + G3 ENG,6121,0,1.0,6121,0,Observed school-wide aggregation; confirm against codebook.
+G1 MT + G2 MT + G3 MT,6121,764,0.8751837934977945,6121,5776,Alternative diagnostic; not assumed to be the official definition.
+G1 MT + G2 FIL + G3 FIL,6121,293,0.9521320045744159,6121,5531,Alternative diagnostic; not assumed to be the official definition.
+Sum of all six groups (diagnostic only),6121,6113,0.0013069759843162831,6121,6113,Alternative diagnostic; not assumed to be the official definition.

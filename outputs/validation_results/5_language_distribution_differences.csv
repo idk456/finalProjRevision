@@ -1,0 +1,21 @@
+comparison,first_group,second_group,band,schools_paired,schools_with_nonzero_difference,mean_first_share_pct,mean_second_share_pct,mean_difference_percentage_points,median_difference_percentage_points,wilcoxon_p_raw,wilcoxon_p_holm,significant_holm_0_05
+Grade 2 Filipino vs Grade 2 Mother Tongue,g2_mt,g2_fil,low_emerging,6060,1918,26.27,24.78,-1.49,0.0,3.1810203603505704e-50,4.1353264684557415e-49,True
+Grade 2 Filipino vs Grade 2 Mother Tongue,g2_mt,g2_fil,high_emerging,6060,1212,5.85,5.53,-0.32,0.0,0.00043733328500653745,0.0025818980536357946,True
+Grade 2 Filipino vs Grade 2 Mother Tongue,g2_mt,g2_fil,developing,6060,2281,15.97,16.11,0.14,0.0,0.21034055522743744,0.4206811104548749,False
+Grade 2 Filipino vs Grade 2 Mother Tongue,g2_mt,g2_fil,transitioning,6060,2867,35.76,37.78,2.02,0.0,1.2605027481159439e-36,1.3865530229275383e-35,True
+Grade 2 Filipino vs Grade 2 Mother Tongue,g2_mt,g2_fil,at_grade_level,6060,1911,16.15,15.8,-0.35,0.0,0.009027001530928185,0.03610800612371274,True
+Grade 3 Filipino vs Grade 3 Mother Tongue,g3_mt,g3_fil,low_emerging,5920,1551,16.28,15.5,-0.78,0.0,2.553377628388341e-26,2.0427021027106728e-25,True
+Grade 3 Filipino vs Grade 3 Mother Tongue,g3_mt,g3_fil,high_emerging,5920,946,3.24,3.35,0.11,0.0,0.00043031634227263247,0.0025818980536357946,True
+Grade 3 Filipino vs Grade 3 Mother Tongue,g3_mt,g3_fil,developing,5920,1973,11.0,11.06,0.05,0.0,0.04594217309103326,0.13782651927309977,False
+Grade 3 Filipino vs Grade 3 Mother Tongue,g3_mt,g3_fil,transitioning,5920,2848,45.39,48.57,3.19,0.0,1.4522522331761263e-54,2.1783783497641896e-53,True
+Grade 3 Filipino vs Grade 3 Mother Tongue,g3_mt,g3_fil,at_grade_level,5920,2281,24.09,21.52,-2.56,0.0,4.412009866489191e-51,6.176813813084867e-50,True
+Grade 3 English vs Grade 3 Mother Tongue,g3_mt,g3_eng,low_emerging,5778,3603,16.25,14.56,-1.69,0.0,2.3891512286574963e-32,2.389151228657496e-31,True
+Grade 3 English vs Grade 3 Mother Tongue,g3_mt,g3_eng,high_emerging,5778,2696,3.23,7.5,4.26,0.0,6.470481462558353e-219,1.2940962925116706e-217,True
+Grade 3 English vs Grade 3 Mother Tongue,g3_mt,g3_eng,developing,5778,3916,10.89,14.07,3.18,0.0,2.9292244391850865e-81,4.979681546614647e-80,True
+Grade 3 English vs Grade 3 Mother Tongue,g3_mt,g3_eng,transitioning,5778,4726,45.58,42.48,-3.09,0.0,2.307218032780726e-41,2.7686616393368708e-40,True
+Grade 3 English vs Grade 3 Mother Tongue,g3_mt,g3_eng,at_grade_level,5778,4002,24.05,21.39,-2.66,0.0,4.5029122068226815e-32,4.052620986140413e-31,True
+Grade 3 English vs Grade 3 Filipino,g3_fil,g3_eng,low_emerging,5913,3619,15.45,14.6,-0.85,0.0,2.2150388485219985e-13,1.550527193965399e-12,True
+Grade 3 English vs Grade 3 Filipino,g3_fil,g3_eng,high_emerging,5913,2707,3.35,7.45,4.1,0.0,2.5893117350330956e-218,4.919692296562882e-217,True
+Grade 3 English vs Grade 3 Filipino,g3_fil,g3_eng,developing,5913,3954,10.93,14.07,3.14,0.0,1.89205340497185e-77,3.02728544795496e-76,True
+Grade 3 English vs Grade 3 Filipino,g3_fil,g3_eng,transitioning,5913,4793,48.93,42.56,-6.37,-4.39,2.080882786427765e-158,3.745589015569977e-157,True
+Grade 3 English vs Grade 3 Filipino,g3_fil,g3_eng,at_grade_level,5913,3899,21.33,21.32,-0.01,0.0,0.6351592269829713,0.6351592269829713,False

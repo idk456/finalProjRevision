@@ -1,0 +1,5 @@
+comparison,schools_checked,schools_with_different_totals,pct_with_different_totals,second_group_larger,second_group_smaller,mean_absolute_difference_all_checked,mean_absolute_difference_when_different,maximum_absolute_difference
+Grade 2 Filipino - Grade 2 Mother Tongue,6121,412,6.73,216,196,1.55,22.99,494
+Grade 3 Filipino - Grade 3 Mother Tongue,6121,251,4.1,199,52,0.94,22.83,201
+Grade 3 English - Grade 3 Mother Tongue,6121,434,7.09,218,216,1.81,25.52,349
+Grade 3 English - Grade 3 Filipino,6121,293,4.79,77,216,1.17,24.35,349
