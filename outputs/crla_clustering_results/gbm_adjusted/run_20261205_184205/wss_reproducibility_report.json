@@ -1,0 +1,104 @@
+{
+  "generated_at_utc": "2026-12-05T10:42:05.984804+00:00",
+  "project": {
+    "name": "CRLA 2025–2026 Clustering",
+    "analysis": "WSS Elbow Method",
+    "tested_k_values": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  "dataset": {
+    "path": "E:\\Data Science\\FinalProjRevision\\data\\CRLA_2025_2026.csv",
+    "sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+    "schools_before_filtering": 6121,
+    "schools_meeting_sample_threshold": 5841,
+    "schools_retained_after_preprocessing": 5841
+  },
+  "sample_size_filter": {
+    "column": "n_test_takers",
+    "operator": ">=",
+    "minimum": 12
+  },
+  "features_used": [
+    "school_low_emerging_percent",
+    "school_high_emerging_percent",
+    "school_developing_percent",
+    "school_transitioning_percent",
+    "school_at_grade_level_percent"
+  ],
+  "preprocessing": {
+    "zero_replacement": {
+      "method": "GBM-adjusted Bayesian multiplicative replacement as implemented in the existing preprocessing pipeline",
+      "frac": 0.65,
+      "adjust": true
+    },
+    "transformation": "Centered log-ratio (CLR), row-wise",
+    "clr_matrix_shape": [
+      5841,
+      5
+    ],
+    "maximum_absolute_row_sum_error": 4.440892098500626e-15,
+    "additional_scaling": false,
+    "pca": false
+  },
+  "kmeans": {
+    "algorithm": "KMeans",
+    "init": "k-means++",
+    "n_init": 20,
+    "max_iter": 300,
+    "random_state": 42,
+    "actual_factory_parameters": {
+      "algorithm": "lloyd",
+      "copy_x": true,
+      "init": "k-means++",
+      "max_iter": 300,
+      "n_init": 20,
+      "random_state": 42,
+      "tol": 0.0001,
+      "verbose": 0
+    },
+    "iterations_per_k": {
+      "1": 2,
+      "2": 8,
+      "3": 7,
+      "4": 13,
+      "5": 13,
+      "6": 18,
+      "7": 22,
+      "8": 28
+    }
+  },
+  "wss": {
+    "source": "KMeans.inertia_",
+    "definition": "Sum of squared Euclidean distances between observations and their assigned cluster centroids in CLR space.",
+    "distance_interpretation": "Euclidean distance in CLR coordinates corresponds to Aitchison distance between compositions.",
+    "monotonically_nonincreasing": true,
+    "values": {
+      "1": 41885.470504991885,
+      "2": 28877.331861245944,
+      "3": 20323.70778689155,
+      "4": 17962.41828361231,
+      "5": 15959.649927308856,
+      "6": 14263.198595009682,
+      "7": 12822.414339381125,
+      "8": 11592.160161160115
+    }
+  },
+  "environment": {
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "packages": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.0",
+      "scikit-learn": "1.9.1",
+      "matplotlib": "3.11.2"
+    }
+  }
+}
