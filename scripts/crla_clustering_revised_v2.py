@@ -5,6 +5,9 @@ python .\scripts\crla_clustering_revised_v2.py --gbm-adjust true --no-resampling
 Initial unadjusted experiment:
 python .\scripts\crla_clustering_revised_v2.py --gbm-adjust false --no-resampling
 
+ k-means clr, k=3
+python .\scripts\crla_clustering_revised_v2.py --gbm-adjust true --selected-model kmeans_clr --selected-k 3 --resampling-repeats 30
+
 Research design (unchanged)
 ---------------------------
 1. ``baseline_kmeans_at_grade``: K-Means on ONE feature, the At Grade Level proportion.

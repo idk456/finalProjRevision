@@ -1,0 +1,32 @@
+check,result,notes
+rows,6121.0,
+columns,51.0,
+missing_cells,0.0,
+duplicate_school_ids,0.0,
+schools_below_10_test_takers,202.0,
+schools_below_20_test_takers,714.0,
+distinct_regions,5.0,
+schoolwide_band_count_sum_mismatches,0.0,Five school-wide band counts compared with n_test_takers.
+schoolwide_percentage_rows_outside_expected_sum,0.0,Expected row sum approximately 1 before closure.
+max_abs_difference_supplied_vs_count_derived_proportions,3.3306690738754696e-16,Supplied school percentages (closed to proportions) vs band counts / n_test_takers.
+mother_tongue_sum_vs_n_test_takers_mismatches,764.0,Diagnostic only; not used to filter schools.
+Grade 1 Mother Tongue_band_count_sum_mismatches,0.0,
+Grade 1 Mother Tongue_zero_totals,31.0,
+Grade 1 Mother Tongue_zero_total_with_positive_band_count,0.0,
+Grade 2 Mother Tongue_band_count_sum_mismatches,0.0,
+Grade 2 Mother Tongue_zero_totals,61.0,
+Grade 2 Mother Tongue_zero_total_with_positive_band_count,0.0,
+Grade 2 Filipino_band_count_sum_mismatches,0.0,
+Grade 2 Filipino_zero_totals,25.0,
+Grade 2 Filipino_zero_total_with_positive_band_count,0.0,
+Grade 3 Mother Tongue_band_count_sum_mismatches,0.0,
+Grade 3 Mother Tongue_zero_totals,201.0,
+Grade 3 Mother Tongue_zero_total_with_positive_band_count,0.0,
+Grade 3 Filipino_band_count_sum_mismatches,0.0,
+Grade 3 Filipino_zero_totals,65.0,
+Grade 3 Filipino_zero_total_with_positive_band_count,0.0,
+Grade 3 English_band_count_sum_mismatches,0.0,
+Grade 3 English_zero_totals,203.0,
+Grade 3 English_zero_total_with_positive_band_count,0.0,
+unique_schools_with_at_least_one_zero_assessment_block,395.0,
+schools_with_all_three_grade3_blocks_zero,60.0,

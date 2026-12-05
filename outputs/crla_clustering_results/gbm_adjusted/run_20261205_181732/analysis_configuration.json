@@ -1,0 +1,144 @@
+{
+  "status": "completed_preliminary",
+  "stages_completed": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "error": null,
+  "started_utc": "2026-12-05T10:17:32.371202+00:00",
+  "written_utc": "2026-12-05T10:17:58.460374+00:00",
+  "command_line": [
+    ".\\scripts\\crla_clustering_revised_v2.py",
+    "--gbm-adjust",
+    "true",
+    "--candidate-models",
+    "kmeans_clr",
+    "--candidate-ks",
+    "3",
+    "4",
+    "5",
+    "--resampling-repeats",
+    "30"
+  ],
+  "run_directory": "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_181732",
+  "project_root": "E:\\Data Science\\FinalProjRevision",
+  "dataset": {
+    "path": "E:\\Data Science\\FinalProjRevision\\data\\CRLA_2025_2026.csv",
+    "size_bytes": 1341853,
+    "modified_utc": "2026-11-30T08:50:48.804765+00:00",
+    "sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840"
+  },
+  "dataset_row_count": 6121,
+  "eligible_school_count": 5841,
+  "primary_min_school_size": 12,
+  "alternative_min_school_size": 20,
+  "gbm": {
+    "method": "GBM Bayesian-multiplicative replacement for count zeros (zCompositions::cmultRepl, method='GBM')",
+    "frac": 0.65,
+    "adjust": true,
+    "z_warning_reporting_threshold": 0.8,
+    "prior": "leave-one-school-out pooled proportions in-sample; development schools as the reference for holdout schools"
+  },
+  "baseline_definition": "K-Means on the single At Grade Level proportion",
+  "development_holdout_split": {
+    "development_fraction": 0.8,
+    "holdout_fraction": 0.2,
+    "purpose": "unsupervised transferability diagnostic, not supervised validation",
+    "ward_holdout_assignment": "nearest development-cluster centroid (approximation)"
+  },
+  "random_seed": 42,
+  "k_values": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "candidate_models": [
+    "kmeans_clr"
+  ],
+  "candidate_ks": [
+    3,
+    4,
+    5
+  ],
+  "kmeans": {
+    "n_init": 20,
+    "max_iter": 300,
+    "single_init_sensitivity_n_init": 1,
+    "single_init_seeds": [
+      11,
+      21,
+      31,
+      41,
+      51,
+      61,
+      71,
+      81,
+      91,
+      101
+    ]
+  },
+  "silhouette": {
+    "preliminary_sample_size": 1500,
+    "candidate_and_final": "exact"
+  },
+  "resampling": {
+    "enabled": true,
+    "repeats": 30,
+    "fraction": 0.8
+  },
+  "block_min_denominators": [
+    1,
+    5,
+    10
+  ],
+  "expected_regions": [
+    "CAR",
+    "Region I",
+    "Region III",
+    "Region VIII",
+    "Region IX"
+  ],
+  "region_validation": [
+    {
+      "region": "CAR",
+      "schools": 772,
+      "status": "expected_present"
+    },
+    {
+      "region": "Region I",
+      "schools": 1131,
+      "status": "expected_present"
+    },
+    {
+      "region": "Region III",
+      "schools": 1384,
+      "status": "expected_present"
+    },
+    {
+      "region": "Region VIII",
+      "schools": 2024,
+      "status": "expected_present"
+    },
+    {
+      "region": "Region IX",
+      "schools": 810,
+      "status": "expected_present"
+    }
+  ],
+  "selected_model": null,
+  "selected_k": null,
+  "software": {
+    "python": "3.14.5",
+    "pandas": "3.1.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  }
+}
