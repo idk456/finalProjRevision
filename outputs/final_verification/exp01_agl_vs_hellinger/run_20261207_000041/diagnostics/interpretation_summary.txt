@@ -1,0 +1,51 @@
+EXPERIMENT 01 — FACTUAL INTERPRETATION SUMMARY
+========================================================================
+
+1. Partition Agreement Between AGL-Only and Five-Band Hellinger K-Means
+   - Analytical cohort size: 5,841 validated schools.
+   - Adjusted Rand Index (ARI): 0.2570
+   - Normalized Mutual Information (NMI): 0.3226
+   - Optimal label-aligned agreement: 4,403 / 5,841 schools (75.38%).
+   - Reassigned (discordant) schools: 1,438 / 5,841 schools (24.62%).
+
+   Methodological note on interpreting ARI:
+   - No arbitrary ARI threshold defines validity on its own. A lower ARI indicates
+     that the remaining four proficiency bands substantially alter cluster boundaries,
+     whereas a higher ARI indicates strong alignment along the At Grade Level axis
+     without implying that the other four proficiency bands are uninformative.
+
+2. How the Remaining Four Proficiency Bands Change School Membership
+   - Schools in AGL Cluster 0 (Lower AGL) assigned to Hellinger Cluster 1 (Higher AGL): 1,400 schools (23.97%).
+   - Schools in AGL Cluster 1 (Higher AGL) assigned to Hellinger Cluster 0 (Lower AGL): 38 schools (0.65%).
+   - Median profile of schools moving from AGL=0 to Hellinger=1: Low Emerging=26.09%, High Emerging=4.63%, Developing=10.87%, Transitioning=40.00%, At Grade Level (AGL)=13.43%.
+   - Median profile of schools moving from AGL=1 to Hellinger=0: Low Emerging=33.08%, High Emerging=16.41%, Developing=13.31%, Transitioning=10.07%, At Grade Level (AGL)=20.57%.
+
+3. Cluster Scale and Proficiency Profiles (Recalculated Directly From Data)
+   AGL-Only K-Means (k=2):
+     * Cluster 0: 4,079 schools (69.83%), 435,782 learners (67.51%), Median AGL = 7.50%, Median Low Emerging = 33.33%.
+     * Cluster 1: 1,762 schools (30.17%), 209,763 learners (32.49%), Median AGL = 26.83%, Median Low Emerging = 22.22%.
+   Five-Band Hellinger K-Means (k=2):
+     * Cluster 0: 2,717 schools (46.52%), 269,559 learners (41.76%), Median AGL = 4.40%, Median Low Emerging = 36.44%.
+     * Cluster 1: 3,124 schools (53.48%), 375,986 learners (58.24%), Median AGL = 20.12%, Median Low Emerging = 23.58%.
+
+4. Sensitivity Check: Square-Root AGL Proportion (sqrt(AGL / 100))
+   - sqrt(AGL) vs. Raw AGL-Only: ARI = 0.1377, Aligned Agreement = 69.01%.
+   - sqrt(AGL) vs. 5-Band Hellinger: ARI = 0.4458, Aligned Agreement = 83.39%.
+   - This isolates the effect of the square-root variance-stabilizing transform on AGL
+     alone from the inclusion of the other four proficiency bands.
+
+5. Feature-Space Silhouette Scores (Non-Comparable Across Spaces)
+   - AGL-Only Silhouette (1D raw AGL % space): 0.6070
+   - sqrt(AGL)-Only Silhouette (1D sqrt(AGL prop) space): 0.5648
+   - Hellinger Silhouette (5D sqrt(p_j) simplex space): 0.2071
+   - IMPORTANT: Silhouette coefficients are computed in each method's own feature
+     space (1D Euclidean vs. 5D Hellinger sphere). Because distance geometry and
+     dimensionality differ, higher or lower silhouette values across spaces cannot be
+     used directly to claim superiority of one clustering space over another.
+
+6. Descriptive Differentiation Assessment
+   - Even where two schools share similar At Grade Level percentages, their learners
+     can be distributed differently across Low Emerging, High Emerging, Developing,
+     and Transitioning bands. Incorporating all five bands captures remediation depth
+     (e.g., concentration in Low Emerging vs. near-proficient Transitioning) that a
+     single-variable AGL split collapses into one scalar.

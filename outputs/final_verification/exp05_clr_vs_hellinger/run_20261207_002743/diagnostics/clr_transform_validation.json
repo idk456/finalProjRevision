@@ -1,0 +1,33 @@
+{
+  "n_schools": 3747,
+  "n_components": 5,
+  "component_order": [
+    "school_low_emerging_percent",
+    "school_high_emerging_percent",
+    "school_developing_percent",
+    "school_transitioning_percent",
+    "school_at_grade_level_percent"
+  ],
+  "strictly_positive_verified": true,
+  "min_input_proportion": 0.0028985507246376,
+  "zero_replacement_used": false,
+  "post_transform_standardization": false,
+  "zero_sum_tolerance": 1e-12,
+  "max_abs_row_sum": 3.3306690738754696e-15,
+  "mean_abs_row_sum": 6.653634438479455e-16,
+  "zero_sum_validated": true,
+  "component_means": {
+    "school_low_emerging_percent": 0.5189091248422064,
+    "school_high_emerging_percent": -0.5206298877123283,
+    "school_developing_percent": -0.28571546572147877,
+    "school_transitioning_percent": 0.5882463687784504,
+    "school_at_grade_level_percent": -0.3008101401868496
+  },
+  "component_stds": {
+    "school_low_emerging_percent": 0.6092260302630466,
+    "school_high_emerging_percent": 0.7446280302753465,
+    "school_developing_percent": 0.6305468726708183,
+    "school_transitioning_percent": 0.5167476752421026,
+    "school_at_grade_level_percent": 0.7779254235127875
+  }
+}

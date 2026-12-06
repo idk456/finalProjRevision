@@ -1,0 +1,30 @@
+{
+  "converged": true,
+  "alpha": [
+    3.097213308161805,
+    0.9968945512919829,
+    1.4701923852879566,
+    3.202729681431794,
+    1.392636332365837
+  ],
+  "alpha_sum": 10.159666258539376,
+  "implied_mean_composition": [
+    0.3048538435559872,
+    0.09812276564243197,
+    0.14470872840456095,
+    0.3152396545250533,
+    0.13707500787196647
+  ],
+  "negative_log_likelihood": 76529.4886267418,
+  "log_likelihood": -76529.4886267418,
+  "n_starts_attempted": 12,
+  "n_starts_converged": 12,
+  "best_optimizer_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "best_optimizer_nit": 10,
+  "best_gradient_inf_norm": 0.0001450062147881121,
+  "aic": 153068.9772534836,
+  "bic": 153102.34053995382,
+  "warnings": [
+    "Residual gradient infinity norm is 1.450e-04; verify flat likelihood surface."
+  ]
+}

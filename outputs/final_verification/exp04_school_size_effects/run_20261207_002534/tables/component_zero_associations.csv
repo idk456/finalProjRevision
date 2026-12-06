@@ -1,0 +1,25 @@
+scope,grouping_variable,zero_indicator,zero_indicator_label,n_schools,total_zero_schools,overall_zero_pct,table_status,chi2_statistic,degrees_of_freedom,p_value,cramers_v,min_expected_frequency,cochran_rule_satisfied
+All_Cohort_by_Size_Quartile,school_size_quartile,any_zero,Any Proficiency Band Zero,5841,2094,35.85,valid,1279.367668,3,4.4118177352685974e-277,0.468009,513.7309,True
+All_Cohort_by_Cluster,_cluster_label,any_zero,Any Proficiency Band Zero,5841,2094,35.85,valid,1.876936,1,0.17068277557643177,0.017926,974.0452,True
+Within_Cluster_1_by_Size_Quartile,school_size_quartile,any_zero,Any Proficiency Band Zero,2717,949,34.9282,valid,639.240169,3,3.134807586198498e-138,0.485051,215.8565,True
+Within_Cluster_2_by_Size_Quartile,school_size_quartile,any_zero,Any Proficiency Band Zero,3124,1145,36.6517,valid,650.465083,3,1.1548351869473848e-140,0.456306,277.0871,True
+All_Cohort_by_Size_Quartile,school_size_quartile,zero_low_emerging,Low Emerging Zero,5841,122,2.0887,valid,173.950994,3,1.7850511156667663e-37,0.172572,29.9308,True
+All_Cohort_by_Cluster,_cluster_label,zero_low_emerging,Low Emerging Zero,5841,122,2.0887,valid,67.384183,1,2.2343427603921605e-16,0.107408,56.7495,True
+Within_Cluster_1_by_Size_Quartile,school_size_quartile,zero_low_emerging,Low Emerging Zero,2717,12,0.4417,valid,25.612254,3,1.1497222965476918e-05,0.097091,2.7295,False
+Within_Cluster_2_by_Size_Quartile,school_size_quartile,zero_low_emerging,Low Emerging Zero,3124,110,3.5211,valid,162.463018,3,5.389768208907606e-35,0.228046,26.6197,True
+All_Cohort_by_Size_Quartile,school_size_quartile,zero_high_emerging,High Emerging Zero,5841,1274,21.8113,valid,580.700661,3,1.5385645957442295e-125,0.315306,312.5564,True
+All_Cohort_by_Cluster,_cluster_label,zero_high_emerging,High Emerging Zero,5841,1274,21.8113,valid,379.353675,1,1.720586976482776e-84,0.254846,592.6139,True
+Within_Cluster_1_by_Size_Quartile,school_size_quartile,zero_high_emerging,High Emerging Zero,2717,286,10.5263,valid,196.485903,3,2.423414209488826e-42,0.268919,65.0526,True
+Within_Cluster_2_by_Size_Quartile,school_size_quartile,zero_high_emerging,High Emerging Zero,3124,988,31.6261,valid,477.16746,3,4.232386628940964e-103,0.390823,239.0935,True
+All_Cohort_by_Size_Quartile,school_size_quartile,zero_developing,Developing Zero,5841,479,8.2007,valid,371.261156,3,3.7120115092353204e-80,0.252114,117.5153,True
+All_Cohort_by_Cluster,_cluster_label,zero_developing,Developing Zero,5841,479,8.2007,valid,92.900982,1,5.49772304807116e-22,0.126115,222.8117,True
+Within_Cluster_1_by_Size_Quartile,school_size_quartile,zero_developing,Developing Zero,2717,122,4.4902,valid,134.351542,3,6.240106252232209e-29,0.22237,27.7497,True
+Within_Cluster_2_by_Size_Quartile,school_size_quartile,zero_developing,Developing Zero,3124,357,11.4277,valid,265.376482,3,3.088358205045319e-57,0.291458,86.3931,True
+All_Cohort_by_Size_Quartile,school_size_quartile,zero_transitioning,Transitioning Zero,5841,92,1.5751,valid,125.293171,3,5.588086398220683e-27,0.14646,22.5708,True
+All_Cohort_by_Cluster,_cluster_label,zero_transitioning,Transitioning Zero,5841,92,1.5751,valid,75.3679,1,3.9069042036617175e-18,0.113592,42.7947,True
+Within_Cluster_1_by_Size_Quartile,school_size_quartile,zero_transitioning,Transitioning Zero,2717,84,3.0916,valid,106.233109,3,7.093742931862184e-23,0.197736,19.1064,True
+Within_Cluster_2_by_Size_Quartile,school_size_quartile,zero_transitioning,Transitioning Zero,3124,8,0.2561,valid,11.481032,3,0.009389824903533267,0.060623,1.936,False
+All_Cohort_by_Size_Quartile,school_size_quartile,zero_at_grade_level,At Grade Level Zero,5841,822,14.0729,valid,559.592513,3,5.79001480975598e-121,0.309523,201.6651,True
+All_Cohort_by_Cluster,_cluster_label,zero_at_grade_level,At Grade Level Zero,5841,822,14.0729,valid,1021.321836,1,4.1659667432374507e-224,0.418155,382.3616,True
+Within_Cluster_1_by_Size_Quartile,school_size_quartile,zero_at_grade_level,At Grade Level Zero,2717,806,29.6651,valid,571.449749,3,1.5575815143687794e-123,0.458611,183.3301,True
+Within_Cluster_2_by_Size_Quartile,school_size_quartile,zero_at_grade_level,At Grade Level Zero,3124,16,0.5122,valid,29.723361,3,1.577900818437569e-06,0.097542,3.872,False

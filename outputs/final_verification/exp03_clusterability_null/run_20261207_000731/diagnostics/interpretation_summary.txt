@@ -1,0 +1,29 @@
+EXPERIMENT 03 — PARAMETRIC NULL-MODEL CLUSTERABILITY TEST
+========================================================================
+
+1. ANALYTICAL COHORT & DATA PROVENANCE
+   - Analytical cohort size: 5841 schools (645,545 total test takers)
+   - Cohort selection rule: aligned_to_assignments_file (cluster_assignments.csv)
+   - Compositional column scale: proportion_[0,1]
+   - Learner count mode: exact_source_counts_validated
+   - Monte Carlo replicates per null model: B = 199
+
+2. OBSERVED HELLINGER K-MEANS SUMMARY (PRIMARY k = 2 AND RANGE k = 2..8)
+   - k = 2 observed metrics: Silhouette = 0.2067, Calinski-Harabasz = 1714.26, Davies-Bouldin = 1.6927, WSS/Inertia = 622.67
+   - Note on WSS/Inertia: WSS decreases monotonically with k by mathematical necessity and is reported descriptively only; WSS reduction alone does not establish discrete cluster structure.
+
+3. HYPOTHESIS TEST RESULTS BY NULL MODEL (HOLM-ADJUSTED ACROSS k = 2..8)
+   Null Model A — Homogeneous Multinomial (Finite-Sample Variation Around One Common Profile)
+     * silhouette: at k=2 obs=0.2067 vs null median=0.1961 [95% null: 0.1436, 0.2510], emp_p=0.3550, holm_p=0.3550; Holm p < 0.05 at k=[4, 5, 7, 8]
+     * calinski_harabasz: at k=2 obs=1714.2581 vs null median=931.5409 [95% null: 898.2672, 997.2633], emp_p=0.0050, holm_p=0.0350; Holm p < 0.05 at k=[2, 3, 4, 5, 6, 7, 8]
+     * davies_bouldin: at k=2 obs=1.6927 vs null median=2.0127 [95% null: 1.8949, 2.1199], emp_p=0.0050, holm_p=0.0350; Holm p < 0.05 at k=[2, 3, 4, 5, 6]
+
+   Null Model B — Single-Component Dirichlet-Multinomial (Continuous Unimodal Compositional Heterogeneity)
+     * silhouette: at k=2 obs=0.2067 vs null median=0.1622 [95% null: 0.1514, 0.1721], emp_p=0.0050, holm_p=0.0350; Holm p < 0.05 at k=[2, 3, 4]
+     * calinski_harabasz: at k=2 obs=1714.2581 vs null median=1144.4808 [95% null: 1123.0893, 1182.9543], emp_p=0.0050, holm_p=0.0350; Holm p < 0.05 at k=[2, 3, 4, 5, 6, 7, 8]
+     * davies_bouldin: at k=2 obs=1.6927 vs null median=2.1169 [95% null: 2.0861, 2.1380], emp_p=0.0050, holm_p=0.0350; Holm p < 0.05 at k=[2, 3, 4]
+
+4. METHODOLOGICAL INTERPRETATION & LIMITATIONS
+   - Null Model A vs. Null Model B: Null Model A attributes all between-school variation to finite binomial/multinomial sampling noise around a single shared proficiency vector. Null Model B is substantially more demanding because it allows schools to vary continuously across the 5-part simplex via a unimodal Dirichlet prior (total concentration alpha_0 = 10.1597) without positing discrete latent school types.
+   - Evidentiary standard: If observed cluster separation is not unusual under Null Model A, finite-sample noise around one common profile suffices to account for the partition. If observed separation is unusual under Null Model A but not unusual under Null Model B, continuous unimodal school-level heterogeneity weakens any claim that discrete school populations are required. Conversely, exceeding Null Model B indicates structure beyond a single Dirichlet-multinomial distribution—not definitive proof of naturally discrete latent classes, because skewed, heavy-tailed, or covariate-driven continuous distributions on the simplex can also depart from a parametric Dirichlet form (model misspecification).
+   - Nonsignificant results do not prove that no subpopulation structure exists; they indicate only that the tested global clustering indices do not reject the specified parametric null model at the chosen sample size.

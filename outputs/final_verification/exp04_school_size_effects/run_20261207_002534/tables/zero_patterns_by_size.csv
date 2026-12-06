@@ -1,0 +1,5 @@
+school_size_quartile,n_schools,any_zero_count,any_zero_pct,zero_low_emerging_count,zero_low_emerging_pct,zero_high_emerging_count,zero_high_emerging_pct,zero_developing_count,zero_developing_pct,zero_transitioning_count,zero_transitioning_pct,zero_at_grade_level_count,zero_at_grade_level_pct
+Q1,1500,1038,69.2,94,6.2667,622,41.4667,285,19.0,69,4.6,461,30.7333
+Q2,1450,572,39.4483,14,0.9655,338,23.3103,125,8.6207,17,1.1724,209,14.4138
+Q3,1433,360,25.1221,4,0.2791,222,15.492,56,3.9079,5,0.3489,126,8.7927
+Q4,1458,124,8.5048,10,0.6859,92,6.31,13,0.8916,1,0.0686,26,1.7833

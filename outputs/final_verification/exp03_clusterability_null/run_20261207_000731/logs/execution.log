@@ -1,0 +1,29 @@
+2026-12-07 00:07:31 | INFO     | Starting Experiment 03 run in outputs\final_verification\exp03_clusterability_null\run_20261207_000731
+2026-12-07 00:07:31 | WARNING  | Running with --n-simulations=199 (development setting). Increase to >= 499 (preferably >= 999) for final verification.
+2026-12-07 00:07:31 | INFO     | Loaded input dataset 'data\CRLA_2025_2026.csv' with 6121 rows and 51 columns.
+2026-12-07 00:07:31 | INFO     | Established analytical cohort from assignments file: 5841 schools.
+2026-12-07 00:07:31 | INFO     | Validated compositional columns on detected scale proportion_[0,1] (max |row_sum - 1| = 4.440892e-16).
+2026-12-07 00:07:31 | INFO     | Validated exact source count columns ['school_low_emerging_total', 'school_high_emerging_total', 'school_developing_total', 'school_transitioning_total', 'school_at_grade_level_total'] against n_test_takers (max |p_exact - p_col| = 3.330669e-16).
+2026-12-07 00:07:31 | INFO     | Selected fixed silhouette sample of 1000 schools (out of 5841) reused identically across all runs.
+2026-12-07 00:07:33 | INFO     | Fitted Null Model A pooled composition: {'Low Emerging': 0.303612, 'High Emerging': 0.10078, 'Developing': 0.129594, 'Transitioning': 0.309156, 'At Grade Level': 0.156858}
+2026-12-07 00:07:34 | INFO     | Fitted Null Model B (Dirichlet-Multinomial MLE): alpha=[3.09721, 0.99689, 1.47019, 3.20273, 1.39264] | alpha_0=10.1597 | NLL=76529.4886 | converged=True (12/12 starts)
+2026-12-07 00:07:34 | WARNING  | Dirichlet-Multinomial diagnostic warning: Residual gradient infinity norm is 1.450e-04; verify flat likelihood surface.
+2026-12-07 00:09:00 | INFO     | [homogeneous_multinomial] Completed 39 / 199 replicates (86.6s elapsed)
+2026-12-07 00:10:32 | INFO     | [homogeneous_multinomial] Completed 78 / 199 replicates (178.5s elapsed)
+2026-12-07 00:12:02 | INFO     | [homogeneous_multinomial] Completed 117 / 199 replicates (268.3s elapsed)
+2026-12-07 00:13:23 | INFO     | [homogeneous_multinomial] Completed 156 / 199 replicates (349.8s elapsed)
+2026-12-07 00:14:41 | INFO     | [homogeneous_multinomial] Completed 195 / 199 replicates (427.8s elapsed)
+2026-12-07 00:14:49 | INFO     | [homogeneous_multinomial] Completed 199 / 199 replicates (435.3s elapsed)
+2026-12-07 00:16:08 | INFO     | [dirichlet_multinomial] Completed 39 / 199 replicates (78.7s elapsed)
+2026-12-07 00:17:27 | INFO     | [dirichlet_multinomial] Completed 78 / 199 replicates (157.9s elapsed)
+2026-12-07 00:18:47 | INFO     | [dirichlet_multinomial] Completed 117 / 199 replicates (238.1s elapsed)
+2026-12-07 00:20:05 | INFO     | [dirichlet_multinomial] Completed 156 / 199 replicates (316.4s elapsed)
+2026-12-07 00:21:25 | INFO     | [dirichlet_multinomial] Completed 195 / 199 replicates (395.8s elapsed)
+2026-12-07 00:21:33 | INFO     | [dirichlet_multinomial] Completed 199 / 199 replicates (404.2s elapsed)
+2026-12-07 00:21:34 | INFO     | Saved figure: outputs\final_verification\exp03_clusterability_null\run_20261207_000731\figures\silhouette_null_comparison.png
+2026-12-07 00:21:34 | INFO     | Saved figure: outputs\final_verification\exp03_clusterability_null\run_20261207_000731\figures\ch_null_comparison.png
+2026-12-07 00:21:34 | INFO     | Saved figure: outputs\final_verification\exp03_clusterability_null\run_20261207_000731\figures\db_null_comparison.png
+2026-12-07 00:21:35 | INFO     | Saved figure: outputs\final_verification\exp03_clusterability_null\run_20261207_000731\figures\wss_null_comparison.png
+2026-12-07 00:21:35 | INFO     | Saved figure: outputs\final_verification\exp03_clusterability_null\run_20261207_000731\figures\fitted_global_composition.png
+2026-12-07 00:21:35 | INFO     | Saved figure: outputs\final_verification\exp03_clusterability_null\run_20261207_000731\figures\dirichlet_multinomial_alpha.png
+2026-12-07 00:21:35 | INFO     | Experiment 03 completed successfully. Outputs saved to outputs\final_verification\exp03_clusterability_null\run_20261207_000731

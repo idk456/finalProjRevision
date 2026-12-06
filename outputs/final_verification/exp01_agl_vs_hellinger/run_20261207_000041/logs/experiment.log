@@ -1,0 +1,12 @@
+2026-12-07 00:00:41 | INFO     | Starting Experiment 01: AGL-Only Baseline vs. Hellinger K-Means
+2026-12-07 00:00:41 | INFO     | Environment versions: {"python": "3.14.5", "numpy": "2.5.4", "pandas": "3.1.0", "scipy": "1.18.1", "scikit-learn": "1.9.1", "matplotlib": "3.11.2"}
+2026-12-07 00:00:41 | INFO     | Loaded main dataset: 6121 rows, 51 columns
+2026-12-07 00:00:41 | INFO     | Loaded assignment dataset: 5841 rows, 16 columns
+2026-12-07 00:00:41 | INFO     | Resolved columns -> main_id: 'school_id', assignment_id: 'school_id', cluster_col: 'cluster_k2'
+2026-12-07 00:00:41 | INFO     | Detected [0, 1] proportion scale in proficiency columns (median sum=1.000000); multiplied by 100 to align with percentage scale.
+2026-12-07 00:00:41 | INFO     | Validated analytical cohort: 5841 schools | Total pooled test takers: 645545
+2026-12-07 00:00:41 | INFO     | Hellinger canonical label mapping (raw -> oriented): {1: 0, 2: 1}
+2026-12-07 00:00:41 | INFO     | Fitted 1D AGL-Only K-Means (inertia=353701.2101, n_iter=4)
+2026-12-07 00:00:41 | INFO     | Primary Comparison (AGL-Only vs. Hellinger): ARI=0.2570, NMI=0.3226, Aligned Agreement=75.38%
+2026-12-07 00:00:44 | INFO     | Saved all 5 figures at 300 DPI to outputs\final_verification\exp01_agl_vs_hellinger\run_20261207_000041\figures
+2026-12-07 00:00:45 | INFO     | Experiment 01 completed successfully. Outputs saved in: outputs\final_verification\exp01_agl_vs_hellinger\run_20261207_000041

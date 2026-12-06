@@ -1,0 +1,6 @@
+check_type,setting_description,n_schools_compared,ari_vs_authoritative,nmi_vs_authoritative,aligned_agreement_pct,membership_mismatches,exact_reproduction_verified,label_mapping_recomp_to_auth
+primary_recomputation,"Hellinger sqrt(p), unstandardized, k=2, init=k-means++, random_state=42, n_init=50, max_iter=500",5841,1.0,1.0,100.0,0,True,"{""1"": 0, ""0"": 1}"
+diagnostic_sensitivity,seed_sensitivity_rs0_ninit10,5841,0.9890709128334157,0.9753999591432718,99.7261,16,False,"{""0"": 0, ""1"": 1}"
+diagnostic_sensitivity,seed_sensitivity_rs123_ninit100,5841,0.9979462162252959,0.9936686180838245,99.9486,3,False,"{""0"": 0, ""1"": 1}"
+diagnostic_sensitivity,init_sensitivity_random_rs42,5841,0.9979462162252959,0.9936686180838245,99.9486,3,False,"{""0"": 0, ""1"": 1}"
+diagnostic_sensitivity,preprocessing_zscore_hellinger_rs42,5841,0.6027355765727646,0.4937367093832047,88.8204,653,False,"{""0"": 0, ""1"": 1}"

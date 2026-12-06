@@ -1,0 +1,23 @@
+2026-12-07 00:22:51 | INFO     | Starting Experiment 04 — School-Size Effects and Cluster Composition
+2026-12-07 00:22:51 | INFO     | Run directory created: E:\Data Science\FinalProjRevision\outputs\final_verification\exp04_school_size_effects\run_20261207_002251
+2026-12-07 00:22:51 | INFO     | CLI Arguments: {'input': WindowsPath('data/CRLA_2025_2026.csv'), 'assignments': WindowsPath('outputs/crla_clustering_results/hellinger_kmeans/run_20261206_180448/final/cluster_assignments.csv'), 'school_id_col': 'school_id', 'assignment_id_col': 'school_id', 'cluster_col': 'cluster_k2', 'minimum_n': None, 'random_state': 42, 'n_permutations': 9999, 'output_root': WindowsPath('outputs/final_verification/exp04_school_size_effects')}
+2026-12-07 00:22:51 | INFO     | Loaded raw input dataset: 6121 rows, 51 columns.
+2026-12-07 00:22:51 | INFO     | Loaded assignment dataset: 5841 rows, 16 columns.
+2026-12-07 00:22:51 | INFO     | ID reconciliation: raw=6121, assignments=5841, matched=5841, in_raw_only=280, in_assignments_only=0.
+2026-12-07 00:22:51 | ERROR    | Experiment 04 failed with error: Cohort contains 5841 schools whose proficiency percentages do not sum to 100% within +/-1.0% (max deviation: 99.0000%).
+Traceback (most recent call last):
+  File "E:\Data Science\FinalProjRevision\scripts\experiments\final_verification\exp04_school_size_effects.py", line 1643, in main
+    df_cohort, cluster_order, validation_report = load_and_validate_cohort(
+                                                  ~~~~~~~~~~~~~~~~~~~~~~~~^
+        input_path=args.input,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        logger=logger,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "E:\Data Science\FinalProjRevision\scripts\experiments\final_verification\exp04_school_size_effects.py", line 411, in load_and_validate_cohort
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Cohort contains 5841 schools whose proficiency percentages do not sum to 100% within +/-1.0% (max deviation: 99.0000%).

@@ -1,0 +1,211 @@
+k,indicator,indicator_label,cluster,cluster_n_schools,cluster_zero_count,cluster_zero_pct
+2,any_zero,Any Zero,0,3124,1145,36.651728553137005
+2,any_zero,Any Zero,1,2717,949,34.92822966507177
+2,zero_low_emerging,Low Emerging Zero,0,3124,110,3.5211267605633805
+2,zero_low_emerging,Low Emerging Zero,1,2717,12,0.44166359955833645
+2,zero_high_emerging,High Emerging Zero,0,3124,988,31.626120358514726
+2,zero_high_emerging,High Emerging Zero,1,2717,286,10.526315789473683
+2,zero_developing,Developing Zero,0,3124,357,11.427656850192061
+2,zero_developing,Developing Zero,1,2717,122,4.4902465955097535
+2,zero_transitioning,Transitioning Zero,0,3124,8,0.2560819462227913
+2,zero_transitioning,Transitioning Zero,1,2717,84,3.0916451969083547
+2,zero_at_grade_level,At Grade Level Zero,0,3124,16,0.5121638924455826
+2,zero_at_grade_level,At Grade Level Zero,1,2717,806,29.665071770334926
+3,any_zero,Any Zero,0,1769,1062,60.033917467495755
+3,any_zero,Any Zero,1,2485,185,7.44466800804829
+3,any_zero,Any Zero,2,1587,847,53.37114051669817
+3,zero_low_emerging,Low Emerging Zero,0,1769,74,4.183154324477106
+3,zero_low_emerging,Low Emerging Zero,1,2485,48,1.93158953722334
+3,zero_low_emerging,Low Emerging Zero,2,1587,0,0.0
+3,zero_high_emerging,High Emerging Zero,0,1769,994,56.18993781797626
+3,zero_high_emerging,High Emerging Zero,1,2485,2,0.08048289738430583
+3,zero_high_emerging,High Emerging Zero,2,1587,278,17.51732829237555
+3,zero_developing,Developing Zero,0,1769,305,17.24137931034483
+3,zero_developing,Developing Zero,1,2485,76,3.058350100603622
+3,zero_developing,Developing Zero,2,1587,98,6.175173282923756
+3,zero_transitioning,Transitioning Zero,0,1769,6,0.3391746749576032
+3,zero_transitioning,Transitioning Zero,1,2485,4,0.16096579476861167
+3,zero_transitioning,Transitioning Zero,2,1587,82,5.16698172652804
+3,zero_at_grade_level,At Grade Level Zero,0,1769,20,1.1305822498586773
+3,zero_at_grade_level,At Grade Level Zero,1,2485,77,3.0985915492957745
+3,zero_at_grade_level,At Grade Level Zero,2,1587,725,45.683679899180845
+4,any_zero,Any Zero,0,1082,674,62.292051756007396
+4,any_zero,Any Zero,1,1194,576,48.24120603015075
+4,any_zero,Any Zero,2,2319,118,5.088400172488142
+4,any_zero,Any Zero,3,1246,726,58.26645264847512
+4,zero_low_emerging,Low Emerging Zero,0,1082,84,7.763401109057301
+4,zero_low_emerging,Low Emerging Zero,1,1194,1,0.08375209380234507
+4,zero_low_emerging,Low Emerging Zero,2,2319,37,1.5955153083225526
+4,zero_low_emerging,Low Emerging Zero,3,1246,0,0.0
+4,zero_high_emerging,High Emerging Zero,0,1082,615,56.839186691312385
+4,zero_high_emerging,High Emerging Zero,1,1194,5,0.41876046901172526
+4,zero_high_emerging,High Emerging Zero,2,2319,1,0.043122035360069
+4,zero_high_emerging,High Emerging Zero,3,1246,653,52.40770465489567
+4,zero_developing,Developing Zero,0,1082,211,19.500924214417743
+4,zero_developing,Developing Zero,1,1194,47,3.936348408710218
+4,zero_developing,Developing Zero,2,2319,66,2.846054333764554
+4,zero_developing,Developing Zero,3,1246,155,12.439807383627608
+4,zero_transitioning,Transitioning Zero,0,1082,4,0.36968576709796674
+4,zero_transitioning,Transitioning Zero,1,1194,70,5.8626465661641545
+4,zero_transitioning,Transitioning Zero,2,2319,1,0.043122035360069
+4,zero_transitioning,Transitioning Zero,3,1246,17,1.3643659711075442
+4,zero_at_grade_level,At Grade Level Zero,0,1082,4,0.36968576709796674
+4,zero_at_grade_level,At Grade Level Zero,1,1194,551,46.14740368509212
+4,zero_at_grade_level,At Grade Level Zero,2,2319,26,1.1211729193617939
+4,zero_at_grade_level,At Grade Level Zero,3,1246,241,19.341894060995184
+5,any_zero,Any Zero,0,760,412,54.21052631578947
+5,any_zero,Any Zero,1,1104,690,62.5
+5,any_zero,Any Zero,2,952,628,65.96638655462185
+5,any_zero,Any Zero,3,1836,91,4.9564270152505445
+5,any_zero,Any Zero,4,1189,273,22.960470984020183
+5,zero_low_emerging,Low Emerging Zero,0,760,0,0.0
+5,zero_low_emerging,Low Emerging Zero,1,1104,0,0.0
+5,zero_low_emerging,Low Emerging Zero,2,952,87,9.138655462184873
+5,zero_low_emerging,Low Emerging Zero,3,1836,2,0.10893246187363835
+5,zero_low_emerging,Low Emerging Zero,4,1189,33,2.775441547518924
+5,zero_high_emerging,High Emerging Zero,0,760,50,6.578947368421052
+5,zero_high_emerging,High Emerging Zero,1,1104,637,57.699275362318836
+5,zero_high_emerging,High Emerging Zero,2,952,575,60.39915966386554
+5,zero_high_emerging,High Emerging Zero,3,1836,1,0.054466230936819175
+5,zero_high_emerging,High Emerging Zero,4,1189,11,0.9251471825063078
+5,zero_developing,Developing Zero,0,760,55,7.236842105263158
+5,zero_developing,Developing Zero,1,1104,135,12.228260869565217
+5,zero_developing,Developing Zero,2,952,193,20.27310924369748
+5,zero_developing,Developing Zero,3,1836,87,4.738562091503268
+5,zero_developing,Developing Zero,4,1189,9,0.7569386038687973
+5,zero_transitioning,Transitioning Zero,0,760,83,10.921052631578949
+5,zero_transitioning,Transitioning Zero,1,1104,1,0.09057971014492754
+5,zero_transitioning,Transitioning Zero,2,952,2,0.21008403361344538
+5,zero_transitioning,Transitioning Zero,3,1836,5,0.27233115468409586
+5,zero_transitioning,Transitioning Zero,4,1189,1,0.08410428931875526
+5,zero_at_grade_level,At Grade Level Zero,0,760,381,50.13157894736842
+5,zero_at_grade_level,At Grade Level Zero,1,1104,189,17.119565217391305
+5,zero_at_grade_level,At Grade Level Zero,2,952,2,0.21008403361344538
+5,zero_at_grade_level,At Grade Level Zero,3,1836,0,0.0
+5,zero_at_grade_level,At Grade Level Zero,4,1189,250,21.026072329688812
+6,any_zero,Any Zero,0,997,609,61.08324974924775
+6,any_zero,Any Zero,1,1646,75,4.5565006075334145
+6,any_zero,Any Zero,2,543,336,61.87845303867403
+6,any_zero,Any Zero,3,802,187,23.316708229426432
+6,any_zero,Any Zero,4,780,577,73.97435897435898
+6,any_zero,Any Zero,5,1073,310,28.890959925442683
+6,zero_low_emerging,Low Emerging Zero,0,997,0,0.0
+6,zero_low_emerging,Low Emerging Zero,1,1646,0,0.0
+6,zero_low_emerging,Low Emerging Zero,2,543,0,0.0
+6,zero_low_emerging,Low Emerging Zero,3,802,86,10.723192019950124
+6,zero_low_emerging,Low Emerging Zero,4,780,30,3.8461538461538463
+6,zero_low_emerging,Low Emerging Zero,5,1073,6,0.5591798695246971
+6,zero_high_emerging,High Emerging Zero,0,997,553,55.46639919759278
+6,zero_high_emerging,High Emerging Zero,1,1646,0,0.0
+6,zero_high_emerging,High Emerging Zero,2,543,57,10.497237569060774
+6,zero_high_emerging,High Emerging Zero,3,802,126,15.710723192019952
+6,zero_high_emerging,High Emerging Zero,4,780,538,68.97435897435898
+6,zero_high_emerging,High Emerging Zero,5,1073,0,0.0
+6,zero_developing,Developing Zero,0,997,95,9.528585757271815
+6,zero_developing,Developing Zero,1,1646,75,4.5565006075334145
+6,zero_developing,Developing Zero,2,543,53,9.760589318600369
+6,zero_developing,Developing Zero,3,802,13,1.6209476309226933
+6,zero_developing,Developing Zero,4,780,229,29.35897435897436
+6,zero_developing,Developing Zero,5,1073,14,1.30475302889096
+6,zero_transitioning,Transitioning Zero,0,997,0,0.0
+6,zero_transitioning,Transitioning Zero,1,1646,3,0.18226002430133656
+6,zero_transitioning,Transitioning Zero,2,543,85,15.65377532228361
+6,zero_transitioning,Transitioning Zero,3,802,0,0.0
+6,zero_transitioning,Transitioning Zero,4,780,3,0.38461538461538464
+6,zero_transitioning,Transitioning Zero,5,1073,1,0.09319664492078285
+6,zero_at_grade_level,At Grade Level Zero,0,997,198,19.859578736208626
+6,zero_at_grade_level,At Grade Level Zero,1,1646,0,0.0
+6,zero_at_grade_level,At Grade Level Zero,2,543,301,55.432780847145494
+6,zero_at_grade_level,At Grade Level Zero,3,802,16,1.99501246882793
+6,zero_at_grade_level,At Grade Level Zero,4,780,0,0.0
+6,zero_at_grade_level,At Grade Level Zero,5,1073,307,28.611369990680334
+7,any_zero,Any Zero,0,550,344,62.54545454545455
+7,any_zero,Any Zero,1,1479,67,4.530087897227856
+7,any_zero,Any Zero,2,907,441,48.62183020948181
+7,any_zero,Any Zero,3,704,125,17.755681818181817
+7,any_zero,Any Zero,4,630,462,73.33333333333333
+7,any_zero,Any Zero,5,568,369,64.96478873239437
+7,any_zero,Any Zero,6,1003,286,28.51445663010967
+7,zero_low_emerging,Low Emerging Zero,0,550,0,0.0
+7,zero_low_emerging,Low Emerging Zero,1,1479,0,0.0
+7,zero_low_emerging,Low Emerging Zero,2,907,0,0.0
+7,zero_low_emerging,Low Emerging Zero,3,704,83,11.789772727272728
+7,zero_low_emerging,Low Emerging Zero,4,630,32,5.079365079365079
+7,zero_low_emerging,Low Emerging Zero,5,568,2,0.35211267605633806
+7,zero_low_emerging,Low Emerging Zero,6,1003,5,0.4985044865403789
+7,zero_high_emerging,High Emerging Zero,0,550,78,14.181818181818182
+7,zero_high_emerging,High Emerging Zero,1,1479,0,0.0
+7,zero_high_emerging,High Emerging Zero,2,907,440,48.511576626240355
+7,zero_high_emerging,High Emerging Zero,3,704,65,9.232954545454545
+7,zero_high_emerging,High Emerging Zero,4,630,427,67.77777777777779
+7,zero_high_emerging,High Emerging Zero,5,568,264,46.478873239436616
+7,zero_high_emerging,High Emerging Zero,6,1003,0,0.0
+7,zero_developing,Developing Zero,0,550,51,9.272727272727273
+7,zero_developing,Developing Zero,1,1479,67,4.530087897227856
+7,zero_developing,Developing Zero,2,907,3,0.33076074972436603
+7,zero_developing,Developing Zero,3,704,10,1.4204545454545454
+7,zero_developing,Developing Zero,4,630,215,34.12698412698413
+7,zero_developing,Developing Zero,5,568,131,23.06338028169014
+7,zero_developing,Developing Zero,6,1003,2,0.19940179461615154
+7,zero_transitioning,Transitioning Zero,0,550,81,14.727272727272728
+7,zero_transitioning,Transitioning Zero,1,1479,3,0.2028397565922921
+7,zero_transitioning,Transitioning Zero,2,907,3,0.33076074972436603
+7,zero_transitioning,Transitioning Zero,3,704,0,0.0
+7,zero_transitioning,Transitioning Zero,4,630,3,0.4761904761904762
+7,zero_transitioning,Transitioning Zero,5,568,0,0.0
+7,zero_transitioning,Transitioning Zero,6,1003,2,0.19940179461615154
+7,zero_at_grade_level,At Grade Level Zero,0,550,312,56.72727272727273
+7,zero_at_grade_level,At Grade Level Zero,1,1479,0,0.0
+7,zero_at_grade_level,At Grade Level Zero,2,907,20,2.2050716648291067
+7,zero_at_grade_level,At Grade Level Zero,3,704,11,1.5625
+7,zero_at_grade_level,At Grade Level Zero,4,630,0,0.0
+7,zero_at_grade_level,At Grade Level Zero,5,568,193,33.978873239436616
+7,zero_at_grade_level,At Grade Level Zero,6,1003,286,28.51445663010967
+8,any_zero,Any Zero,0,529,195,36.86200378071834
+8,any_zero,Any Zero,1,1016,102,10.039370078740157
+8,any_zero,Any Zero,2,499,395,79.15831663326654
+8,any_zero,Any Zero,3,508,307,60.43307086614173
+8,any_zero,Any Zero,4,868,276,31.797235023041477
+8,any_zero,Any Zero,5,1013,13,1.2833168805528135
+8,any_zero,Any Zero,6,847,374,44.15584415584416
+8,any_zero,Any Zero,7,561,432,77.00534759358288
+8,zero_low_emerging,Low Emerging Zero,0,529,80,15.122873345935728
+8,zero_low_emerging,Low Emerging Zero,1,1016,0,0.0
+8,zero_low_emerging,Low Emerging Zero,2,499,0,0.0
+8,zero_low_emerging,Low Emerging Zero,3,508,0,0.0
+8,zero_low_emerging,Low Emerging Zero,4,868,6,0.6912442396313364
+8,zero_low_emerging,Low Emerging Zero,5,1013,4,0.3948667324777887
+8,zero_low_emerging,Low Emerging Zero,6,847,0,0.0
+8,zero_low_emerging,Low Emerging Zero,7,561,32,5.704099821746881
+8,zero_high_emerging,High Emerging Zero,0,529,148,27.977315689981097
+8,zero_high_emerging,High Emerging Zero,1,1016,0,0.0
+8,zero_high_emerging,High Emerging Zero,2,499,307,61.523046092184366
+8,zero_high_emerging,High Emerging Zero,3,508,50,9.84251968503937
+8,zero_high_emerging,High Emerging Zero,4,868,0,0.0
+8,zero_high_emerging,High Emerging Zero,5,1013,0,0.0
+8,zero_high_emerging,High Emerging Zero,6,847,373,44.03778040141677
+8,zero_high_emerging,High Emerging Zero,7,561,396,70.58823529411765
+8,zero_developing,Developing Zero,0,529,5,0.945179584120983
+8,zero_developing,Developing Zero,1,1016,97,9.547244094488189
+8,zero_developing,Developing Zero,2,499,85,17.034068136272545
+8,zero_developing,Developing Zero,3,508,49,9.645669291338582
+8,zero_developing,Developing Zero,4,868,1,0.1152073732718894
+8,zero_developing,Developing Zero,5,1013,8,0.7897334649555774
+8,zero_developing,Developing Zero,6,847,16,1.8890200708382525
+8,zero_developing,Developing Zero,7,561,218,38.859180035650624
+8,zero_transitioning,Transitioning Zero,0,529,0,0.0
+8,zero_transitioning,Transitioning Zero,1,1016,0,0.0
+8,zero_transitioning,Transitioning Zero,2,499,0,0.0
+8,zero_transitioning,Transitioning Zero,3,508,80,15.748031496062993
+8,zero_transitioning,Transitioning Zero,4,868,2,0.2304147465437788
+8,zero_transitioning,Transitioning Zero,5,1013,3,0.29615004935834155
+8,zero_transitioning,Transitioning Zero,6,847,5,0.5903187721369539
+8,zero_transitioning,Transitioning Zero,7,561,2,0.35650623885918004
+8,zero_at_grade_level,At Grade Level Zero,0,529,18,3.402646502835539
+8,zero_at_grade_level,At Grade Level Zero,1,1016,15,1.4763779527559056
+8,zero_at_grade_level,At Grade Level Zero,2,499,235,47.09418837675351
+8,zero_at_grade_level,At Grade Level Zero,3,508,278,54.7244094488189
+8,zero_at_grade_level,At Grade Level Zero,4,868,276,31.797235023041477
+8,zero_at_grade_level,At Grade Level Zero,5,1013,0,0.0
+8,zero_at_grade_level,At Grade Level Zero,6,847,0,0.0
+8,zero_at_grade_level,At Grade Level Zero,7,561,0,0.0

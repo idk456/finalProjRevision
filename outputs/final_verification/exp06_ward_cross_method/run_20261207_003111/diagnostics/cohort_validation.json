@@ -1,0 +1,32 @@
+{
+  "input_path": "data\\CRLA_2025_2026.csv",
+  "raw_row_count": 6121,
+  "cohort_mode": "assignment_file",
+  "assignments_path": "outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+  "assignment_row_count": 5841,
+  "matched_cohort_count": 5841,
+  "unmatched_assignment_ids": 0,
+  "raw_schools_excluded_by_cohort": 280,
+  "reference_k2_cluster_counts": {
+    "1": 2717,
+    "2": 3124
+  },
+  "final_n_schools": 5841,
+  "total_pooled_test_takers": 645545,
+  "proficiency_columns": [
+    "school_low_emerging_percent",
+    "school_high_emerging_percent",
+    "school_developing_percent",
+    "school_transitioning_percent",
+    "school_at_grade_level_percent"
+  ],
+  "detected_input_scale": "proportion_0_to_1",
+  "raw_row_sum_median": 0.9999999999999999,
+  "row_sum_pct_min": 99.99999999999994,
+  "row_sum_pct_mean": 100.0,
+  "row_sum_pct_max": 100.00000000000001,
+  "row_sum_pct_max_abs_deviation": 5.684341886080802e-14,
+  "zero_component_cells": 2789,
+  "schools_with_at_least_one_zero": 2094,
+  "transformation": "h_ij = sqrt(p_ij), p_ij in [0, 1], unstandardized, no zero replacement"
+}

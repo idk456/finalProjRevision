@@ -1,0 +1,16 @@
+{
+  "test_design": "Conditional Monte Carlo label-permutation test holding school_size_quartile membership fixed and preserving exact cluster sizes (margins fixed).",
+  "inference_scope_warning": "This permutation distribution conditions on the observed finite cohort of schools; it evaluates whether observed cluster-by-size alignment exceeds random label assignment within this cohort and does NOT represent an independent sample of schools.",
+  "random_state": 42,
+  "n_permutations": 9999,
+  "observed_chi2": 15.18414,
+  "observed_cramers_v": 0.050986,
+  "asymptotic_chi2_p_value": 0.0016658617087834126,
+  "permutation_exceedance_count": 13,
+  "empirical_permutation_p_value": 0.0014,
+  "permutation_chi2_mean": 3.027149,
+  "permutation_chi2_median": 2.381721,
+  "permutation_chi2_95th_pct": 7.88818,
+  "permutation_chi2_99th_pct": 11.604096,
+  "permutation_cramers_v_95th_pct": 0.036749
+}

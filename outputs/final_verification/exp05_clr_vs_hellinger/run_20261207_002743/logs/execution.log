@@ -1,0 +1,26 @@
+2026-12-07 00:27:43 | INFO     | Initialized Experiment 05 run at outputs\final_verification\exp05_clr_vs_hellinger\run_20261207_002743
+2026-12-07 00:27:43 | INFO     | Loading source dataset from data\CRLA_2025_2026.csv
+2026-12-07 00:27:43 | INFO     | Loaded 6121 rows and 51 columns.
+2026-12-07 00:27:43 | INFO     | Loading authoritative Hellinger k=2 assignments from outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\final\cluster_assignments.csv
+2026-12-07 00:27:43 | INFO     | Authoritative assignment join verified 1-to-1: Cohort A has 5841 schools (280 source rows outside assignment set).
+2026-12-07 00:27:43 | INFO     | Detected proficiency input scale 'proportion_0_to_1' (median raw row sum = 1.000000; divisor = 1.0).
+2026-12-07 00:27:43 | INFO     | Cohort A: 5841 schools | Cohort B (zero-free): 3747 schools (64.15% retained) | Excluded: 2094 schools.
+2026-12-07 00:27:43 | INFO     | Transformations validated: CLR max |row_sum|=3.331e-15; aligned Cohort B shape=(3747, 5).
+2026-12-07 00:27:43 | INFO     | Fitting K-Means for k=2 (random_state=42, n_init=50, max_iter=500)...
+2026-12-07 00:27:45 | INFO     | k=2 | Geometry ARI (CLR vs Hellinger)=0.3455 (NMI=0.2735) | Hellinger Subset-Refit Stability ARI=0.6690 (NMI=0.5682)
+2026-12-07 00:27:45 | INFO     | Fitting K-Means for k=3 (random_state=42, n_init=50, max_iter=500)...
+2026-12-07 00:27:46 | INFO     | k=3 | Geometry ARI (CLR vs Hellinger)=0.1465 (NMI=0.1965) | Hellinger Subset-Refit Stability ARI=0.1763 (NMI=0.2839)
+2026-12-07 00:27:46 | INFO     | Fitting K-Means for k=4 (random_state=42, n_init=50, max_iter=500)...
+2026-12-07 00:27:48 | INFO     | k=4 | Geometry ARI (CLR vs Hellinger)=0.1214 (NMI=0.1808) | Hellinger Subset-Refit Stability ARI=0.1250 (NMI=0.2904)
+2026-12-07 00:27:48 | INFO     | Fitting K-Means for k=5 (random_state=42, n_init=50, max_iter=500)...
+2026-12-07 00:27:49 | INFO     | k=5 | Geometry ARI (CLR vs Hellinger)=0.1805 (NMI=0.2597) | Hellinger Subset-Refit Stability ARI=0.1731 (NMI=0.3040)
+2026-12-07 00:27:49 | INFO     | Fitting K-Means for k=6 (random_state=42, n_init=50, max_iter=500)...
+2026-12-07 00:27:51 | INFO     | k=6 | Geometry ARI (CLR vs Hellinger)=0.1745 (NMI=0.2828) | Hellinger Subset-Refit Stability ARI=0.1720 (NMI=0.3078)
+2026-12-07 00:27:51 | INFO     | Fitting K-Means for k=7 (random_state=42, n_init=50, max_iter=500)...
+2026-12-07 00:27:53 | INFO     | k=7 | Geometry ARI (CLR vs Hellinger)=0.2476 (NMI=0.3759) | Hellinger Subset-Refit Stability ARI=0.1887 (NMI=0.3356)
+2026-12-07 00:27:53 | INFO     | Fitting K-Means for k=8 (random_state=42, n_init=50, max_iter=500)...
+2026-12-07 00:27:56 | INFO     | k=8 | Geometry ARI (CLR vs Hellinger)=0.2389 (NMI=0.3874) | Hellinger Subset-Refit Stability ARI=0.2846 (NMI=0.4279)
+2026-12-07 00:27:56 | INFO     | Built untransformed compositional cluster profiles across k=[2, 3, 4, 5, 6, 7, 8].
+2026-12-07 00:27:56 | INFO     | Authoritative Hellinger k=2 verification: ARI=1.000000, NMI=1.000000, mismatches=0/5841 (100.00% agreement).
+2026-12-07 00:27:59 | INFO     | Saved all 6 diagnostic and comparison figures to outputs\final_verification\exp05_clr_vs_hellinger\run_20261207_002743\figures.
+2026-12-07 00:27:59 | INFO     | Experiment 05 completed successfully. All artifacts written to outputs\final_verification\exp05_clr_vs_hellinger\run_20261207_002743

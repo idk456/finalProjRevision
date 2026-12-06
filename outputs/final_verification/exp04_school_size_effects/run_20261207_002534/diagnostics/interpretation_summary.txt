@@ -1,0 +1,31 @@
+==============================================================================
+EXPERIMENT 04 — DESCRIPTIVE INTERPRETATION SUMMARY
+Philippine CRLA 2025–2026 School-Size Effects and Cluster Composition
+==============================================================================
+
+1. DIFFERENCES IN SCHOOL SAMPLE SIZE BETWEEN HELLINGER k = 2 CLUSTERS
+- Cluster 1 comprises 2,717 schools (46.52% of schools) and 269,559 pooled learners (41.76% of learners), with mean n_test_takers = 99.21 (SD = 119.21) and median = 60.00 (IQR = 83.00).
+- Cluster 2 comprises 3,124 schools (53.48% of schools) and 375,986 pooled learners (58.24% of learners), with mean n_test_takers = 120.35 (SD = 160.25) and median = 65.00 (IQR = 100.00).
+- Non-parametric Mann-Whitney U comparison yields U(1) = 3962128.0 (two-sided p = 1.1635e-05), a median difference (1 - 2) of -5.00 learners, and rank-biserial correlation r_rb = -0.0664. The sample-size distributions differ statistically between clusters, though the practical magnitude should be judged directly from the median shift and rank-biserial effect size.
+
+2. REPRESENTATION OF SMALLER SCHOOLS AND QUARTILE DISTRIBUTION ACROSS CLUSTERS
+- Safe quantile partitioning yielded 4 school-size groups (Q1, Q2, Q3, Q4).
+- In the smallest size group (Q1, n_test_takers in [12.0000, 36.0000]), Cluster 1 has 27.13% of its schools compared with 24.42% of Cluster 2 schools.
+- Across all size quartiles, the contingency table yields chi2 = 15.1841 (dof = 3), asymptotic p = 1.6659e-03, conditional permutation p = 1.4000e-03 (9999 permutations), and Cramér's V = 0.0510.
+- Cochran's expected-frequency criterion satisfied: True. Note that the permutation test conditions strictly on the observed finite cohort of schools and does not constitute an independent sample of schools.
+
+3. PREVALENCE OF EXACT-ZERO PROFICIENCY BANDS IN SMALLER SCHOOLS
+- Across the analytical cohort, any-zero proficiency band prevalence decreases from 69.20% in the smallest size group (Q1) to 8.50% in the largest size group (Q4).
+- Component-specific associations with school-size quartile (ordered by Cramér's V):
+  - Any Proficiency Band Zero: Cramér's V = 0.4680 (chi2 = 1279.37, p = 4.4118e-277, overall zero rate = 35.85%)
+  - High Emerging Zero: Cramér's V = 0.3153 (chi2 = 580.70, p = 1.5386e-125, overall zero rate = 21.81%)
+  - At Grade Level Zero: Cramér's V = 0.3095 (chi2 = 559.59, p = 5.7900e-121, overall zero rate = 14.07%)
+  - Developing Zero: Cramér's V = 0.2521 (chi2 = 371.26, p = 3.7120e-80, overall zero rate = 8.20%)
+  - Low Emerging Zero: Cramér's V = 0.1726 (chi2 = 173.95, p = 1.7851e-37, overall zero rate = 2.09%)
+  - Transitioning Zero: Cramér's V = 0.1465 (chi2 = 125.29, p = 5.5881e-27, overall zero rate = 1.58%)
+- Within the smallest school-size group (Q1), any-zero prevalence is 68.39% in Cluster 1 versus 69.99% in Cluster 2.
+
+4. METHODOLOGICAL INTERPRETATION: ASSOCIATION VS. CAUSATION & CLUSTER VALIDITY
+- Association vs. Causation: All relationships reported here are strictly descriptive and observational. Smaller school sample sizes mathematically increase binomial/multinomial sampling variance and the discrete probability of observing exact 0% counts in low-prevalence proficiency bands. However, these findings do NOT establish that school size causes a school to be assigned to a particular Hellinger cluster; school size may also co-vary with geographic, socioeconomic, or instructional characteristics.
+- Implications for Interpreting Compositions & Cluster Validity: Higher zero prevalence and wider sampling variability in smaller schools mean that individual small-school percentage profiles carry greater estimation noise than large-school profiles, and school-weighted summaries give small schools equal weight alongside large schools whereas learner-weighted summaries weight by n_test_takers. Nevertheless, differences in school-size distributions between clusters reflect real structural heterogeneity across Philippine schools and do NOT invalidate the Hellinger k = 2 clustering solution.
+==============================================================================

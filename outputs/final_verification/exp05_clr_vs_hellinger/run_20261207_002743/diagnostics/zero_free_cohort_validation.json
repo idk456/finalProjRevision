@@ -1,0 +1,93 @@
+{
+  "raw_dataset_rows": 6121,
+  "cohort_definition_method": "authoritative_assignment_membership",
+  "assignments_file_used": true,
+  "assignments_rows": 5841,
+  "source_rows_excluded_not_in_assignments": 280,
+  "proficiency_columns_order": [
+    "school_low_emerging_percent",
+    "school_high_emerging_percent",
+    "school_developing_percent",
+    "school_transitioning_percent",
+    "school_at_grade_level_percent"
+  ],
+  "detected_input_scale": "proportion_0_to_1",
+  "scale_divisor_applied": 1.0,
+  "median_raw_row_sum": 0.9999999999999999,
+  "proportion_sum_validation": {
+    "tolerance": 0.01,
+    "max_abs_deviation_from_one": 4.440892098500626e-16,
+    "mean_abs_deviation_from_one": 1.4116806033026943e-16,
+    "min_prop_sum": 0.9999999999999996,
+    "max_prop_sum": 1.0000000000000002,
+    "all_valid": true
+  },
+  "cohort_counts": {
+    "total_eligible_schools_cohort_a": 5841,
+    "zero_free_schools_cohort_b": 3747,
+    "excluded_zero_containing_schools": 2094,
+    "percentage_retained": 64.15,
+    "percentage_excluded": 35.85
+  },
+  "zero_replacement_applied": false,
+  "band_zero_incidence_in_cohort_a": {
+    "school_low_emerging_percent": {
+      "zero_school_count": 122,
+      "zero_school_pct": 2.0887
+    },
+    "school_high_emerging_percent": {
+      "zero_school_count": 1274,
+      "zero_school_pct": 21.8113
+    },
+    "school_developing_percent": {
+      "zero_school_count": 479,
+      "zero_school_pct": 8.2007
+    },
+    "school_transitioning_percent": {
+      "zero_school_count": 92,
+      "zero_school_pct": 1.5751
+    },
+    "school_at_grade_level_percent": {
+      "zero_school_count": 822,
+      "zero_school_pct": 14.0729
+    }
+  },
+  "sample_size_distribution": {
+    "cohort_a_all_eligible": {
+      "count": 5841,
+      "mean": 110.5196028077384,
+      "sd": 143.01162061551182,
+      "min": 12.0,
+      "q25": 36.0,
+      "median": 63.0,
+      "q75": 128.0,
+      "iqr": 92.0,
+      "max": 2333.0,
+      "total_learners": 645545.0
+    },
+    "cohort_b_zero_free_retained": {
+      "count": 3747,
+      "mean": 144.13290632506005,
+      "sd": 166.08134863783798,
+      "min": 12.0,
+      "q25": 50.0,
+      "median": 89.0,
+      "q75": 168.0,
+      "iqr": 118.0,
+      "max": 2333.0,
+      "total_learners": 540066.0
+    },
+    "excluded_zero_containing": {
+      "count": 2094,
+      "mean": 50.3720152817574,
+      "sd": 45.36049372385841,
+      "min": 12.0,
+      "q25": 23.0,
+      "median": 37.0,
+      "q75": 60.75,
+      "iqr": 37.75,
+      "max": 475.0,
+      "total_learners": 105479.0
+    }
+  }
+}

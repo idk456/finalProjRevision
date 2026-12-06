@@ -1,0 +1,27 @@
+EXPERIMENT 05 — OBJECTIVE STATISTICAL INTERPRETATION SUMMARY
+========================================================================
+
+1. COHORT SELECTION & REPRESENTATIVENESS
+- Cohort A (full eligible analytical cohort): 5,841 schools.
+- Cohort B (strictly positive zero-free subset, p_ij > 0 for all 5 bands): 3,747 schools (64.15% retained; 2,094 schools excluded due to >= 1 zero band).
+- Zero replacement, pseudocounts, and post-transformation standardization were strictly omitted.
+- Caveat on selection bias: Zero-free schools constitute a non-random subset of the school population. Schools with small test-taker counts or extreme proficiency concentrations are disproportionately likely to record exact zeros in at least one band. Consequently, findings on Cohort B isolate geometric behavior on strictly positive compositions but do not directly generalize to zero-containing schools.
+
+2. PURE GEOMETRIC EFFECT: CLR VS. HELLINGER ON IDENTICAL ZERO-FREE SCHOOLS (COHORT B)
+- At k = 2, CLR vs. Hellinger yields ARI = 0.3455 (NMI = 0.2735; CLR sizes = [C0:2074; C1:1673]; Hellinger sizes = [C0:1852; C1:1895]).
+- Across k = 2..8, geometry-dependent ARI ranges from 0.1214 (at k = 4) to 0.3455 (at k = 2).
+- Methodological interpretation: Even with zero replacement completely eliminated, CLR (Aitchison log-ratio geometry, which amplifies relative ratios near boundary values via log(p_ij)) and Hellinger (square-root simplex geometry, which bounds coordinate sensitivity near 0) weight compositional differences differently and therefore induce non-identical school partitions.
+
+3. SEPARATING ZERO-REPLACEMENT ARTIFACTS FROM GEOMETRIC CHOICE
+- Previously reported GBM-CLR vs. Hellinger ARI on zero-free schools was 0.0009 alongside Cramér's V = 0.80 with any-zero status and 97.9% cap saturation.
+- Comparing the unreplaced zero-free CLR vs. Hellinger ARI at k = 2 (0.3455) against the legacy replacement-driven result (0.0009) separates two distinct mechanisms: (a) distortion caused by fitting centroids across imputed zero-replacement caps, and (b) intrinsic metric differences between Aitchison and Hellinger distances on positive compositions.
+- Neither geometry is mathematically invalid: CLR satisfies scale invariance and subcompositional coherence on the open simplex, whereas Hellinger embeds the closed simplex onto the positive orthant of a hypersphere and naturally accommodates boundary zeros without imputation.
+
+4. SAMPLE-RESTRICTION SENSITIVITY: FULL-COHORT VS. ZERO-FREE HELLINGER
+- At k = 2, restricting full-cohort Hellinger assignments to Cohort B vs. refitting Hellinger directly on Cohort B yields ARI = 0.6690 (NMI = 0.5682).
+- Across k = 2..8, Hellinger subset-refit stability ARI ranges from 0.1250 (at k = 4) to 0.6690 (at k = 2).
+- This comparison measures centroid drift from removing zero-containing schools within a fixed geometry, which is conceptually distinct from comparing CLR vs. Hellinger on a fixed school set.
+
+5. AUTHORITATIVE FINAL HELLINGER k = 2 VERIFICATION
+- Primary recomputation vs. supplied assignments (n = 5,841): ARI = 1.000000, NMI = 1.000000, membership mismatches = 0 (100.00% aligned agreement).
+- Exact reproduction verified: True.

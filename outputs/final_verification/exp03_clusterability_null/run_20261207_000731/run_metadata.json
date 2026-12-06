@@ -1,0 +1,62 @@
+{
+  "experiment": "Experiment 03 \u2014 Parametric Null-Model Clusterability Test",
+  "project": "Early Grade Literacy Profiling and Intervention Prioritization in the Philippines",
+  "start_time_utc": "2026-12-06T16:07:31.805439+00:00",
+  "end_time_utc": "2026-12-06T16:21:35.672948+00:00",
+  "duration_seconds": 843.868,
+  "environment_versions": {
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "cli_arguments": {
+    "input": "data/CRLA_2025_2026.csv",
+    "output_root": "outputs/final_verification/exp03_clusterability_null",
+    "minimum_n": null,
+    "assignments": "outputs/crla_clustering_results/hellinger_kmeans/run_20261206_180448/final/cluster_assignments.csv",
+    "school_id_col": "school_id",
+    "assignment_id_col": "school_id",
+    "cluster_col": "cluster_k2",
+    "count_columns": [
+      "school_low_emerging_total",
+      "school_high_emerging_total",
+      "school_developing_total",
+      "school_transitioning_total",
+      "school_at_grade_level_total"
+    ],
+    "n_simulations": 199,
+    "random_state": 42,
+    "n_init": 50,
+    "max_iter": 500,
+    "silhouette_sample_size": 1000
+  },
+  "cohort_info": {
+    "total_raw_rows": 6121,
+    "analytical_n_schools": 5841,
+    "cohort_selection_method": "aligned_to_assignments_file (cluster_assignments.csv)",
+    "minimum_n_threshold": null,
+    "assignments_path": "outputs/crla_clustering_results/hellinger_kmeans/run_20261206_180448/final/cluster_assignments.csv",
+    "count_source_mode": "exact_source_counts_validated",
+    "count_columns_used": [
+      "school_low_emerging_total",
+      "school_high_emerging_total",
+      "school_developing_total",
+      "school_transitioning_total",
+      "school_at_grade_level_total"
+    ],
+    "detected_composition_scale": "proportion_[0,1]",
+    "max_composition_sum_deviation": 4.440892098500626e-16,
+    "total_learners": 645545
+  },
+  "output_directories": {
+    "run": "outputs\\final_verification\\exp03_clusterability_null\\run_20261207_000731",
+    "tables": "outputs\\final_verification\\exp03_clusterability_null\\run_20261207_000731\\tables",
+    "figures": "outputs\\final_verification\\exp03_clusterability_null\\run_20261207_000731\\figures",
+    "diagnostics": "outputs\\final_verification\\exp03_clusterability_null\\run_20261207_000731\\diagnostics",
+    "logs": "outputs\\final_verification\\exp03_clusterability_null\\run_20261207_000731\\logs"
+  }
+}

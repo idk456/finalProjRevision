@@ -1,0 +1,41 @@
+{
+  "chi2_statistic": 15.18414,
+  "degrees_of_freedom": 3,
+  "asymptotic_p_value": 0.0016658617087834126,
+  "cramers_v": 0.050986,
+  "total_cells": 8,
+  "min_expected_frequency": 666.5744,
+  "cells_with_expected_lt_1": 0,
+  "cells_with_expected_lt_5": 0,
+  "pct_cells_with_expected_lt_5": 0.0,
+  "cochran_rule_satisfied": true,
+  "limitation_note": "Asymptotic chi-square expected-frequency assumptions are satisfied (no expected cell < 1 and <= 20% of cells < 5). Monte Carlo permutation test is still provided for exact finite-cohort verification.",
+  "expected_frequencies": {
+    "1": {
+      "Q1": 697.7401,
+      "Q2": 674.4821,
+      "Q3": 666.5744,
+      "Q4": 678.2034
+    },
+    "2": {
+      "Q1": 802.2599,
+      "Q2": 775.5179,
+      "Q3": 766.4256,
+      "Q4": 779.7966
+    }
+  },
+  "overall_cell_percentages": {
+    "1": {
+      "Q1": 12.6177,
+      "Q2": 11.8815,
+      "Q3": 11.4364,
+      "Q4": 10.5804
+    },
+    "2": {
+      "Q1": 13.0628,
+      "Q2": 12.943,
+      "Q3": 13.0971,
+      "Q4": 14.3811
+    }
+  }
+}

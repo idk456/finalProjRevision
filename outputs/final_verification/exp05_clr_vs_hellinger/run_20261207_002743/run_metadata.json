@@ -1,0 +1,52 @@
+{
+  "experiment_id": "EXP05_CLR_VS_HELLINGER_ZERO_FREE",
+  "timestamp_utc": "2026-12-06T16:27:59.534890+00:00",
+  "run_directory": "outputs\\final_verification\\exp05_clr_vs_hellinger\\run_20261207_002743",
+  "environment": {
+    "python_version": "3.14.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy_version": "2.5.4",
+    "pandas_version": "3.1.0",
+    "scipy_version": "1.18.1",
+    "scikit_learn_version": "1.9.1",
+    "matplotlib_version": "3.11.2"
+  },
+  "inputs": {
+    "input_path": "data\\CRLA_2025_2026.csv",
+    "input_sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+    "detected_input_scale": "proportion_0_to_1",
+    "scale_divisor_applied": 1.0,
+    "assignments_path": "outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+    "assignments_sha256": "0f69ad5b684dc4bfc4a5e5908489cdd6ab353eb73d001982c840a38b63120c7a",
+    "school_id_col": "school_id",
+    "assignment_id_col": "school_id",
+    "cluster_col": "cluster_k2",
+    "sample_size_col": "n_test_takers",
+    "min_sample_size_fallback": null
+  },
+  "clustering_hyperparameters": {
+    "k_values": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "random_state": 42,
+    "n_init": 50,
+    "max_iter": 500,
+    "silhouette_sample_size": null,
+    "zero_replacement": null,
+    "post_transform_standardization": false
+  },
+  "headline_results": {
+    "cohort_a_schools": 5841,
+    "cohort_b_zero_free_schools": 3747,
+    "k2_geometry_ari_clr_vs_hellinger": 0.34549625104707915,
+    "k2_geometry_nmi_clr_vs_hellinger": 0.27348392668928195,
+    "k2_hellinger_subset_refit_stability_ari": 0.669015712650899,
+    "k2_hellinger_subset_refit_stability_nmi": 0.5682019918840815
+  }
+}

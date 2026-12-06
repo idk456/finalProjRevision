@@ -1,0 +1,22 @@
+{
+  "detected_input_scale": "proportion_0_to_1_converted_to_percentage_0_to_100",
+  "authoritative_cohort_size": 5841,
+  "valid_analytical_cohort_size": 5841,
+  "excluded_invalid_records_count": 0,
+  "excluded_invalid_school_ids": [],
+  "missing_numeric_values_count": 0,
+  "negative_percentage_count": 0,
+  "over_100_percentage_count": 0,
+  "non_positive_n_test_takers_count": 0,
+  "materially_invalid_row_sum_count": 0,
+  "row_sum_tolerance_pct": 1.0,
+  "minor_rounding_row_sum_count": 0,
+  "row_sum_pct_min": 99.99999999999996,
+  "row_sum_pct_median": 99.99999999999999,
+  "row_sum_pct_max": 100.00000000000001,
+  "row_sum_pct_mean": 100.0,
+  "minimum_n_reference_threshold": 12,
+  "minimum_n_enforced": false,
+  "minimum_n_enforcement_note": "Assignment file defines the authoritative Hellinger k=2 cohort; minimum_n is recorded diagnostically without altering authoritative membership.",
+  "schools_below_minimum_n_count": 0
+}

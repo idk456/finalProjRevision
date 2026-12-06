@@ -1,0 +1,25 @@
+{
+  "component_family": {
+    "description": "5 proficiency components x 7 cluster counts (k = 2..8)",
+    "nominal_family_size": 35,
+    "valid_nondegenerate_tests": 35,
+    "degenerate_tests": 0,
+    "chi2_assumption_flagged_tests": 0,
+    "holm_significant_alpha_0_05_chi2": 35,
+    "holm_significant_alpha_0_05_effective": 35
+  },
+  "any_zero_family": {
+    "description": "Any-zero binary indicator x 7 cluster counts (k = 2..8)",
+    "nominal_family_size": 7,
+    "valid_nondegenerate_tests": 7,
+    "degenerate_tests": 0,
+    "chi2_assumption_flagged_tests": 0,
+    "holm_significant_alpha_0_05_chi2": 6,
+    "holm_significant_alpha_0_05_effective": 6
+  },
+  "permutation_procedure": {
+    "method": "Monte Carlo contingency permutation preserving cluster sizes and marginal zero counts",
+    "n_permutations_when_flagged": 2000,
+    "p_value_formula": "(1 + count(chi2_perm >= chi2_obs)) / (1 + n_permutations)"
+  }
+}

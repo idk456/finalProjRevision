@@ -1,0 +1,67 @@
+{
+  "experiment": "Experiment 04 \u2014 School-Size Effects and Cluster Composition",
+  "project": "Early Grade Literacy Profiling and Intervention Prioritization in the Philippines",
+  "timestamp_completed": "2026-12-07T00:25:39.084653",
+  "run_directory": "E:\\Data Science\\FinalProjRevision\\outputs\\final_verification\\exp04_school_size_effects\\run_20261207_002534",
+  "cli_parameters": {
+    "input": "data\\CRLA_2025_2026.csv",
+    "assignments": "outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+    "school_id_col": "school_id",
+    "assignment_id_col": "school_id",
+    "cluster_col": "cluster_k2",
+    "minimum_n": null,
+    "random_state": 42,
+    "n_permutations": 9999,
+    "output_root": "outputs\\final_verification\\exp04_school_size_effects"
+  },
+  "dependency_versions": {
+    "python": "3.14.5",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "cohort_summary": {
+    "analytical_cohort_schools": 5841,
+    "cluster_order": [
+      "1",
+      "2"
+    ],
+    "quartile_groups_formed": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ]
+  },
+  "artifacts": {
+    "tables": [
+      "tables/cluster_size_summary.csv",
+      "tables/size_quartile_cutpoints.csv",
+      "tables/cluster_by_size_counts.csv",
+      "tables/cluster_by_size_row_percentages.csv",
+      "tables/cluster_by_size_column_percentages.csv",
+      "tables/sample_size_test_results.csv",
+      "tables/zero_patterns_by_size.csv",
+      "tables/zero_patterns_by_cluster_and_size.csv",
+      "tables/component_zero_associations.csv"
+    ],
+    "diagnostics": [
+      "diagnostics/cohort_validation.json",
+      "diagnostics/expected_frequency_check.json",
+      "diagnostics/permutation_test_diagnostics.json",
+      "diagnostics/interpretation_summary.txt"
+    ],
+    "figures": [
+      "figures/sample_size_distribution.png",
+      "figures/cluster_size_quartiles.png",
+      "figures/sample_size_boxplots.png",
+      "figures/component_zero_by_size.png",
+      "figures/any_zero_by_cluster_size.png"
+    ],
+    "logs": [
+      "logs/execution.log"
+    ]
+  }
+}

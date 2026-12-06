@@ -1,0 +1,54 @@
+{
+  "analytical_cohort_schools": 5841,
+  "zero_free_schools": 3747,
+  "zero_containing_schools": 2094,
+  "pct_cohort_zero_free": 64.14997431946584,
+  "distinct_zero_free_compositions": 3746,
+  "zero_free_total_learners": 540066,
+  "zero_free_mean_school_size": 144.13290632506005,
+  "zero_free_median_school_size": 89.0,
+  "k_evaluations": {
+    "2": {
+      "status": "completed",
+      "within_hellinger_zero_free_ari": 0.669015712650899,
+      "within_hellinger_zero_free_nmi": 0.5682019918840815,
+      "refit_inertia": 2.1320545627111978
+    },
+    "3": {
+      "status": "completed",
+      "within_hellinger_zero_free_ari": 0.17628287321390518,
+      "within_hellinger_zero_free_nmi": 0.28394322045007686,
+      "refit_inertia": 1.7979109564679419
+    },
+    "4": {
+      "status": "completed",
+      "within_hellinger_zero_free_ari": 0.12499083517623631,
+      "within_hellinger_zero_free_nmi": 0.29035897166088004,
+      "refit_inertia": 1.5924394852835058
+    },
+    "5": {
+      "status": "completed",
+      "within_hellinger_zero_free_ari": 0.17310175772146869,
+      "within_hellinger_zero_free_nmi": 0.30404948844372887,
+      "refit_inertia": 1.4571532776768163
+    },
+    "6": {
+      "status": "completed",
+      "within_hellinger_zero_free_ari": 0.1719820322818515,
+      "within_hellinger_zero_free_nmi": 0.30775092000834575,
+      "refit_inertia": 1.3536398864756782
+    },
+    "7": {
+      "status": "completed",
+      "within_hellinger_zero_free_ari": 0.18867101602601108,
+      "within_hellinger_zero_free_nmi": 0.3355589987798765,
+      "refit_inertia": 1.259383382583983
+    },
+    "8": {
+      "status": "completed",
+      "within_hellinger_zero_free_ari": 0.28461352537434037,
+      "within_hellinger_zero_free_nmi": 0.42786312033488877,
+      "refit_inertia": 1.1822471816552993
+    }
+  }
+}

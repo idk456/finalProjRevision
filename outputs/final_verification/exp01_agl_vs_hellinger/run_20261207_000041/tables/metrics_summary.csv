@@ -1,0 +1,2 @@
+comparison_or_model,ari,nmi,optimal_aligned_agreement_pct,agl_only_silhouette_1d_raw,hellinger_silhouette_5d_sqrt,sqrt_agl_silhouette_1d_sqrt,interpretive_note
+AGL-Only (1D raw %) vs. Hellinger (5D sqrt prop),0.25700226666082093,0.3226231700161707,75.3809279233008,0.6070217297023439,0.2071007600947057,0.5647856123617357,Silhouette scores are evaluated in distinct feature spaces (1D Euclidean vs. 5D Hellinger coordinates) and are not directly comparable across spaces.

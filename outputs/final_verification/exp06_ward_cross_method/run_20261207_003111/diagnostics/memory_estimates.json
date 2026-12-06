@@ -1,0 +1,19 @@
+{
+  "n_samples": 5841,
+  "n_features": 5,
+  "condensed_pair_count": 17055720,
+  "condensed_distance_bytes": 136445760,
+  "condensed_distance_gb": 0.127075,
+  "conservative_working_bytes": 545089544,
+  "conservative_working_gb": 0.507654,
+  "configured_memory_limit_gb": 8.0,
+  "exceeds_configured_budget": false,
+  "exceeds_90pct_system_available_ram": false,
+  "system_memory": {
+    "psutil_available": true,
+    "total_ram_gb": 23.873,
+    "available_ram_gb": 5.3826,
+    "percent_used": 77.5
+  },
+  "estimation_formula": "condensed = N*(N-1)/2 * 8 bytes; conservative_working = 3.5 * condensed + N*D*8 + (N-1)*4*8 + 64 MiB"
+}

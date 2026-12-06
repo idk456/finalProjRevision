@@ -1,0 +1,13 @@
+2026-12-07 00:29:05 | INFO     | Initialized Experiment 06 run directory: outputs\final_verification\exp06_ward_cross_method\run_20261207_002905
+2026-12-07 00:29:05 | INFO     | Loaded raw dataset 'data\CRLA_2025_2026.csv' with 6121 rows and 51 columns.
+2026-12-07 00:29:05 | INFO     | Loaded assignment file 'outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\final\cluster_assignments.csv' with 5841 rows and 16 columns.
+2026-12-07 00:29:05 | ERROR    | Experiment 06 failed: Proficiency row sums deviate from 100% by up to 99.0000 percentage points (allowed tolerance: +/- 1.00%).
+Traceback (most recent call last):
+  File "E:\Data Science\FinalProjRevision\scripts\experiments\final_verification\exp06_ward_cross_method.py", line 1045, in main
+    df_cohort, H, cohort_diag = load_and_validate_cohort(args, logger)
+                                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "E:\Data Science\FinalProjRevision\scripts\experiments\final_verification\exp06_ward_cross_method.py", line 455, in load_and_validate_cohort
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Proficiency row sums deviate from 100% by up to 99.0000 percentage points (allowed tolerance: +/- 1.00%).

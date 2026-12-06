@@ -1,0 +1,28 @@
+EXPERIMENT 07 — K-RANGE ZERO-ASSOCIATION AND MEMBERSHIP-STABILITY AUDIT
+=======================================================================
+
+1. Overall Zero-Status Association Across k = 2..8 (Research Questions 1 & 4)
+Across k = 2..8 on the analytical cohort (N = 5,841 schools), Any-Zero status shows Cramér's V ranging from 0.0179 (at k = 2) to 0.5561 (at k = 8), with 6/7 tests surviving Holm-Bonferroni correction at alpha = 0.05. Between k = 2 (V = 0.0179) and k = 8 (V = 0.5561), the Any-Zero association increases (delta V = +0.5381).
+
+2. Component-Specific Zero Associations & Any-Zero Aggregation Effects (Research Question 2)
+  - High Emerging Zero: mean Cramér's V = 0.5761 (range 0.2548 to 0.6649), Holm-significant in 7/7 k-values.
+  - At Grade Level Zero: mean Cramér's V = 0.5125 (range 0.4182 to 0.5777), Holm-significant in 7/7 k-values.
+  - Developing Zero: mean Cramér's V = 0.2803 (range 0.1261 to 0.4111), Holm-significant in 7/7 k-values.
+  - Transitioning Zero: mean Cramér's V = 0.2591 (range 0.1136 to 0.3621), Holm-significant in 7/7 k-values.
+  - Low Emerging Zero: mean Cramér's V = 0.2118 (range 0.1074 to 0.3094), Holm-significant in 7/7 k-values.
+Component-level analysis confirms that aggregating all zeros into a single Any-Zero indicator can mask heterogeneous component behavior: High Emerging Zero exhibits the highest mean Cramér's V (0.5761, max 0.6649), whereas lower-prevalence or more evenly distributed zero indicators exhibit weaker association strengths.
+
+3. Within-Hellinger Zero-Free Membership Stability (Research Question 3)
+Restricting to strictly zero-free schools retains 3,747/5,841 schools (64.15%). Within-Hellinger zero-free membership stability (ARI between full-cohort Hellinger labels restricted to zero-free schools and zero-free-refitted Hellinger labels) is 0.6690 at k = 2 and spans 0.1250 (k = 4) to 0.6690 (k = 2) across k = 2..8.
+
+4. Historical GBM-CLR vs. Hellinger Comparison on Zero-Free Schools (Research Question 5)
+Historical GBM-CLR vs. Hellinger comparison was not performed (no valid --gbmclr-assignments file with matching k values was supplied).
+
+Reference Assignment Check (k = 2): ARI = 1.000000, mismatches = 0, exact_reproduction_verified = True.
+
+5. Methodological Scope & Interpretation Guardrails
+- Statistical significance (Holm-adjusted p-values) reflects sample-size sensitivity and must not be conflated with association magnitude (Cramér's V).
+- Non-significant p-values do not prove statistical independence between cluster membership and zero-valued proficiency components.
+- Observed zero associations under Hellinger K-Means reflect real boundary compositions on the simplex (e.g., schools with 0% Low Emerging or 0% At Grade Level learners) and should not be presumed to be mathematical artifacts without external domain validation.
+- Lower within-Hellinger zero-free ARI indicates boundary sensitivity when boundary-located zero-containing schools are removed prior to centroid estimation; it does not automatically invalidate the full-cohort Hellinger typology.
+- Divergence (low ARI) between historical GBM-CLR and Hellinger partitions on zero-free schools demonstrates non-equivalence of the two geometries, not automatic proof that Hellinger is superior.

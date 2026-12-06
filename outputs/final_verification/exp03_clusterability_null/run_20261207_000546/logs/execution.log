@@ -1,0 +1,4 @@
+2026-12-07 00:05:46 | INFO     | Starting Experiment 03 run in outputs\final_verification\exp03_clusterability_null\run_20261207_000546
+2026-12-07 00:05:46 | WARNING  | Running with --n-simulations=199 (development setting). Increase to >= 499 (preferably >= 999) for final verification.
+2026-12-07 00:05:46 | INFO     | Loaded input dataset 'data\CRLA_2025_2026.csv' with 6121 rows and 51 columns.
+2026-12-07 00:05:46 | INFO     | Established analytical cohort from assignments file: 5841 schools.

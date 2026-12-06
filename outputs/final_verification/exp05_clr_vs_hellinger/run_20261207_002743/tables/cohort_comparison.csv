@@ -1,0 +1,4 @@
+cohort_label,school_count,pct_of_cohort_a,total_learners,sample_size_mean,sample_size_sd,sample_size_min,sample_size_q25,sample_size_median,sample_size_q75,sample_size_iqr,sample_size_max
+Cohort_A_Full_Eligible,5841,100.0,645545,110.5196028077384,143.01162061551182,12.0,36.0,63.0,128.0,92.0,2333.0
+Cohort_B_Zero_Free_Retained,3747,64.15,540066,144.13290632506005,166.08134863783798,12.0,50.0,89.0,168.0,118.0,2333.0
+Excluded_Zero_Containing,2094,35.85,105479,50.3720152817574,45.36049372385841,12.0,23.0,37.0,60.75,37.75,475.0

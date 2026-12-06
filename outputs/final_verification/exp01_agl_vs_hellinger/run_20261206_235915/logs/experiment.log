@@ -1,0 +1,21 @@
+2026-12-06 23:59:15 | INFO     | Starting Experiment 01: AGL-Only Baseline vs. Hellinger K-Means
+2026-12-06 23:59:15 | INFO     | Environment versions: {"python": "3.14.5", "numpy": "2.5.4", "pandas": "3.1.0", "scipy": "1.18.1", "scikit-learn": "1.9.1", "matplotlib": "3.11.2"}
+2026-12-06 23:59:16 | INFO     | Loaded main dataset: 6121 rows, 51 columns
+2026-12-06 23:59:16 | INFO     | Loaded assignment dataset: 5841 rows, 16 columns
+2026-12-06 23:59:16 | INFO     | Resolved columns -> main_id: 'school_id', assignment_id: 'school_id', cluster_col: 'cluster_k2'
+2026-12-06 23:59:16 | WARNING  | Excluding 5841 materially invalid school record(s) from analysis; details logged in cohort_validation.json.
+2026-12-06 23:59:16 | INFO     | Validated analytical cohort: 0 schools | Total pooled test takers: 0
+2026-12-06 23:59:16 | ERROR    | Experiment 01 failed due to error: Expected 2 clusters, got 0: []
+Traceback (most recent call last):
+  File "E:\Data Science\FinalProjRevision\scripts\experiments\final_verification\exp01_agl_vs_hellinger.py", line 1119, in main
+    hellinger_aligned, hellinger_label_map = orient_clusters_by_agl(
+                                             ~~~~~~~~~~~~~~~~~~~~~~^
+        cohort["hellinger_cluster_raw"].to_numpy(),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        agl_raw_values,
+        ^^^^^^^^^^^^^^^
+    )
+    ^
+  File "E:\Data Science\FinalProjRevision\scripts\experiments\final_verification\exp01_agl_vs_hellinger.py", line 512, in orient_clusters_by_agl
+    raise ValueError(f"Expected 2 clusters, got {len(unique_labels)}: {unique_labels}")
+ValueError: Expected 2 clusters, got 0: []

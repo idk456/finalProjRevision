@@ -1,0 +1,87 @@
+{
+  "cohort_integrity": {
+    "total_raw_rows": 6121,
+    "analytical_n_schools": 5841,
+    "cohort_selection_method": "aligned_to_assignments_file (cluster_assignments.csv)",
+    "minimum_n_threshold": null,
+    "assignments_path": "outputs/crla_clustering_results/hellinger_kmeans/run_20261206_180448/final/cluster_assignments.csv",
+    "count_source_mode": "exact_source_counts_validated",
+    "count_columns_used": [
+      "school_low_emerging_total",
+      "school_high_emerging_total",
+      "school_developing_total",
+      "school_transitioning_total",
+      "school_at_grade_level_total"
+    ],
+    "detected_composition_scale": "proportion_[0,1]",
+    "max_composition_sum_deviation": 4.440892098500626e-16,
+    "total_learners": 645545
+  },
+  "assignments_alignment": {
+    "used": true,
+    "assignments_file": "outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+    "school_id_col": "school_id",
+    "assignment_id_col": "school_id",
+    "matched_schools": 5841,
+    "reference_cluster_counts": {
+      "1": 2717,
+      "2": 3124
+    }
+  },
+  "kmeans_consistency": {
+    "k_values": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "coordinate_space": "hellinger_sqrt_proportions",
+    "n_init": 50,
+    "max_iter": 500,
+    "consistent_across_observed_and_nulls": true
+  },
+  "silhouette_subsample_validation": {
+    "requested_sample_size": 1000,
+    "actual_sample_size": 1000,
+    "identical_indices_across_observed_and_all_replicates": true,
+    "first_10_indices": [
+      25,
+      27,
+      30,
+      31,
+      34,
+      36,
+      38,
+      43,
+      51,
+      68
+    ]
+  },
+  "null_model_a_validation": {
+    "null_model": "homogeneous_multinomial",
+    "requested_replicates": 199,
+    "completed_replicates": 199,
+    "failed_replicates": 0,
+    "all_counts_nonnegative_integers": true,
+    "all_counts_sum_to_original_n": true,
+    "all_proportions_sum_to_one": true,
+    "all_shapes_matched_cohort": true,
+    "all_dirichlet_draws_valid": true,
+    "failure_details": []
+  },
+  "null_model_b_validation": {
+    "null_model": "dirichlet_multinomial",
+    "requested_replicates": 199,
+    "completed_replicates": 199,
+    "failed_replicates": 0,
+    "all_counts_nonnegative_integers": true,
+    "all_counts_sum_to_original_n": true,
+    "all_proportions_sum_to_one": true,
+    "all_shapes_matched_cohort": true,
+    "all_dirichlet_draws_valid": true,
+    "failure_details": []
+  }
+}

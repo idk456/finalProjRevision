@@ -1,0 +1,5 @@
+2026-12-07 00:25:52 | INFO     | Initialized Experiment 05 run at outputs\final_verification\exp05_clr_vs_hellinger\run_20261207_002552
+2026-12-07 00:25:52 | INFO     | Loading source dataset from data\CRLA_2025_2026.csv
+2026-12-07 00:25:52 | INFO     | Loaded 6121 rows and 51 columns.
+2026-12-07 00:25:52 | INFO     | Loading authoritative Hellinger k=2 assignments from outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\final\cluster_assignments.csv
+2026-12-07 00:25:52 | INFO     | Authoritative assignment join verified 1-to-1: Cohort A has 5841 schools (280 source rows outside assignment set).

@@ -1,0 +1,5 @@
+school_size_quartile,bin_index,requested_quantiles,actual_bins_formed,cutpoint_lower,cutpoint_upper,interval_notation,observed_min_n,observed_max_n,observed_median_n,n_schools,pct_of_schools,total_test_takers,pct_of_pooled_learners
+Q1,1,4,4,12.0,36.0,"[12.0000, 36.0000]",12,36,24.0,1500,25.6805,36526,5.6582
+Q2,2,4,4,36.0,63.0,"(36.0000, 63.0000]",37,63,49.0,1450,24.8245,71039,11.0045
+Q3,3,4,4,63.0,128.0,"(63.0000, 128.0000]",64,128,87.0,1433,24.5335,128537,19.9114
+Q4,4,4,4,128.0,2333.0,"(128.0000, 2333.0000]",129,2333,207.0,1458,24.9615,409443,63.4259

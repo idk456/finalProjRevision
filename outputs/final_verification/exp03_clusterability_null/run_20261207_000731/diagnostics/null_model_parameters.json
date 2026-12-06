@@ -1,0 +1,59 @@
+{
+  "proficiency_columns_order": [
+    "school_low_emerging_percent",
+    "school_high_emerging_percent",
+    "school_developing_percent",
+    "school_transitioning_percent",
+    "school_at_grade_level_percent"
+  ],
+  "proficiency_labels": [
+    "Low Emerging",
+    "High Emerging",
+    "Developing",
+    "Transitioning",
+    "At Grade Level"
+  ],
+  "null_model_a_homogeneous_multinomial": {
+    "model_name": "Null Model A: Homogeneous Multinomial",
+    "pooled_probabilities": [
+      0.3036116769551309,
+      0.100779961118125,
+      0.12959437374621444,
+      0.309155829570363,
+      0.1568581586101666
+    ],
+    "probability_sum": 1.0,
+    "total_learners": 645545,
+    "n_schools": 5841
+  },
+  "null_model_b_dirichlet_multinomial": {
+    "converged": true,
+    "alpha": [
+      3.097213308161805,
+      0.9968945512919829,
+      1.4701923852879566,
+      3.202729681431794,
+      1.392636332365837
+    ],
+    "alpha_sum": 10.159666258539376,
+    "implied_mean_composition": [
+      0.3048538435559872,
+      0.09812276564243197,
+      0.14470872840456095,
+      0.3152396545250533,
+      0.13707500787196647
+    ],
+    "negative_log_likelihood": 76529.4886267418,
+    "log_likelihood": -76529.4886267418,
+    "n_starts_attempted": 12,
+    "n_starts_converged": 12,
+    "best_optimizer_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "best_optimizer_nit": 10,
+    "best_gradient_inf_norm": 0.0001450062147881121,
+    "aic": 153068.9772534836,
+    "bic": 153102.34053995382,
+    "warnings": [
+      "Residual gradient infinity norm is 1.450e-04; verify flat likelihood surface."
+    ]
+  }
+}

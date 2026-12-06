@@ -1,0 +1,32 @@
+{
+  "cohort_b_school_count": 3747,
+  "clr_matrix_shape": [
+    3747,
+    5
+  ],
+  "hellinger_zero_free_matrix_shape": [
+    3747,
+    5
+  ],
+  "hellinger_full_cohort_matrix_shape": [
+    5841,
+    5
+  ],
+  "identical_school_ids_verified": true,
+  "identical_row_ordering_verified": true,
+  "identical_component_order_verified": true,
+  "first_5_school_ids": [
+    "135196",
+    "135050",
+    "135080",
+    "134966",
+    "134967"
+  ],
+  "last_5_school_ids": [
+    "124258",
+    "195001",
+    "124230",
+    "124240",
+    "124260"
+  ]
+}

@@ -1,0 +1,2 @@
+k_recomputed,reference_unique_clusters,n_schools,ari,nmi,n_mismatches,mismatch_rate,label_mapping,contingency_table_json,exact_reproduction_verified
+2,2,5841,1.0,1.0,0,0.0,"{""1"": ""1"", ""0"": ""2""}","{""0"": {""1"": 0, ""2"": 3124}, ""1"": {""1"": 2717, ""2"": 0}}",True

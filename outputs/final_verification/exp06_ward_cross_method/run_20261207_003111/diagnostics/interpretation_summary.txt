@@ -1,0 +1,17 @@
+EXPERIMENT 06: WARD HIERARCHICAL CLUSTERING CROSS-METHOD VALIDATION
+========================================================================
+
+1. OVERALL CROSS-METHOD AGREEMENT (HELLINGER K-MEANS VS. WARD LINKAGE)
+- At k = 2, Adjusted Rand Index (ARI) = 0.1131 and Normalized Mutual Information (NMI) = 0.2129.
+- Across k = 2..8, highest ARI occurs at k = 3 (ARI = 0.3166) and lowest ARI occurs at k = 2 (ARI = 0.1131).
+- Reproducibility check against supplied k = 2 reference assignments: ARI = 1.000000, exact match rate after optimal label alignment = 100.00%.
+
+2. k = 2 CLUSTER SIZE AND PROFICIENCY PROFILE COMPARISON
+- Aligned Cluster 0: K-Means assigns 3124 schools (53.48%), whereas Ward assigns 5052 schools (86.49%).
+- Aligned Cluster 1: K-Means assigns 2717 schools (46.52%), whereas Ward assigns 789 schools (13.51%).
+
+3. METHODOLOGICAL INTERPRETATION & GUARDRAILS
+- Algorithm Sensitivity: Comparing K-Means and Ward on the identical Hellinger coordinate matrix isolates sensitivity to the partitioning objective (iterative centroid relocation vs. agglomerative minimum-variance merging), because both methods minimize squared Euclidean within-cluster variance.
+- Substantive Caveat: High cross-method agreement (when observed) indicates that the partition is structurally stable across two variance-minimizing algorithms in Hellinger space, supporting its use as a robust descriptive summary for school profiling and resource stratification.
+- Limits of Inference: Algorithm agreement does NOT prove that the school population naturally separates into discrete, well-isolated clusters, nor does it establish substantive or policy validity on its own. Continuous compositional gradients can still yield high agreement between K-Means and Ward.
+- Model Selection Discipline: Neither algorithm is selected merely for producing higher internal separation metrics; both serve as complementary diagnostics for evaluating partition stability.

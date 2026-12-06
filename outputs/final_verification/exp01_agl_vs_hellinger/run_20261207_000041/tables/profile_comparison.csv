@@ -1,0 +1,39 @@
+aligned_cluster,cluster_tier,metric,agl_only_value,hellinger_5band_value,difference_hellinger_minus_agl
+0,Lower-AGL Cluster (0),School Count,4079,2717,-1362.0
+0,Lower-AGL Cluster (0),Share of Schools (%),69.83393254579696,46.516007532956685,-23.31792501284027
+0,Lower-AGL Cluster (0),Share of Pooled Learners (%),67.50606077035684,41.756810137170916,-25.749250633185923
+0,Lower-AGL Cluster (0),Sample Size Median (n_test_takers),61.0,60.0,-1.0
+0,Lower-AGL Cluster (0),Low Emerging — Median (%),33.33333333333333,36.43835616438356,3.105022831050235
+0,Lower-AGL Cluster (0),"Low Emerging — IQR [Q1, Q3] (%)","[22.73, 44.02]","[26.91, 47.89]",-0.308689428453075
+0,Lower-AGL Cluster (0),Low Emerging — Mean (%),34.1942683348003,38.07943172884326,3.885163394042962
+0,Lower-AGL Cluster (0),High Emerging — Median (%),9.52380952380952,12.76595744680851,3.2421479229989902
+0,Lower-AGL Cluster (0),"High Emerging — IQR [Q1, Q3] (%)","[3.28, 17.17]","[6.06, 20.16]",0.21140559221325717
+0,Lower-AGL Cluster (0),High Emerging — Mean (%),11.384908781479211,14.063213169795914,2.678304388316702
+0,Lower-AGL Cluster (0),Developing — Median (%),13.684210526315791,14.95327102803738,1.2690605017215884
+0,Lower-AGL Cluster (0),"Developing — IQR [Q1, Q3] (%)","[7.78, 20.51]","[9.23, 22.22]",0.2636252636252614
+0,Lower-AGL Cluster (0),Developing — Mean (%),15.01116245494308,16.428919659080506,1.417757204137427
+0,Lower-AGL Cluster (0),Transitioning — Median (%),30.76923076923077,25.210084033613438,-5.5591467356173325
+0,Lower-AGL Cluster (0),"Transitioning — IQR [Q1, Q3] (%)","[21.55, 40.91]","[17.31, 34.07]",-2.589164647988177
+0,Lower-AGL Cluster (0),Transitioning — Mean (%),31.70848186305519,26.082948717747907,-5.625533145307283
+0,Lower-AGL Cluster (0),At Grade Level (AGL) — Median (%),7.5,4.39560439560439,-3.1043956043956102
+0,Lower-AGL Cluster (0),"At Grade Level (AGL) — IQR [Q1, Q3] (%)","[2.22, 12.65]","[0.00, 8.83]",-1.5975619511193493
+0,Lower-AGL Cluster (0),At Grade Level (AGL) — Mean (%),7.701178565722212,5.3454867245324,-2.3556918411898122
+1,Higher-AGL Cluster (1),School Count,1762,3124,1362.0
+1,Higher-AGL Cluster (1),Share of Schools (%),30.16606745420305,53.483992467043315,23.317925012840266
+1,Higher-AGL Cluster (1),Share of Pooled Learners (%),32.49393922964317,58.243189862829084,25.749250633185916
+1,Higher-AGL Cluster (1),Sample Size Median (n_test_takers),66.0,65.0,-1.0
+1,Higher-AGL Cluster (1),Low Emerging — Median (%),22.22222222222222,23.58069060881589,1.3584683865936675
+1,Higher-AGL Cluster (1),"Low Emerging — IQR [Q1, Q3] (%)","[14.29, 30.53]","[15.38, 32.94]",1.313997867187858
+1,Higher-AGL Cluster (1),Low Emerging — Mean (%),22.846426644903175,24.41485540291378,1.5684287580106044
+1,Higher-AGL Cluster (1),High Emerging — Median (%),4.76190476190476,4.59620956059874,-0.16569520130602022
+1,Higher-AGL Cluster (1),"High Emerging — IQR [Q1, Q3] (%)","[0.00, 11.11]","[0.00, 10.48]",-0.6329245912579289
+1,Higher-AGL Cluster (1),High Emerging — Mean (%),6.8702629695208595,6.509185688096655,-0.3610772814242047
+1,Higher-AGL Cluster (1),Developing — Median (%),9.32616487455197,9.83606557377049,0.5099006992185195
+1,Higher-AGL Cluster (1),"Developing — IQR [Q1, Q3] (%)","[4.44, 15.15]","[4.84, 15.96]",0.4105248282716687
+1,Higher-AGL Cluster (1),Developing — Mean (%),10.465913122353205,11.214499315485735,0.7485861931325299
+1,Higher-AGL Cluster (1),Transitioning — Median (%),29.262967302162103,34.24657534246575,4.9836080403036505
+1,Higher-AGL Cluster (1),"Transitioning — IQR [Q1, Q3] (%)","[21.43, 37.37]","[26.08, 43.68]",1.6548409990953736
+1,Higher-AGL Cluster (1),Transitioning — Mean (%),29.807949546706496,35.529171880466684,5.721222333760188
+1,Higher-AGL Cluster (1),At Grade Level (AGL) — Median (%),26.82926829268293,20.120922634373272,-6.708345658309657
+1,Higher-AGL Cluster (1),"At Grade Level (AGL) — IQR [Q1, Q3] (%)","[22.22, 33.47]","[14.27, 28.12]",2.602637888233925
+1,Higher-AGL Cluster (1),At Grade Level (AGL) — Mean (%),30.00944771651625,22.332287713037132,-7.677160003479116

@@ -1,0 +1,90 @@
+{
+  "experiment": "EXP07_K_RANGE_ZERO_DIAGNOSTICS",
+  "timestamp_utc": "2026-12-06T16:31:38.391987Z",
+  "run_directory": "outputs\\final_verification\\exp07_k_range_zero_diagnostics\\run_20261207_003132",
+  "environment_versions": {
+    "python": "3.14.5",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "parameters": {
+    "input": "data\\CRLA_2025_2026.csv",
+    "assignments": "outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+    "school_id_col": "school_id",
+    "assignment_id_col": "school_id",
+    "cluster_col": "cluster_k2",
+    "minimum_n": 12,
+    "random_state": 42,
+    "n_init": 50,
+    "max_iter": 500,
+    "silhouette_sample_size": 1000,
+    "n_permutations": 2000,
+    "gbmclr_assignments": null,
+    "gbmclr_id_col": null,
+    "gbmclr_k_col": null,
+    "gbmclr_cluster_col": null,
+    "k_range": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  "model_diagnostics_by_k": [
+    {
+      "k": 2,
+      "inertia": 6.226700139433721,
+      "silhouette_euclidean_on_hellinger": 0.20572507970666107,
+      "silhouette_sample_size_used": 1000
+    },
+    {
+      "k": 3,
+      "inertia": 5.325718584706715,
+      "silhouette_euclidean_on_hellinger": 0.1870955110545746,
+      "silhouette_sample_size_used": 1000
+    },
+    {
+      "k": 4,
+      "inertia": 4.779613404187073,
+      "silhouette_euclidean_on_hellinger": 0.18436254001867342,
+      "silhouette_sample_size_used": 1000
+    },
+    {
+      "k": 5,
+      "inertia": 4.344165882098771,
+      "silhouette_euclidean_on_hellinger": 0.16875359409399496,
+      "silhouette_sample_size_used": 1000
+    },
+    {
+      "k": 6,
+      "inertia": 4.0350002187508265,
+      "silhouette_euclidean_on_hellinger": 0.17445089489872392,
+      "silhouette_sample_size_used": 1000
+    },
+    {
+      "k": 7,
+      "inertia": 3.787138605951514,
+      "silhouette_euclidean_on_hellinger": 0.17142912382014328,
+      "silhouette_sample_size_used": 1000
+    },
+    {
+      "k": 8,
+      "inertia": 3.587887104980518,
+      "silhouette_euclidean_on_hellinger": 0.16669052723757904,
+      "silhouette_sample_size_used": 1000
+    }
+  ],
+  "generated_figures": [
+    "zero_association_heatmap.png",
+    "any_zero_association_by_k.png",
+    "component_zero_rates_by_k.png",
+    "zero_free_ari_by_k.png",
+    "cluster_sizes_by_k.png"
+  ]
+}

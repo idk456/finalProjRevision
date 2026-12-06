@@ -1,0 +1,34 @@
+{
+  "input_total_rows": 6121,
+  "row_sum_mean": 0.009999999999999997,
+  "row_sum_min": 0.009999999999999995,
+  "row_sum_max": 0.010000000000000002,
+  "max_abs_deviation_from_unity": 0.99,
+  "rows_with_sum_deviation_gt_0_01": 6121,
+  "authoritative_cohort_source": "assignments_file",
+  "hellinger_reference_file": {
+    "path": "outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+    "assignment_rows": 5841,
+    "matched_in_input": 5841,
+    "in_assignments_missing_from_input": 0,
+    "sample_missing_from_input": [],
+    "in_input_excluded_from_cohort": 280,
+    "reference_unique_clusters": 2
+  },
+  "gbmclr_comparison_status": "not_requested",
+  "analytical_cohort_size": 5841,
+  "total_pooled_learners": 645545,
+  "k2_reproduction_check": {
+    "status": "completed",
+    "n_schools": 5841,
+    "ari": 1.0,
+    "nmi": 1.0,
+    "n_mismatches": 0,
+    "mismatch_rate": 0.0,
+    "label_mapping_recomputed_to_reference": {
+      "1": "1",
+      "0": "2"
+    },
+    "exact_reproduction_verified": true
+  }
+}

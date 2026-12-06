@@ -1,0 +1,15 @@
+2026-12-07 00:25:34 | INFO     | Starting Experiment 04 — School-Size Effects and Cluster Composition
+2026-12-07 00:25:34 | INFO     | Run directory created: E:\Data Science\FinalProjRevision\outputs\final_verification\exp04_school_size_effects\run_20261207_002534
+2026-12-07 00:25:34 | INFO     | CLI Arguments: {'input': WindowsPath('data/CRLA_2025_2026.csv'), 'assignments': WindowsPath('outputs/crla_clustering_results/hellinger_kmeans/run_20261206_180448/final/cluster_assignments.csv'), 'school_id_col': 'school_id', 'assignment_id_col': 'school_id', 'cluster_col': 'cluster_k2', 'minimum_n': None, 'random_state': 42, 'n_permutations': 9999, 'output_root': WindowsPath('outputs/final_verification/exp04_school_size_effects')}
+2026-12-07 00:25:34 | INFO     | Loaded raw input dataset: 6121 rows, 51 columns.
+2026-12-07 00:25:34 | INFO     | Loaded assignment dataset: 5841 rows, 16 columns.
+2026-12-07 00:25:34 | INFO     | ID reconciliation: raw=6121, assignments=5841, matched=5841, in_raw_only=280, in_assignments_only=0.
+2026-12-07 00:25:34 | INFO     | Detected [0, 1] proportion scale in proficiency columns (median row sum=1.000000). Validating against 1.0 +/- 0.0100 and rescaling to [0, 100] percentages.
+2026-12-07 00:25:34 | INFO     | Part A complete: computed cluster-size summary for 2 clusters.
+2026-12-07 00:25:34 | INFO     | Part B complete: formed 4 school-size quantile groups: ['Q1', 'Q2', 'Q3', 'Q4']
+2026-12-07 00:25:35 | INFO     | Part C complete: chi2=15.1841 (dof=3, p_asymp=1.6659e-03, p_perm=1.4000e-03), Cramers V=0.0510.
+2026-12-07 00:25:35 | INFO     | Part D complete: Mann-Whitney U1=3962128.0, p=1.1635e-05, median_diff(1-2)=-5.00, r_rb=-0.0664.
+2026-12-07 00:25:35 | INFO     | Part E complete: computed zero prevalence tables and 24 component association tests.
+2026-12-07 00:25:39 | INFO     | Part F complete: saved 5 figures at 300 DPI.
+2026-12-07 00:25:39 | INFO     | Saved factual interpretation summary to outputs\final_verification\exp04_school_size_effects\run_20261207_002534\diagnostics\interpretation_summary.txt
+2026-12-07 00:25:39 | INFO     | Experiment 04 completed successfully.

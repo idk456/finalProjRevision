@@ -1,0 +1,17 @@
+2026-12-07 00:31:32 | INFO | Initialized Experiment 07 run directory: outputs\final_verification\exp07_k_range_zero_diagnostics\run_20261207_003132
+2026-12-07 00:31:32 | INFO | Hyperparameters: random_state=42, n_init=50, max_iter=500, silhouette_sample_size=1000, n_permutations=2000
+2026-12-07 00:31:32 | INFO | Loaded input dataset: data\CRLA_2025_2026.csv (6,121 rows, 51 columns)
+2026-12-07 00:31:32 | INFO | Compositional proportion sum check: mean=0.010000, min=0.010000, max=0.010000, max_abs_dev_from_1=0.990000, rows_outside_1pct=6121
+2026-12-07 00:31:32 | INFO | Authoritative cohort established from --assignments: 5,841 schools (excluded 280 non-cohort rows from raw input).
+2026-12-07 00:31:32 | INFO | Constructed 6 binary zero indicators. Cohort zero prevalence: any_zero=2094 (35.85%), zero_low_emerging=122 (2.09%), zero_high_emerging=1274 (21.81%), zero_developing=479 (8.20%), zero_transitioning=92 (1.58%), zero_at_grade_level=822 (14.07%)
+2026-12-07 00:31:33 | INFO | Fitted Hellinger K-Means k=2: inertia=6.2267, silhouette=0.2057
+2026-12-07 00:31:33 | INFO | Fitted Hellinger K-Means k=3: inertia=5.3257, silhouette=0.1871
+2026-12-07 00:31:33 | INFO | Fitted Hellinger K-Means k=4: inertia=4.7796, silhouette=0.1844
+2026-12-07 00:31:33 | INFO | Fitted Hellinger K-Means k=5: inertia=4.3442, silhouette=0.1688
+2026-12-07 00:31:34 | INFO | Fitted Hellinger K-Means k=6: inertia=4.0350, silhouette=0.1745
+2026-12-07 00:31:34 | INFO | Fitted Hellinger K-Means k=7: inertia=3.7871, silhouette=0.1714
+2026-12-07 00:31:35 | INFO | Fitted Hellinger K-Means k=8: inertia=3.5879, silhouette=0.1667
+2026-12-07 00:31:35 | INFO | k=2 reference comparison: ARI=1.000000, NMI=1.000000, mismatches=0/5841 (0.0000%), exact_reproduction_verified=True
+2026-12-07 00:31:35 | INFO | Zero-free cohort: 3,747/5,841 schools (64.15%), distinct compositions=3,746
+2026-12-07 00:31:38 | INFO | Saved 5 figures at 300 DPI: ['zero_association_heatmap.png', 'any_zero_association_by_k.png', 'component_zero_rates_by_k.png', 'zero_free_ari_by_k.png', 'cluster_sizes_by_k.png']
+2026-12-07 00:31:38 | INFO | Experiment 07 completed successfully. Outputs saved to: outputs\final_verification\exp07_k_range_zero_diagnostics\run_20261207_003132
