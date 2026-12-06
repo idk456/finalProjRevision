@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Experiment 03 - Alternative zero-replacement methods and clustering sensitivity.
+"""Experiment 02 - Alternative zero-replacement methods and clustering sensitivity.
 
 CRLA 2025-2026 school-level five-band compositional clustering (K-Means, CLR, k = 3).
 

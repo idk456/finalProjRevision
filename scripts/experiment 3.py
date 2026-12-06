@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Robustness investigation 04: zero-free ILR clustering and zero-replacement geometry.
+"""Robustness investigation 03: zero-free ILR clustering and zero-replacement geometry.
 
 Reproducible companion to ``crla_clustering_revised_v2.py``.  It imports that module's
 own GBM replacement / CLR / K-Means helpers so the original model is reproduced exactly

@@ -1,0 +1,95 @@
+{
+  "experiment": "04_baseline_comparison",
+  "generated_utc": "2026-12-06T04:43:32.320632+00:00",
+  "runtime_seconds": 28.93,
+  "git_commit": "a41c16ca797efb820af676370d3f792e2061c048",
+  "python": "3.14.5",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "inputs": {
+    "dataset_path": "data\\CRLA_2025_2026.csv",
+    "dataset_sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+    "primary_assignments_path": "outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\final\\cluster_assignments.csv",
+    "primary_assignments_sha256": "2d3e689d0b648e5e8ec2d87995d95275779ce233e2e874c0938b6ab752abfb01",
+    "primary_config_path": "outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\analysis_configuration.json",
+    "primary_module": "scripts/crla_clustering_revised_v2.py"
+  },
+  "population": {
+    "raw_schools": 6121,
+    "min_n_test_takers": 12,
+    "eligible_schools": 5841,
+    "excluded_schools": 280
+  },
+  "kmeans_settings": {
+    "k_values": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "primary_k": 3,
+    "init": "k-means++",
+    "n_init": 20,
+    "max_iter": 300,
+    "random_state": 42,
+    "algorithm": "lloyd"
+  },
+  "zero_treatment_disclosure": {
+    "primary_clr_and_1d_ilr": "Custom Python GBM (frac=0.65, adjust=True, LOO pooled prior, all high-zero rows retained)",
+    "raw_five_band_and_agl_only": "No zero replacement or log-ratio transformation"
+  },
+  "primary_reproduction_check": {
+    "ari_saved_vs_reproduced": 1.0,
+    "exact_presented_label_match": true,
+    "cluster_sizes": {
+      "1": 991,
+      "2": 3580,
+      "3": 1270
+    }
+  },
+  "validation_checks_run": 48,
+  "validation_all_passed": true,
+  "outputs": {
+    "scripts": [
+      "baseline_utils.py",
+      "run_baseline_comparison.py"
+    ],
+    "csvs": [
+      "agl_baseline_metrics.csv",
+      "raw_five_band_metrics.csv",
+      "ilr_balance_baseline_metrics.csv",
+      "primary_clr_metrics.csv",
+      "ward_clr_metrics.csv",
+      "consolidated_metrics.csv",
+      "baseline_cluster_sizes.csv",
+      "baseline_profile_comparison.csv",
+      "baseline_ari_matrix.csv",
+      "baseline_assignment_cross_tabs.csv",
+      "intermediate/ilr_balance_distributions.csv",
+      "intermediate/similar_agl_strata_by_primary_cluster.csv",
+      "intermediate/agl_k3_split_by_primary_cluster.csv",
+      "intermediate/school_assignments_all_models.csv",
+      "intermediate/validation_checks.csv"
+    ],
+    "figures": [
+      "figures\\fig1_native_silhouette_comparison.png",
+      "figures\\fig2_cluster_size_comparison.png",
+      "figures\\fig3_five_band_profile_comparison.png",
+      "figures\\fig4_agl_vs_five_band_heatmap.png",
+      "figures\\fig5_ari_heatmap.png",
+      "figures\\fig6_ilr_balance_distributions.png"
+    ],
+    "documentation": [
+      "README.md",
+      "experiment_manifest.json",
+      "final_report.md",
+      "intermediate/execution_settings.log"
+    ]
+  }
+}

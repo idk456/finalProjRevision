@@ -1,0 +1,53 @@
+2026-12-06 12:43:03,395 [INFO] Starting Experiment 4: Fair Baseline Comparisons
+2026-12-06 12:43:03,396 [INFO] Repository root: E:\Data Science\FinalProjRevision
+2026-12-06 12:43:03,396 [INFO] Output directory: E:\Data Science\FinalProjRevision\outputs\robustness_investigation\04_baseline_comparison
+2026-12-06 12:43:03,407 [INFO] [PASS] dataset_row_count: Expected 6121 raw schools, got 6121
+2026-12-06 12:43:03,409 [INFO] [PASS] dataset_school_id_unique: school_id is unique across full dataset
+2026-12-06 12:43:03,498 [INFO] [PASS] eligible_school_count: Eligible schools with n >= 12: 5841
+2026-12-06 12:43:03,499 [INFO] [PASS] raw_props_closure: Max row-sum deviation on raw_props: 2.220e-16
+2026-12-06 12:43:03,582 [INFO] [PASS] clr_reproduction_exact: Max absolute diff between prepared X_clr and recomputed CLR: 0.000e+00
+2026-12-06 12:43:03,698 [INFO] [PASS] primary_k3_reproduction_ari: Saved vs reproduced Primary k=3 ARI=1.000000, exact_presented_match=True
+2026-12-06 12:43:03,698 [INFO] [PASS] primary_cluster_sizes: Primary cluster sizes: {1: 991, 2: 3580, 3: 1270}
+2026-12-06 12:43:03,699 [INFO] [PASS] ilr_balance_finite: 1-D ILR balance range: [-4.3676, 5.0052]
+2026-12-06 12:43:05,216 [INFO] [PASS] independent_metric_check::AGL-only KMeans::k2: manual_wss=35.369625, reported_wss=35.369625, km_inertia=35.370121, manual_sil=0.607022, reported_sil=0.607022
+2026-12-06 12:43:05,634 [INFO] [PASS] cluster_count_sum::AGL-only KMeans::k2: sum=5841, distinct_clusters=2
+2026-12-06 12:43:06,350 [INFO] [PASS] independent_metric_check::AGL-only KMeans::k3: manual_wss=18.315850, reported_wss=18.315850, km_inertia=18.316164, manual_sil=0.579155, reported_sil=0.579155
+2026-12-06 12:43:06,748 [INFO] [PASS] cluster_count_sum::AGL-only KMeans::k3: sum=5841, distinct_clusters=3
+2026-12-06 12:43:07,470 [INFO] [PASS] independent_metric_check::AGL-only KMeans::k4: manual_wss=10.926874, reported_wss=10.926874, km_inertia=10.927063, manual_sil=0.570297, reported_sil=0.570297
+2026-12-06 12:43:07,860 [INFO] [PASS] cluster_count_sum::AGL-only KMeans::k4: sum=5841, distinct_clusters=4
+2026-12-06 12:43:08,587 [INFO] [PASS] independent_metric_check::AGL-only KMeans::k5: manual_wss=6.919038, reported_wss=6.919038, km_inertia=6.919059, manual_sil=0.571037, reported_sil=0.571037
+2026-12-06 12:43:08,991 [INFO] [PASS] cluster_count_sum::AGL-only KMeans::k5: sum=5841, distinct_clusters=5
+2026-12-06 12:43:09,720 [INFO] [PASS] independent_metric_check::Raw five-band KMeans::k2: manual_wss=347.974099, reported_wss=347.974099, km_inertia=347.974360, manual_sil=0.247839, reported_sil=0.247839
+2026-12-06 12:43:10,135 [INFO] [PASS] cluster_count_sum::Raw five-band KMeans::k2: sum=5841, distinct_clusters=2
+2026-12-06 12:43:10,944 [INFO] [PASS] independent_metric_check::Raw five-band KMeans::k3: manual_wss=289.851460, reported_wss=289.851460, km_inertia=289.852563, manual_sil=0.231216, reported_sil=0.231216
+2026-12-06 12:43:11,336 [INFO] [PASS] cluster_count_sum::Raw five-band KMeans::k3: sum=5841, distinct_clusters=3
+2026-12-06 12:43:12,148 [INFO] [PASS] independent_metric_check::Raw five-band KMeans::k4: manual_wss=242.631496, reported_wss=242.631496, km_inertia=242.631810, manual_sil=0.229413, reported_sil=0.229413
+2026-12-06 12:43:12,565 [INFO] [PASS] cluster_count_sum::Raw five-band KMeans::k4: sum=5841, distinct_clusters=4
+2026-12-06 12:43:13,582 [INFO] [PASS] independent_metric_check::Raw five-band KMeans::k5: manual_wss=214.909526, reported_wss=214.909526, km_inertia=214.909978, manual_sil=0.210956, reported_sil=0.210956
+2026-12-06 12:43:13,980 [INFO] [PASS] cluster_count_sum::Raw five-band KMeans::k5: sum=5841, distinct_clusters=5
+2026-12-06 12:43:14,691 [INFO] [PASS] independent_metric_check::1D ILR balance KMeans::k2: manual_wss=5303.873328, reported_wss=5303.873328, km_inertia=5303.885797, manual_sil=0.662413, reported_sil=0.662413
+2026-12-06 12:43:15,164 [INFO] [PASS] cluster_count_sum::1D ILR balance KMeans::k2: sum=5841, distinct_clusters=2
+2026-12-06 12:43:15,888 [INFO] [PASS] independent_metric_check::1D ILR balance KMeans::k3: manual_wss=2394.120400, reported_wss=2394.120400, km_inertia=2394.354344, manual_sil=0.556314, reported_sil=0.556314
+2026-12-06 12:43:16,337 [INFO] [PASS] cluster_count_sum::1D ILR balance KMeans::k3: sum=5841, distinct_clusters=3
+2026-12-06 12:43:17,087 [INFO] [PASS] independent_metric_check::1D ILR balance KMeans::k4: manual_wss=1348.549145, reported_wss=1348.549145, km_inertia=1348.668012, manual_sil=0.559603, reported_sil=0.559603
+2026-12-06 12:43:17,481 [INFO] [PASS] cluster_count_sum::1D ILR balance KMeans::k4: sum=5841, distinct_clusters=4
+2026-12-06 12:43:18,299 [INFO] [PASS] independent_metric_check::1D ILR balance KMeans::k5: manual_wss=885.094342, reported_wss=885.094342, km_inertia=885.110677, manual_sil=0.554275, reported_sil=0.554275
+2026-12-06 12:43:18,716 [INFO] [PASS] cluster_count_sum::1D ILR balance KMeans::k5: sum=5841, distinct_clusters=5
+2026-12-06 12:43:19,499 [INFO] [PASS] independent_metric_check::Primary 5D GBM-CLR KMeans::k2: manual_wss=28877.327438, reported_wss=28877.327438, km_inertia=28877.331861, manual_sil=0.366666, reported_sil=0.366666
+2026-12-06 12:43:19,920 [INFO] [PASS] cluster_count_sum::Primary 5D GBM-CLR KMeans::k2: sum=5841, distinct_clusters=2
+2026-12-06 12:43:20,762 [INFO] [PASS] independent_metric_check::Primary 5D GBM-CLR KMeans::k3: manual_wss=20323.702484, reported_wss=20323.702484, km_inertia=20323.707787, manual_sil=0.400673, reported_sil=0.400673
+2026-12-06 12:43:21,218 [INFO] [PASS] cluster_count_sum::Primary 5D GBM-CLR KMeans::k3: sum=5841, distinct_clusters=3
+2026-12-06 12:43:22,162 [INFO] [PASS] independent_metric_check::Primary 5D GBM-CLR KMeans::k4: manual_wss=17962.414917, reported_wss=17962.414917, km_inertia=17962.418284, manual_sil=0.404600, reported_sil=0.404600
+2026-12-06 12:43:22,637 [INFO] [PASS] cluster_count_sum::Primary 5D GBM-CLR KMeans::k4: sum=5841, distinct_clusters=4
+2026-12-06 12:43:23,550 [INFO] [PASS] independent_metric_check::Primary 5D GBM-CLR KMeans::k5: manual_wss=15959.649927, reported_wss=15959.649927, km_inertia=15959.649927, manual_sil=0.403515, reported_sil=0.403515
+2026-12-06 12:43:23,965 [INFO] [PASS] cluster_count_sum::Primary 5D GBM-CLR KMeans::k5: sum=5841, distinct_clusters=5
+2026-12-06 12:43:25,012 [INFO] [PASS] independent_metric_check::Ward 5D GBM-CLR::k2: manual_wss=30605.900493, reported_wss=30605.900493, manual_sil=0.366375, reported_sil=0.366375
+2026-12-06 12:43:25,441 [INFO] [PASS] cluster_count_sum::Ward 5D GBM-CLR::k2: sum=5841, distinct_clusters=2
+2026-12-06 12:43:26,620 [INFO] [PASS] independent_metric_check::Ward 5D GBM-CLR::k3: manual_wss=21539.782257, reported_wss=21539.782257, manual_sil=0.405736, reported_sil=0.405736
+2026-12-06 12:43:27,077 [INFO] [PASS] cluster_count_sum::Ward 5D GBM-CLR::k3: sum=5841, distinct_clusters=3
+2026-12-06 12:43:28,216 [INFO] [PASS] independent_metric_check::Ward 5D GBM-CLR::k4: manual_wss=19339.702336, reported_wss=19339.702336, manual_sil=0.409089, reported_sil=0.409089
+2026-12-06 12:43:28,672 [INFO] [PASS] cluster_count_sum::Ward 5D GBM-CLR::k4: sum=5841, distinct_clusters=4
+2026-12-06 12:43:29,924 [INFO] [PASS] independent_metric_check::Ward 5D GBM-CLR::k5: manual_wss=17214.484691, reported_wss=17214.484691, manual_sil=0.225986, reported_sil=0.225986
+2026-12-06 12:43:30,316 [INFO] [PASS] cluster_count_sum::Ward 5D GBM-CLR::k5: sum=5841, distinct_clusters=5
+2026-12-06 12:43:32,444 [INFO] All 48 validation checks passed.
+2026-12-06 12:43:32,444 [INFO] Experiment 4 completed in 28.93 seconds.
