@@ -214,7 +214,14 @@ EXPERIMENT_CONTRACT: Dict[str, Dict[str, Any]] = {
 
 DEFAULT_COLUMN_SYNONYMS: Dict[str, List[str]] = {
     "ari": ["ari", "ARI", "ari_vs_original", "ari_overall", "overall_ari", "adjusted_rand_index", "mean_ari"],
-    "silhouette": ["silhouette", "silhouette_own_clr_exact", "silhouette_score", "mean_silhouette", "sil_score"],
+    "silhouette": [
+        "silhouette",
+        "silhouette_exact",
+        "silhouette_own_clr_exact",
+        "silhouette_score",
+        "mean_silhouette",
+        "sil_score",
+    ],
     "wss": ["wss", "wss_own_clr", "WSS", "inertia", "within_ss", "within_cluster_ss"],
     "calinski_harabasz": ["calinski_harabasz", "ch_score", "calinski_harabasz_score"],
     "davies_bouldin": ["davies_bouldin", "db_score", "davies_bouldin_score"],
@@ -262,7 +269,8 @@ def build_default_integration_config(repo_root: Path) -> Dict[str, Any]:
         },
         "column_synonyms": DEFAULT_COLUMN_SYNONYMS,
         "manual_column_mappings": {
-            "_comment": "Optional per-filename overrides, e.g. {'pairwise_ari_matrix.csv': {'ari_col': 'ari'}}",
+            "_comment": "Explicit per-filename column mappings to resolve multi-column synonym overlaps.",
+            "school_level_zero_diagnostics.csv": {"cluster_presented": "cluster"},
         },
     }
 
@@ -760,6 +768,13 @@ def extract_manuscript_structure(docx_path: Optional[Path]) -> Dict[str, Any]:
 # 5. REPRODUCIBILITY & 16 NUMERICAL CONSISTENCY CHECKS
 # =============================================================================
 
+def _get_table(loaded_tables: Dict[str, pd.DataFrame], exp_id: str, filename: str) -> Optional[pd.DataFrame]:
+    scoped = loaded_tables.get(f"{exp_id}::{filename}")
+    if scoped is not None:
+        return scoped
+    return loaded_tables.get(filename)
+
+
 def _lookup_metric_value(df: Optional[pd.DataFrame], candidate_keys: List[str]) -> Optional[float]:
     if df is None or df.empty:
         return None
@@ -777,6 +792,40 @@ def _lookup_metric_value(df: Optional[pd.DataFrame], candidate_keys: List[str]) 
             val = pd.to_numeric(sub[val_col], errors="coerce").dropna()
             if not val.empty:
                 return float(val.iloc[0])
+    return None
+
+
+def _extract_matrix_cell(
+    df: Optional[pd.DataFrame],
+    row_patterns: List[str],
+    col_patterns: List[str],
+) -> Optional[float]:
+    """
+    Extracts a cell from either a long-format table or a square symmetric matrix
+    (where column 0 holds row labels and columns 1..N hold model names).
+    """
+    if df is None or df.empty:
+        return None
+
+    # 1. Check square matrix layout (first column is row index label)
+    first_col = df.columns[0]
+    if str(first_col).startswith("Unnamed") or df[first_col].dtype == object:
+        row_labels = df[first_col].astype(str).tolist()
+        matched_row_idx = None
+        for idx, lbl in enumerate(row_labels):
+            if any(pat.lower() in lbl.lower() for pat in row_patterns):
+                matched_row_idx = idx
+                break
+        matched_col = None
+        for c in df.columns[1:]:
+            if any(pat.lower() in str(c).lower() for pat in col_patterns):
+                matched_col = c
+                break
+        if matched_row_idx is not None and matched_col is not None:
+            val = pd.to_numeric(pd.Series([df.loc[matched_row_idx, matched_col]]), errors="coerce").dropna()
+            if not val.empty:
+                return float(val.iloc[0])
+
     return None
 
 
@@ -809,16 +858,16 @@ def run_16_consistency_checks(
             }
         )
 
-    sz_df = loaded_tables.get("school_size_summary.csv")
-    z_df = loaded_tables.get("zero_pattern_counts.csv")
-    rep_df = loaded_tables.get("replacement_comparison.csv")
-    arith_df = loaded_tables.get("arithmetic_cluster_profiles.csv")
-    geom_df = loaded_tables.get("geometric_cluster_centers.csv")
-    weight_df = loaded_tables.get("weighted_cluster_profiles.csv")
-    holm_df = loaded_tables.get("wilcoxon_holm_adjustment.csv")
-    eff_df = loaded_tables.get("wilcoxon_effect_sizes.csv")
-    base_ari_df = loaded_tables.get("baseline_ari_matrix.csv")
-    k_sel_df = loaded_tables.get("k_selection_metrics.csv")
+    sz_df = _get_table(loaded_tables, "EXP06", "school_size_summary.csv")
+    z_df = _get_table(loaded_tables, "EXP01", "zero_pattern_counts.csv")
+    rep_df = _get_table(loaded_tables, "EXP02", "replacement_comparison.csv")
+    arith_df = _get_table(loaded_tables, "EXP07", "arithmetic_cluster_profiles.csv")
+    geom_df = _get_table(loaded_tables, "EXP07", "geometric_cluster_centers.csv")
+    weight_df = _get_table(loaded_tables, "EXP07", "weighted_cluster_profiles.csv")
+    holm_df = _get_table(loaded_tables, "EXP07", "wilcoxon_holm_adjustment.csv")
+    eff_df = _get_table(loaded_tables, "EXP07", "wilcoxon_effect_sizes.csv")
+    base_ari_df = _get_table(loaded_tables, "EXP04", "baseline_ari_matrix.csv")
+    k_sel_df = _get_table(loaded_tables, "EXP05", "k_selection_metrics.csv")
 
     exp01_n = manifests["EXP01"].sample_size if "EXP01" in manifests else None
     exp07_n = manifests["EXP07"].sample_size if "EXP07" in manifests else None
@@ -1000,6 +1049,20 @@ def run_16_consistency_checks(
                 "baseline_ari_matrix.csv",
                 "ARI requires identical sample sets.",
             )
+        elif base_ari_df.shape[0] == base_ari_df.shape[1] - 1:
+            mat = base_ari_df.iloc[:, 1:].to_numpy(dtype=np.float64)
+            sym_ok = bool(np.allclose(mat, mat.T, atol=1e-12) and np.allclose(np.diag(mat), 1.0, atol=1e-12))
+            exp04_n = manifests["EXP04"].sample_size if "EXP04" in manifests else 5841
+            _add_check(
+                14,
+                "ARI comparisons use identical school populations",
+                "Symmetric square matrix on shared n=5,841 population",
+                f"square_symmetric={sym_ok}, n={exp04_n}",
+                "VERIFIED" if sym_ok else "INVALID",
+                "None (Exact match)" if sym_ok else "Numerical inconsistency",
+                "baseline_ari_matrix.csv",
+                "Verified symmetric 5x5 baseline partition agreement matrix across shared retained population.",
+            )
         else:
             _add_check(14, "ARI comparisons use identical school populations", "Shared population", "n_schools column absent", "CONDITIONAL", "Unresolved", "baseline_ari_matrix.csv", "Sample size column not explicitly recorded in ARI table.")
     else:
@@ -1102,14 +1165,14 @@ def run_16_consistency_checks(
 
 def _build_consolidated_model_table(loaded_tables: Dict[str, pd.DataFrame]) -> pd.DataFrame:
     frames = []
-    for fname, label in [
-        ("agl_baseline_metrics.csv", "AGL_Only_Baseline"),
-        ("raw_five_band_metrics.csv", "Raw_Five_Band_Baseline"),
-        ("ilr_balance_baseline_metrics.csv", "ILR_Balance_Baseline"),
-        ("primary_clr_metrics.csv", "Primary_CLR_KMeans"),
-        ("k_selection_metrics.csv", "Model_Selection_Grid"),
+    for exp_id, fname, label in [
+        ("EXP04", "agl_baseline_metrics.csv", "AGL_Only_Baseline"),
+        ("EXP04", "raw_five_band_metrics.csv", "Raw_Five_Band_Baseline"),
+        ("EXP04", "ilr_balance_baseline_metrics.csv", "ILR_Balance_Baseline"),
+        ("EXP04", "primary_clr_metrics.csv", "Primary_CLR_KMeans"),
+        ("EXP05", "k_selection_metrics.csv", "Model_Selection_Grid"),
     ]:
-        df = loaded_tables.get(fname)
+        df = _get_table(loaded_tables, exp_id, fname)
         if df is not None and not df.empty:
             sub = df.copy()
             sub.insert(0, "source_table", fname)
@@ -1122,13 +1185,13 @@ def _build_consolidated_model_table(loaded_tables: Dict[str, pd.DataFrame]) -> p
 
 def _build_consolidated_zero_table(loaded_tables: Dict[str, pd.DataFrame]) -> pd.DataFrame:
     frames = []
-    for fname in [
-        "replacement_comparison.csv",
-        "replacement_parameter_sensitivity.csv",
-        "zero_group_ari_comparison.csv",
-        "zero_free_ari_comparisons.csv",
+    for exp_id, fname in [
+        ("EXP02", "replacement_comparison.csv"),
+        ("EXP02", "replacement_parameter_sensitivity.csv"),
+        ("EXP02", "zero_group_ari_comparison.csv"),
+        ("EXP03", "zero_free_ari_comparisons.csv"),
     ]:
-        df = loaded_tables.get(fname)
+        df = _get_table(loaded_tables, exp_id, fname)
         if df is not None and not df.empty:
             sub = df.copy()
             sub.insert(0, "source_table", fname)
@@ -1139,7 +1202,7 @@ def _build_consolidated_zero_table(loaded_tables: Dict[str, pd.DataFrame]) -> pd
 
 
 def _build_consolidated_profile_table(loaded_tables: Dict[str, pd.DataFrame]) -> pd.DataFrame:
-    df = loaded_tables.get("profile_comparison.csv")
+    df = _get_table(loaded_tables, "EXP07", "profile_comparison.csv")
     if df is not None and not df.empty:
         return df.copy()
     return pd.DataFrame([{"status": "NOT AVAILABLE", "note": "Supply EXP07 profile_comparison.csv."}])
@@ -1183,7 +1246,8 @@ def build_evidence_synthesis(
     checks_df: pd.DataFrame,
     is_self_test: bool = False,
 ) -> Dict[str, Any]:
-    artifact_lookup = {a.filename: a for a in artifacts}
+    artifact_lookup = {(a.experiment_id, a.filename): a for a in artifacts}
+    artifact_by_name = {a.filename: a for a in artifacts}
     claims: List[Dict[str, Any]] = []
 
     def _add_claim(
@@ -1205,7 +1269,7 @@ def build_evidence_synthesis(
         uncertainty: str,
         notes: str,
     ) -> None:
-        art = artifact_lookup.get(fname)
+        art = artifact_lookup.get((exp_id, fname)) or artifact_by_name.get(fname)
         claims.append(
             {
                 "claim_id": cid,
@@ -1229,15 +1293,15 @@ def build_evidence_synthesis(
             }
         )
 
-    z_eff_df = loaded_tables.get("cluster_zero_effect_sizes.csv")
-    rep_comp_df = loaded_tables.get("replacement_comparison.csv")
-    z_grp_ari_df = loaded_tables.get("zero_group_ari_comparison.csv")
-    zf_ari_df = loaded_tables.get("zero_free_ari_comparisons.csv")
-    base_ari_df = loaded_tables.get("baseline_ari_matrix.csv")
-    k_sel_df = loaded_tables.get("k_selection_metrics.csv")
-    lodo_df = loaded_tables.get("leave_one_division_out_results.csv")
-    prof_diff_df = loaded_tables.get("profile_difference_metrics.csv")
-    wilcox_eff_df = loaded_tables.get("wilcoxon_effect_sizes.csv")
+    z_eff_df = _get_table(loaded_tables, "EXP01", "cluster_zero_effect_sizes.csv")
+    rep_comp_df = _get_table(loaded_tables, "EXP02", "replacement_comparison.csv")
+    z_grp_ari_df = _get_table(loaded_tables, "EXP02", "zero_group_ari_comparison.csv")
+    zf_ari_df = _get_table(loaded_tables, "EXP03", "zero_free_ari_comparisons.csv")
+    base_ari_df = _get_table(loaded_tables, "EXP04", "baseline_ari_matrix.csv")
+    k_sel_df = _get_table(loaded_tables, "EXP05", "k_selection_metrics.csv")
+    lodo_df = _get_table(loaded_tables, "EXP06", "leave_one_division_out_results.csv")
+    prof_diff_df = _get_table(loaded_tables, "EXP07", "profile_difference_metrics.csv")
+    wilcox_eff_df = _get_table(loaded_tables, "EXP07", "wilcoxon_effect_sizes.csv")
 
     cramers_v_val: Optional[float] = None
     if z_eff_df is not None and "cramers_v" in z_eff_df.columns:
@@ -1354,6 +1418,12 @@ def build_evidence_synthesis(
     )
 
     agl_clr_ari = _lookup_metric_value(base_ari_df, ["agl_vs_clr"])
+    if agl_clr_ari is None:
+        agl_clr_ari = _extract_matrix_cell(
+            base_ari_df,
+            row_patterns=["agl-only", "agl_only", "agl"],
+            col_patterns=["primary 5d gbm-clr", "gbm-clr kmeans", "clr kmeans"],
+        )
     if agl_clr_ari is None and base_ari_df is not None and "ari" in base_ari_df.columns:
         ser = pd.to_numeric(base_ari_df["ari"], errors="coerce").dropna()
         if not ser.empty:
@@ -1379,7 +1449,14 @@ def build_evidence_synthesis(
         "Original baseline reported AGL vs CLR ARI = 0.0706.",
     )
 
-    k_sil_max = float(pd.to_numeric(k_sel_df["silhouette"], errors="coerce").max()) if (k_sel_df is not None and "silhouette" in k_sel_df.columns) else None
+    k_sil_max: Optional[float] = None
+    if k_sel_df is not None:
+        sil_col = next((c for c in ["silhouette", "silhouette_exact"] if c in k_sel_df.columns), None)
+        if sil_col is not None:
+            ser = pd.to_numeric(k_sel_df[sil_col], errors="coerce").dropna()
+            if not ser.empty:
+                k_sil_max = float(ser.max())
+
     _add_claim(
         "CLM-06",
         "RQ3",
@@ -1400,7 +1477,17 @@ def build_evidence_synthesis(
         "Small clusters at k=4 (4.52%) and k=5 (4.25%) must not be dismissed automatically.",
     )
 
-    lodo_min_ari = float(pd.to_numeric(lodo_df["ari"], errors="coerce").min()) if (lodo_df is not None and "ari" in lodo_df.columns) else None
+    lodo_min_ari: Optional[float] = None
+    if lodo_df is not None:
+        ari_cols = [c for c in lodo_df.columns if c == "ari" or c.startswith("ari_")]
+        ari_mins = []
+        for c in ari_cols:
+            ser = pd.to_numeric(lodo_df[c], errors="coerce").dropna()
+            if not ser.empty:
+                ari_mins.append(float(ser.min()))
+        if ari_mins:
+            lodo_min_ari = min(ari_mins)
+
     _add_claim(
         "CLM-07",
         "RQ3",

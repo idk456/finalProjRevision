@@ -1,0 +1,163 @@
+{
+  "repo_root": "E:\\Data Science\\FinalProjRevision",
+  "evidence_root": "evidence_bundle",
+  "output_directory": "outputs/robustness_integration",
+  "manuscript_docx": null,
+  "strict_validation": true,
+  "missing_output_behavior": "flag_and_continue",
+  "version_outputs": true,
+  "random_seed": 42,
+  "experiment_directory_aliases": {
+    "EXP01": [
+      "01_zero_patterns",
+      "exp01",
+      "experiment_01",
+      "zero_patterns"
+    ],
+    "EXP02": [
+      "02_zero_replacement",
+      "03_zero_replacement",
+      "exp02",
+      "experiment_02",
+      "zero_replacement"
+    ],
+    "EXP03": [
+      "03_zero_free_geometry",
+      "04_zero_free_geometry",
+      "exp03",
+      "experiment_03",
+      "zero_free_geometry"
+    ],
+    "EXP04": [
+      "04_baseline_comparison",
+      "exp04",
+      "experiment_04",
+      "baseline_comparison"
+    ],
+    "EXP05": [
+      "05_model_selection",
+      "06_model_selection",
+      "exp05",
+      "experiment_05",
+      "model_selection"
+    ],
+    "EXP06": [
+      "06_size_division",
+      "exp06",
+      "experiment_06",
+      "size_division"
+    ],
+    "EXP07": [
+      "07_cluster_profiles",
+      "exp07",
+      "experiment_07",
+      "cluster_profiles"
+    ]
+  },
+  "column_synonyms": {
+    "ari": [
+      "ari",
+      "ARI",
+      "ari_vs_original",
+      "ari_overall",
+      "overall_ari",
+      "adjusted_rand_index",
+      "mean_ari"
+    ],
+    "silhouette": [
+      "silhouette",
+      "silhouette_exact",
+      "silhouette_own_clr_exact",
+      "silhouette_score",
+      "mean_silhouette",
+      "sil_score"
+    ],
+    "wss": [
+      "wss",
+      "wss_own_clr",
+      "WSS",
+      "inertia",
+      "within_ss",
+      "within_cluster_ss"
+    ],
+    "calinski_harabasz": [
+      "calinski_harabasz",
+      "ch_score",
+      "calinski_harabasz_score"
+    ],
+    "davies_bouldin": [
+      "davies_bouldin",
+      "db_score",
+      "davies_bouldin_score"
+    ],
+    "cramers_v": [
+      "cramers_v",
+      "cramer_v",
+      "v",
+      "effect_size_v"
+    ],
+    "rank_biserial_r": [
+      "rank_biserial_r",
+      "r_rb",
+      "rank_biserial"
+    ],
+    "hodges_lehmann_pp": [
+      "hodges_lehmann_pp",
+      "hodges_lehmann",
+      "hl_estimate"
+    ],
+    "holm_p": [
+      "holm_p",
+      "p_holm",
+      "adjusted_p",
+      "p_adj_holm"
+    ],
+    "raw_p": [
+      "raw_p",
+      "p_value",
+      "pvalue",
+      "unadjusted_p"
+    ],
+    "n_schools": [
+      "n_schools",
+      "sample_size",
+      "n",
+      "count",
+      "school_count",
+      "valid_school_count"
+    ],
+    "cluster": [
+      "cluster",
+      "cluster_id",
+      "cluster_label",
+      "cluster_presented"
+    ],
+    "k": [
+      "k",
+      "n_clusters",
+      "num_clusters"
+    ],
+    "band": [
+      "band",
+      "proficiency_band",
+      "component"
+    ],
+    "mean_pct": [
+      "mean_pct",
+      "mean_percentage",
+      "pct",
+      "percentage"
+    ],
+    "mean_prop": [
+      "mean",
+      "mean_prop",
+      "proportion"
+    ]
+  },
+  "manual_column_mappings": {
+    "_comment": "Explicit per-filename column mappings to resolve multi-column synonym overlaps.",
+    "school_level_zero_diagnostics.csv": {
+      "cluster_presented": "cluster"
+    }
+  }
+}

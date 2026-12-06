@@ -1,0 +1,144 @@
+{
+  "experiment_id": "EXP08",
+  "experiment_name": "Standalone CRLA Robustness Integration, Scientific Evidence Audit, and Manuscript Revision",
+  "timestamp_utc": "2026-12-06T06:33:32.144541+00:00",
+  "is_self_test_synthetic_fixture": false,
+  "evidence_root": "E:\\Data Science\\FinalProjRevision\\outputs",
+  "output_directory": "E:\\Data Science\\FinalProjRevision\\outputs\\robustness_integration\\run_20261206_063330",
+  "final_evidence_classification": "OUTCOME C \u2014 ZERO-TREATMENT-DOMINATED STRUCTURE",
+  "outcome_rationale": "Original k=3 partition depends substantially on GBM zero-replacement settings and boundary-zero schools (97.92% cap-hit rate; zero-free subset ARI=0.1564 under unadjusted GBM; zero-free-only refit ARI=0.0396). Reframe manuscript around zero-pattern behavior and compositional preprocessing sensitivity rather than claiming an invariant school typology.",
+  "manuscript_audit": {
+    "supplied": false,
+    "path": null,
+    "disclosure": "No manuscript DOCX supplied; full textual audit has NOT been performed. Crosswalk uses the prompt chapter structure and baseline claims."
+  },
+  "software": {
+    "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0"
+  },
+  "discovered_input_count": 684,
+  "generated_outputs": [
+    {
+      "file": "documentation\\evidence_bundle_schema.md",
+      "sha256": "c1c6a57126c4c242c4152777e7184adfc94e5aa21041a7bd121e5d83dfcf0305",
+      "size_bytes": 3602
+    },
+    {
+      "file": "documentation\\final_evidence_synthesis.md",
+      "sha256": "05f2be5835f6e38a98393efc78459aa4b77176782db92a307bff02c908187eaf",
+      "size_bytes": 21623
+    },
+    {
+      "file": "documentation\\integration.log",
+      "sha256": "0291900bc98d0bee5bc7fefa39ee3a0d5ea2c08620158e37d5dcb1c94996c726",
+      "size_bytes": 113
+    },
+    {
+      "file": "documentation\\integration_config.json",
+      "sha256": "c1706d4f915d983fa05c35701ce5c13316e2008cdc9524ed105413d98865f815",
+      "size_bytes": 3369
+    },
+    {
+      "file": "documentation\\README.md",
+      "sha256": "3fec3ac5a3849f3c38db6a9938dcbd00866b3da6d4c68efebfde4933e7467178",
+      "size_bytes": 949
+    },
+    {
+      "file": "inventory\\experiment_inventory.csv",
+      "sha256": "a56217e3a926b131104ea64cf448f0a32a4c7a54d2042044d88f7e75948ec4e0",
+      "size_bytes": 781
+    },
+    {
+      "file": "inventory\\file_inventory.csv",
+      "sha256": "a3e7783c4d3ea9d4583904de0bb57aa7de56efe7e986384d24aa0243914ae91a",
+      "size_bytes": 183466
+    },
+    {
+      "file": "inventory\\missing_outputs.csv",
+      "sha256": "8e06a43a868452fd5ffd1a59530f59855a7dda60572931a3d5ba9f79bd5c105c",
+      "size_bytes": 547
+    },
+    {
+      "file": "manuscript\\chapter3_revision_recommendations.md",
+      "sha256": "67b27bddcd9f5c0d8d371f8984c434e53db2c8ccd706fa2f2f15246d9d0cc490",
+      "size_bytes": 2142
+    },
+    {
+      "file": "manuscript\\chapter4_revised_content.md",
+      "sha256": "3adb1e984bfe465f2cd0f2b8e6de54aa1101ff2a6e2fab7b2d96151d0903832b",
+      "size_bytes": 2395
+    },
+    {
+      "file": "manuscript\\chapter5_revision_recommendations.md",
+      "sha256": "0d9bd14695370f53cd8b31da20784a5137312d4aa385ff05f4e38855bb78962b",
+      "size_bytes": 901
+    },
+    {
+      "file": "manuscript\\manuscript_crosswalk.csv",
+      "sha256": "b745824d35c5ed30fd7c489146e4d73af9ba13ce24d510005c3b0078438cf738",
+      "size_bytes": 3161
+    },
+    {
+      "file": "manuscript\\manuscript_revision_roadmap.md",
+      "sha256": "5bfcee63e71c0a689db92a6354f6708211caf279b9be30fdeb2f4fd760b6d8df",
+      "size_bytes": 1885
+    },
+    {
+      "file": "synthesis\\consolidated_cluster_profiles.csv",
+      "sha256": "96f5f62e8f35454700bbb70e481db6d4766db894c382da90df1c2c166e21c736",
+      "size_bytes": 2062
+    },
+    {
+      "file": "synthesis\\consolidated_model_comparison.csv",
+      "sha256": "9f26bc1f8de6cb8204546fc523e94cd5b6af986d577d3b69e0d9c8f20f99ae1c",
+      "size_bytes": 7856
+    },
+    {
+      "file": "synthesis\\consolidated_zero_sensitivity.csv",
+      "sha256": "d552bcccfedc1c31e364adb3e41252e1bc8dcf04bcb10921b9e865dfe8bd10df",
+      "size_bytes": 59902
+    },
+    {
+      "file": "synthesis\\evidence_assessment.csv",
+      "sha256": "f1ff797821b409e08336557967eed529c666c8dbc6bdfcb1a1e78438b3523215",
+      "size_bytes": 3050
+    },
+    {
+      "file": "synthesis\\evidence_claims.csv",
+      "sha256": "1c911bb0de015ca9041b58ba118b19dd6e124a3559983426807d467c37ae1447",
+      "size_bytes": 6155
+    },
+    {
+      "file": "synthesis\\research_question_assessment.csv",
+      "sha256": "bbfceb624ebd4c426283c4789875e06603e335011abc545f007943d5831da153",
+      "size_bytes": 944
+    },
+    {
+      "file": "validation\\column_mapping_audit.csv",
+      "sha256": "807bf83243498dece2347101bc82fea5abdd0c3182522902d4fccbbab1a07c6a",
+      "size_bytes": 252
+    },
+    {
+      "file": "validation\\manifest_validation.csv",
+      "sha256": "f1d434ddb05a98f6fe0ed5b1841523c0cd401bcf2300ecdd1928f7bdbcb9e910",
+      "size_bytes": 3189
+    },
+    {
+      "file": "validation\\metric_comparability_audit.csv",
+      "sha256": "4d17afd77f7e358e79d13003453cebdbb3406703ca0b7b2bd891116403ebc606",
+      "size_bytes": 955
+    },
+    {
+      "file": "validation\\numerical_consistency_audit.csv",
+      "sha256": "82d60c40142c9df10dfaf4e9f943048d0212d902501dd90f8c25aee23a829539",
+      "size_bytes": 3192
+    },
+    {
+      "file": "validation\\sample_alignment_audit.csv",
+      "sha256": "332ae2a5a6afdde1d4740a64835b2f2e8ba88eb4622e6448e22702b0dd159f5c",
+      "size_bytes": 830
+    }
+  ]
+}
