@@ -1,0 +1,11 @@
+{
+  "n_schools_total": 5841,
+  "max_abs_five_band_sum_deviation_from_1": 5.551115123125783e-16,
+  "n_schools_with_sum_deviation_gt_1e_4": 0,
+  "n_schools_agl_100_pct_zero_denominator": 1,
+  "agl_100_pct_by_hellinger_cluster": {
+    "Cluster 1": 0,
+    "Cluster 2": 1
+  },
+  "n_schools_positive_non_agl_denominator": 5840
+}

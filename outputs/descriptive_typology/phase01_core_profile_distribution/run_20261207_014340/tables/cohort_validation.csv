@@ -1,0 +1,21 @@
+check_id,description,severity,status,observed_value,expected_value
+V01_RAW_EXISTS,Raw CRLA dataset file exists,CRITICAL,PASS,E:\Data Science\FinalProjRevision\data\CRLA_2025_2026.csv,Existing readable CSV file
+V02_ASSIGN_EXISTS,Authoritative cluster assignments file exists,CRITICAL,PASS,E:\Data Science\FinalProjRevision\outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\final\cluster_assignments.csv,Existing readable CSV file
+V03_RAW_COLUMNS,All required schema columns exist in raw dataset,CRITICAL,PASS,missing=[],missing=[]
+V04_ASSIGN_COLUMNS,"Required columns (school_id, cluster_k2) exist in assignment file",CRITICAL,PASS,missing=[],missing=[]
+V05_SCHOOL_ID_NON_NULL,No missing school_id values in raw or assignment files,CRITICAL,PASS,"raw_null=0, assign_null=0","raw_null=0, assign_null=0"
+V06_SCHOOL_ID_NON_EMPTY,No empty school_id strings after whitespace stripping,CRITICAL,PASS,"raw_empty=0, assign_empty=0","raw_empty=0, assign_empty=0"
+V07_NO_DUPLICATE_IDS,No duplicate school_id rows in raw or assignment tables,CRITICAL,PASS,"raw_dups=0, assign_dups=0","raw_dups=0, assign_dups=0"
+V08_ASSIGN_ROW_COUNT,Authoritative assignment file defines exact retained cohort size,CRITICAL,PASS,5841,5841
+V09_CLUSTER_VALUES,"All cluster_k2 values are strictly in {1, 2}",CRITICAL,PASS,"invalid=0, unique=[1, 2]","invalid=0, unique=[1, 2]"
+V10_ALL_ASSIGNMENTS_MATCHED,Every school_id in cluster_assignments.csv matches exactly one raw row,CRITICAL,PASS,"matched=5841, assign_unmatched=0, raw_unretained=280","matched=5841, assign_unmatched=0"
+V11_CLUSTER_SCHOOL_COUNTS,Cluster school counts match authoritative k=2 sizes,CRITICAL,PASS,"{1.0: 2717, 2.0: 3124}","{1: 2717, 2: 3124}"
+V12_NUMERIC_NON_NULL,"No missing or non-numeric entries in test-taker, count, or proportion columns",CRITICAL,PASS,null_cells=0,null_cells=0
+V13_TEST_TAKERS_POSITIVE_INT,n_test_takers is strictly positive and integer-valued for all retained schools,CRITICAL,PASS,"non_positive=0, non_integer=0","non_positive=0, non_integer=0"
+V14_COUNTS_NONNEG_INT,All five band count columns are nonnegative integers,CRITICAL,PASS,"negative_entries=0, non_integer_entries=0","negative_entries=0, non_integer_entries=0"
+V15_COUNTS_SUM_TO_N,Five exact count columns sum identically to n_test_takers for every school,CRITICAL,PASS,"mismatch_schools=0, max_abs_diff=0","mismatch_schools=0, max_abs_diff=0"
+V16_TOTAL_AND_CLUSTER_LEARNERS,Total and cluster-level test-taker counts match authoritative cohort totals,CRITICAL,PASS,"total=645545, by_cluster={1: 269559, 2: 375986}","total=645545, by_cluster={1: 269559, 2: 375986}"
+V17_PROPORTIONS_UNIT_INTERVAL,"Raw proportion columns lie on [0, 1] scale and are nonnegative",CRITICAL,PASS,"min=0.000000, max=1.000000, neg=0, gt1=0","min>=0, max<=1, neg=0, gt1=0"
+V18_PROPORTIONS_SUM_TO_ONE,Raw five-band proportions sum approximately to 1.0 for every school,CRITICAL,PASS,"max_abs_sum_err=0.00000000, schools_gt_1e-3=0",schools_gt_1e-3=0
+V19_PROPS_MATCH_COUNT_RATIOS,Raw proportion columns agree with exact count / n_test_takers ratios,WARNING,PASS,max_abs_diff=0.00000000,max_abs_diff<=1e-3
+V20_CLUSTER_LABEL_ORDERING,Cluster 1 has lower mean At Grade Level share than Cluster 2 (presentation convention),CRITICAL,PASS,"Cluster1_mean_AGL=5.35pp, Cluster2_mean_AGL=22.33pp",Cluster1_mean_AGL < Cluster2_mean_AGL

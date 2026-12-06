@@ -1,0 +1,7 @@
+region,cluster_1_schools,cluster_2_schools,total_region_schools,region_share_of_all_schools_pct,cluster_1_learners,cluster_2_learners,total_region_learners,region_share_of_all_learners_pct
+CAR,292,371,663,11.3508,18514,26176,44690,6.9228
+Region I,519,585,1104,18.9009,51407,61170,112577,17.4391
+Region III,517,861,1378,23.5919,90013,182547,272560,42.2217
+Region VIII,1019,880,1899,32.5116,79477,66260,145737,22.5758
+Region IX,370,427,797,13.6449,30148,39833,69981,10.8406
+Total (All Selected Regions),2717,3124,5841,100.0,269559,375986,645545,100.0

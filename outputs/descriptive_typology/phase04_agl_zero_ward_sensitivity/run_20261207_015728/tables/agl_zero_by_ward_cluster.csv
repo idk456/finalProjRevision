@@ -1,0 +1,5 @@
+agl_status,ward_cluster,school_count,pct_within_cluster,pct_within_agl_status,pct_of_total_cohort,cluster_total_schools,agl_status_total_schools,descriptive_cramers_v,methodological_note
+AGL == 0,Ward Smaller Cluster,719,91.128,87.4696,12.3095,789,822,0.875691,Descriptive only: Cramers V is not an independent validation because both Ward cluster assignments and AGL-zero status derive from the same school compositions.
+AGL == 0,Ward Larger Cluster,103,2.0388,12.5304,1.7634,5052,822,0.875691,Descriptive only: Cramers V is not an independent validation because both Ward cluster assignments and AGL-zero status derive from the same school compositions.
+AGL > 0,Ward Smaller Cluster,70,8.872,1.3947,1.1984,789,5019,0.875691,Descriptive only: Cramers V is not an independent validation because both Ward cluster assignments and AGL-zero status derive from the same school compositions.
+AGL > 0,Ward Larger Cluster,4949,97.9612,98.6053,84.7286,5052,5019,0.875691,Descriptive only: Cramers V is not an independent validation because both Ward cluster assignments and AGL-zero status derive from the same school compositions.

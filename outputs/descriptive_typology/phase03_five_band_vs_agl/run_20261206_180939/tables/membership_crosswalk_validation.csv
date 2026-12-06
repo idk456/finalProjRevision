@@ -1,0 +1,10 @@
+check_name,partition_or_field,expected_value,observed_value,status,notes
+cohort_row_count_match,authoritative_vs_exp01_vs_raw,5841,5841,PASS,1-to-1 school_id match across 5841 schools (raw table rows=6121)
+raw_vs_cohort_scale_check,5 proficiency bands & n_test_takers,max_rescaled_diff <= 1e-5; max_n_diff == 0,"max_rescaled_diff=1.11e-16 (unscaled=9.90e+01), max_n_diff=0.00e+00",PASS,"Rescaled [0,100] -> [0,1] on columns: ['school_low_emerging_percent', 'school_high_emerging_percent', 'school_developing_percent', 'school_transitioning_percent', 'school_at_grade_level_percent']"
+authoritative_cluster_1_size,cluster_k2 == 1 (canonical),2717,2717,PASS,"Source-to-canonical mapping: {1: 1, 2: 2}"
+authoritative_cluster_2_size,cluster_k2 == 2 (canonical),3124,3124,PASS,"Source-to-canonical mapping: {1: 1, 2: 2}"
+hellinger_label_permutation_match,hellinger_cluster -> cluster_k2_canonical,5841,5841,PASS,"Aligned map={0: 1, 1: 2}; raw map={1: 1, 2: 2}"
+raw_agl_vs_hellinger_reproduction,agl_cluster_canonical vs cluster_k2_canonical,ARI=0.257002 | NMI=0.322623 | Agree=75.38%,ARI=0.257002 | NMI=0.322623 | Agree=75.38%,PASS,"Concordant=4403, Discordant=1438, label_map={0: 1, 1: 2}"
+sqrt_agl_vs_hellinger_reproduction,sqrt_agl_cluster_canonical vs cluster_k2_canonical,ARI=0.445820 | NMI=0.364072 | Agree=83.39% (~970 discordant),ARI=0.445820 | NMI=0.364072 | Agree=83.39%,PASS,"Concordant=4871, Discordant=970, label_map={0: 1, 1: 2}"
+recorded_clusters_agree_aligned_check,clusters_agree_aligned,~4871 agree / ~970 discordant,4403 agree / 1438 discordant,PASS,Resolved source: agl_cluster (matches clusters_agree_aligned 100%)
+exp01_square_root_agl_summary_table_check,sqrt_agl_cluster vs agl_only_cluster,ARI=0.137714 | NMI=0.294354 | Agree=4031,ARI=0.445820 | NMI=0.364072 | Agree=4871,WARN,"Exp01 mapping={""0"": 0, ""1"": 1}"

@@ -1,0 +1,10 @@
+group,primary_block_prefix,primary_block_label,schools_in_group,schools_with_positive_block,block_learners,group_total_n_test_takers,learner_weighted_share_of_n_test_takers_pct,mean_school_share_of_n_test_takers_pct,median_school_share_of_n_test_takers_pct
+All Cohort Schools,g1_mt,Grade 1 Mother Tongue,5841,5827,199187,645545,30.8556,31.1922,30.8824
+All Cohort Schools,g2_fil,Grade 2 Filipino,5841,5837,219294,645545,33.9704,34.2256,33.8645
+All Cohort Schools,g3_eng,Grade 3 English,5841,5697,227064,645545,35.174,34.5821,35.2025
+Cluster 1,g1_mt,Grade 1 Mother Tongue,2717,2713,84699,269559,31.4213,32.0982,31.5353
+Cluster 1,g2_fil,Grade 2 Filipino,2717,2714,91006,269559,33.7611,33.9641,33.6634
+Cluster 1,g3_eng,Grade 3 English,2717,2635,93854,269559,34.8176,33.9377,34.7368
+Cluster 2,g1_mt,Grade 1 Mother Tongue,3124,3114,114488,375986,30.4501,30.4043,30.303
+Cluster 2,g2_fil,Grade 2 Filipino,3124,3123,128288,375986,34.1204,34.4531,34.0426
+Cluster 2,g3_eng,Grade 3 English,3124,3062,133210,375986,35.4295,35.1426,35.5556

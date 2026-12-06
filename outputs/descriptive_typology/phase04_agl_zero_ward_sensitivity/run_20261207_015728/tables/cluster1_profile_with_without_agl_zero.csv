@@ -1,0 +1,16 @@
+group_id,group_label,school_count,learner_count,mean_learners_per_school,median_learners_per_school,band_key,band_label,mean_pct,median_pct,sd_pct,q25_pct,q75_pct,iqr_pct,pooled_learner_weighted_pct,band_learner_count,zero_school_count,zero_school_pct
+kmeans_c1_original,Original K-Means Cluster 1,2717,269559,99.21,60.0,low_emerging,Low Emerging,38.0794,36.4384,16.5391,26.9076,47.8873,20.9797,37.3588,100704,12,0.4417
+kmeans_c1_original,Original K-Means Cluster 1,2717,269559,99.21,60.0,high_emerging,High Emerging,14.0632,12.766,10.4768,6.0606,20.1613,14.1007,13.7628,37099,286,10.5263
+kmeans_c1_original,Original K-Means Cluster 1,2717,269559,99.21,60.0,developing,Developing,16.4289,14.9533,10.3249,9.2308,22.2222,12.9915,15.2115,41004,122,4.4902
+kmeans_c1_original,Original K-Means Cluster 1,2717,269559,99.21,60.0,transitioning,Transitioning,26.0829,25.2101,13.3285,17.3077,34.0741,16.7664,26.7511,72110,84,3.0916
+kmeans_c1_original,Original K-Means Cluster 1,2717,269559,99.21,60.0,at_grade_level,At Grade Level,5.3455,4.3956,5.1937,0.0,8.8312,8.8312,6.9157,18642,806,29.6651
+kmeans_c1_agl_positive,K-Means Cluster 1 (AGL > 0 only),1911,234055,122.48,78.0,low_emerging,Low Emerging,36.1776,35.1485,14.1293,26.4883,45.0191,18.5308,36.5662,85585,2,0.1047
+kmeans_c1_agl_positive,K-Means Cluster 1 (AGL > 0 only),1911,234055,122.48,78.0,high_emerging,High Emerging,14.4167,13.4652,9.2588,7.3395,20.2573,12.9178,13.7955,32289,98,5.1282
+kmeans_c1_agl_positive,K-Means Cluster 1 (AGL > 0 only),1911,234055,122.48,78.0,developing,Developing,15.7739,14.5735,8.9862,9.5238,20.9734,11.4496,14.7858,34607,36,1.8838
+kmeans_c1_agl_positive,K-Means Cluster 1 (AGL > 0 only),1911,234055,122.48,78.0,transitioning,Transitioning,26.0318,25.3846,10.9656,18.75,32.6333,13.8833,26.8877,62932,20,1.0466
+kmeans_c1_agl_positive,K-Means Cluster 1 (AGL > 0 only),1911,234055,122.48,78.0,at_grade_level,At Grade Level,7.6,6.8966,4.6059,4.0,10.5263,6.5263,7.9648,18642,0,0.0
+kmeans_c2_reference,Original K-Means Cluster 2 (Reference),3124,375986,120.35,65.0,low_emerging,Low Emerging,24.4149,23.5807,13.0016,15.3846,32.9383,17.5536,25.3443,95291,110,3.5211
+kmeans_c2_reference,Original K-Means Cluster 2 (Reference),3124,375986,120.35,65.0,high_emerging,High Emerging,6.5092,4.5962,7.1557,0.0,10.4782,10.4782,7.4362,27959,988,31.6261
+kmeans_c2_reference,Original K-Means Cluster 2 (Reference),3124,375986,120.35,65.0,developing,Developing,11.2145,9.8361,8.6685,4.8446,15.9622,11.1176,11.3448,42655,357,11.4277
+kmeans_c2_reference,Original K-Means Cluster 2 (Reference),3124,375986,120.35,65.0,transitioning,Transitioning,35.5292,34.2466,14.042,26.0812,43.6782,17.597,33.9013,127464,8,0.2561
+kmeans_c2_reference,Original K-Means Cluster 2 (Reference),3124,375986,120.35,65.0,at_grade_level,At Grade Level,22.3323,20.1209,12.313,14.2739,28.125,13.8511,21.9734,82617,16,0.5122

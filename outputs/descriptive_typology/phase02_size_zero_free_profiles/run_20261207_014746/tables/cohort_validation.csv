@@ -1,0 +1,12 @@
+check_id,description,expected,observed,passed
+V01_matched_schools,One-to-one matched school count equals authoritative cohort,5841,5841,True
+V02_total_learners,Total learners across matched schools equals authoritative total,645545,645545,True
+V03_cluster1_schools,Cluster 1 school count matches authoritative count,2717,2717,True
+V04_cluster1_learners,Cluster 1 learner count matches authoritative count,269559,269559,True
+V05_cluster2_schools,Cluster 2 school count matches authoritative count,3124,3124,True
+V06_cluster2_learners,Cluster 2 learner count matches authoritative count,375986,375986,True
+V07_cluster_ordering_agl,Cluster 1 mean At Grade Level share < Cluster 2 mean At Grade Level share,Cluster 1 < Cluster 2,5.3455% < 22.3323%,True
+V08_counts_sum_to_n_test_takers,All five proficiency band counts are non-negative and sum exactly to n_test_takers,0 mismatches,0 mismatches,True
+V09_proportions_valid_and_sum_to_1,"All five proportions are non-missing, in [0,1], and sum to 1.0 (±1e-4)",0 invalid rows,0 invalid rows (max |prop - cnt/n|=1.11e-16),True
+V10_has_zero_band_agreement,Assignment metadata has_zero_band agrees with exact count-based zero indicator,0 mismatches,0 mismatches,True
+V11_zero_free_school_count,"Zero-free school count (strictly positive in all 5 bands) matches expected 3,747",3747,3747,True

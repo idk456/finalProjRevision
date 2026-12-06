@@ -1,0 +1,23 @@
+2026-12-07 02:10:08 | INFO     | Starting Phase 05 Grade-Language and Regional Context Analysis
+2026-12-07 02:10:08 | INFO     | Project root: E:\Data Science\FinalProjRevision
+2026-12-07 02:10:08 | INFO     | Output directory: E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase05_grade_language_context\run_20261207_021008
+2026-12-07 02:10:08 | INFO     | Cluster AGL share verification: Cluster 1 mean AGL = 0.0535%, Cluster 2 mean AGL = 0.2233% (lower AGL in Cluster 1: True)
+2026-12-07 02:10:08 | INFO     | Cohort merge complete: matched=5841 schools (Cluster 1=2717, Cluster 2=3124)
+2026-12-07 02:10:08 | INFO     | Running Task 1: Validating primary assessment-block aggregation identity...
+2026-12-07 02:10:08 | INFO     | Task 1 complete: Joint exact aggregation matches = 5841 / 5841 schools (100.00%)
+2026-12-07 02:10:08 | INFO     | Running Task 2a: Computing block denominators and compositions across thresholds...
+2026-12-07 02:10:08 | INFO     | Task 2a complete: Saved assessment_block_denominators.csv and assessment_block_profiles.csv
+2026-12-07 02:10:08 | INFO     | Running Task 2b: Reconciling existing grade-language block profiles and diagnostics...
+2026-12-07 02:10:08 | INFO     | Loaded existing block profiles (36 rows, columns=['assessment_block', 'min_block_n', 'analysis_role', 'cluster', 'valid_school_n', 'pooled_student_n', 'school_mean_pct_low_emerging', 'school_median_pct_low_emerging', 'school_mean_pct_high_emerging', 'school_median_pct_high_emerging', 'school_mean_pct_developing', 'school_median_pct_developing', 'school_mean_pct_transitioning', 'school_median_pct_transitioning', 'school_mean_pct_at_grade_level', 'school_median_pct_at_grade_level'])
+2026-12-07 02:10:08 | INFO     | Loaded existing block diagnostics (6 rows, columns=['assessment_block', 'total_eligible_schools', 'valid_positive_denominator_schools', 'zero_denominator_schools', 'median_block_denominator'])
+2026-12-07 02:10:09 | INFO     | Running Task 3: Comparing primary and supplementary assessment blocks...
+2026-12-07 02:10:09 | INFO     | Task 3 complete: Saved primary_vs_supplementary_block_comparison.csv and weights diagnostic
+2026-12-07 02:10:09 | INFO     | Running Task 4: Computing regional descriptive context and reconciling existing tables...
+2026-12-07 02:10:09 | INFO     | Loaded cluster_by_region_counts_k2 (2 rows, columns=['cluster', 'CAR', 'Region I', 'Region III', 'Region IX', 'Region VIII'])
+2026-12-07 02:10:09 | INFO     | Loaded cluster_by_region_row_pct_k2 (2 rows, columns=['cluster', 'CAR', 'Region I', 'Region III', 'Region IX', 'Region VIII'])
+2026-12-07 02:10:09 | INFO     | Task 4 complete: Saved regional tables and reconciliation audit
+2026-12-07 02:10:09 | INFO     | Running Task 5: Generating visualizations...
+2026-12-07 02:10:14 | INFO     | Task 5 complete: Generated 6 figures in E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase05_grade_language_context\run_20261207_021008\figures
+2026-12-07 02:10:14 | INFO     | Wrote dynamic interpretation summary to E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase05_grade_language_context\run_20261207_021008\interpretation_summary.md
+2026-12-07 02:10:14 | INFO     | Wrote run metadata to E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase05_grade_language_context\run_20261207_021008\run_metadata.json
+2026-12-07 02:10:14 | INFO     | Phase 05 completed successfully. All artifacts written to: E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase05_grade_language_context\run_20261207_021008

@@ -1,0 +1,2 @@
+status,file_path,row_count,columns,details
+LOADED_AND_AUDITED,E:\Data Science\FinalProjRevision\outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\final\grade_language_block_diagnostics_k2.csv,6,assessment_block;total_eligible_schools;valid_positive_denominator_schools;zero_denominator_schools;median_block_denominator,Preserved full snapshot of existing diagnostics alongside direct cohort denominator audit.

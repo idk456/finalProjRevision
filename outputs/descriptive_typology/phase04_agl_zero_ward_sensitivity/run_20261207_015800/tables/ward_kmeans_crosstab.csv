@@ -1,0 +1,5 @@
+ward_cluster,kmeans_cluster,school_count,pct_within_ward_cluster,pct_within_kmeans_cluster,pct_of_total_cohort,ward_cluster_total,kmeans_cluster_total,ari,nmi
+Ward Smaller Cluster,K-Means Cluster 1,789,100.0,29.0394,13.508,789,2717,0.113126,0.212892
+Ward Smaller Cluster,K-Means Cluster 2,0,0.0,0.0,0.0,789,3124,0.113126,0.212892
+Ward Larger Cluster,K-Means Cluster 1,1928,38.1631,70.9606,33.008,5052,2717,0.113126,0.212892
+Ward Larger Cluster,K-Means Cluster 2,3124,61.8369,100.0,53.484,5052,3124,0.113126,0.212892

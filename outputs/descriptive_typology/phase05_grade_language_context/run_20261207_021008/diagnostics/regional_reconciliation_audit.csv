@@ -1,0 +1,3 @@
+artifact,status,file_path,details
+cluster_by_region_counts_k2,SCHEMA_SNAPSHOT_SAVED,E:\Data Science\FinalProjRevision\outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\final\cluster_by_region_counts_k2.csv,"Saved raw snapshot; columns=['cluster', 'CAR', 'Region I', 'Region III', 'Region IX', 'Region VIII']"
+cluster_by_region_row_pct_k2,SCHEMA_SNAPSHOT_SAVED,E:\Data Science\FinalProjRevision\outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\final\cluster_by_region_row_pct_k2.csv,"Saved raw snapshot; columns=['cluster', 'CAR', 'Region I', 'Region III', 'Region IX', 'Region VIII']"

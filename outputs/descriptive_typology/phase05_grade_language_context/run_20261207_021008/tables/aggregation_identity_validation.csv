@@ -1,0 +1,14 @@
+check_scope,component,block_category,total_cohort_schools,exact_match_schools,mismatch_schools,incomplete_or_na_schools,negative_value_schools,exact_match_pct,max_abs_difference
+block_internal_sum,g1_mt_band_sum_vs_g1_mt_total,Primary Aggregation,5841,5841,0,0,0,100.0,0.0
+block_internal_sum,g2_fil_band_sum_vs_g2_fil_total,Primary Aggregation,5841,5841,0,0,0,100.0,0.0
+block_internal_sum,g3_eng_band_sum_vs_g3_eng_total,Primary Aggregation,5841,5841,0,0,0,100.0,0.0
+block_internal_sum,g2_mt_band_sum_vs_g2_mt_total,Supplementary,5841,5841,0,0,0,100.0,0.0
+block_internal_sum,g3_mt_band_sum_vs_g3_mt_total,Supplementary,5841,5841,0,0,0,100.0,0.0
+block_internal_sum,g3_fil_band_sum_vs_g3_fil_total,Supplementary,5841,5841,0,0,0,100.0,0.0
+primary_aggregation_band,"sum(g1_mt_low_emerging,g2_fil_low_emerging,g3_eng_low_emerging)_vs_school_low_emerging_total",Primary Aggregation,5841,5841,0,0,0,100.0,0.0
+primary_aggregation_band,"sum(g1_mt_high_emerging,g2_fil_high_emerging,g3_eng_high_emerging)_vs_school_high_emerging_total",Primary Aggregation,5841,5841,0,0,0,100.0,0.0
+primary_aggregation_band,"sum(g1_mt_developing,g2_fil_developing,g3_eng_developing)_vs_school_developing_total",Primary Aggregation,5841,5841,0,0,0,100.0,0.0
+primary_aggregation_band,"sum(g1_mt_transitioning,g2_fil_transitioning,g3_eng_transitioning)_vs_school_transitioning_total",Primary Aggregation,5841,5841,0,0,0,100.0,0.0
+primary_aggregation_band,"sum(g1_mt_at_grade_level,g2_fil_at_grade_level,g3_eng_at_grade_level)_vs_school_at_grade_level_total",Primary Aggregation,5841,5841,0,0,0,100.0,0.0
+primary_aggregation_denominator,"sum(g1_mt_total,g2_fil_total,g3_eng_total)_vs_n_test_takers",Primary Aggregation,5841,5841,0,0,0,100.0,0.0
+overall_joint_identity,all_five_school_bands_and_n_test_takers_exact,Primary Aggregation,5841,5841,0,0,0,100.0,

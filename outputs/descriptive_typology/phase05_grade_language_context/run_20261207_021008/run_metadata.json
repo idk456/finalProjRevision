@@ -1,0 +1,99 @@
+{
+  "script": "scripts/experiments/descriptive_typology/phase05_grade_language_context.py",
+  "phase": "Phase 05 \u2014 Grade-Language Assessment and Regional Context for the Descriptive Typology",
+  "executed_at_utc": "2026-12-06T18:10:14.083007+00:00",
+  "project_root": "E:\\Data Science\\FinalProjRevision",
+  "output_run_dir": "E:\\Data Science\\FinalProjRevision\\outputs\\descriptive_typology\\phase05_grade_language_context\\run_20261207_021008",
+  "environment": {
+    "python_version": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "pandas_version": "3.1.0",
+    "numpy_version": "2.5.4",
+    "scipy_version": "1.18.1",
+    "matplotlib_version": "3.11.2"
+  },
+  "inputs": {
+    "raw_data": "E:\\Data Science\\FinalProjRevision\\data\\CRLA_2025_2026.csv",
+    "cluster_assignments": "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+    "existing_block_profiles": "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\grade_language_block_profiles_k2.csv",
+    "existing_block_diagnostics": "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\grade_language_block_diagnostics_k2.csv",
+    "existing_regional_counts": "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_by_region_counts_k2.csv",
+    "existing_regional_row_pct": "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_by_region_row_pct_k2.csv"
+  },
+  "cohort_summary": {
+    "raw_dataset_unique_schools": 6121,
+    "authoritative_assignment_unique_schools": 5841,
+    "matched_cohort_schools": 5841,
+    "unmatched_in_raw_only": 280,
+    "unmatched_in_assignments_only": 0,
+    "raw_duplicate_school_ids": 0,
+    "assignment_duplicate_school_ids": 0,
+    "cluster_1_schools": 2717,
+    "cluster_2_schools": 3124,
+    "cluster_1_learners_n_test_takers": 269559,
+    "cluster_2_learners_n_test_takers": 375986,
+    "total_cohort_learners_n_test_takers": 645545
+  },
+  "parameters": {
+    "primary_blocks": [
+      "g1_mt",
+      "g2_fil",
+      "g3_eng"
+    ],
+    "supplementary_blocks": [
+      "g2_mt",
+      "g3_mt",
+      "g3_fil"
+    ],
+    "min_block_thresholds": [
+      1,
+      5,
+      10
+    ],
+    "selected_regions": [
+      "CAR",
+      "Region I",
+      "Region III",
+      "Region VIII",
+      "Region IX"
+    ],
+    "band_order": [
+      "low_emerging",
+      "high_emerging",
+      "developing",
+      "transitioning",
+      "at_grade_level"
+    ]
+  },
+  "outputs": {
+    "tables": [
+      "aggregation_identity_validation.csv",
+      "assessment_block_denominators.csv",
+      "assessment_block_profile_reconciliation.csv",
+      "assessment_block_profiles.csv",
+      "cluster_shares_within_region.csv",
+      "primary_vs_supplementary_block_comparison.csv",
+      "regional_cluster_counts.csv",
+      "regional_distribution_within_cluster.csv"
+    ],
+    "figures": [
+      "fig01_cluster_composition_by_block.png",
+      "fig02_primary_blocks_cluster_comparison.png",
+      "fig03_supplementary_blocks_cluster_comparison.png",
+      "fig04_assessment_block_valid_denominators.png",
+      "fig05_regional_distribution_within_cluster.png",
+      "fig06_within_region_cluster_shares.png"
+    ],
+    "diagnostics": [
+      "aggregation_mismatches_or_incomplete.csv",
+      "cohort_merge_audit.csv",
+      "existing_cluster_by_region_counts_k2_snapshot.csv",
+      "existing_cluster_by_region_row_pct_k2_snapshot.csv",
+      "existing_diagnostics_audit.csv",
+      "existing_grade_language_block_diagnostics_snapshot.csv",
+      "primary_block_contribution_weights.csv",
+      "regional_reconciliation_audit.csv"
+    ],
+    "summary": "interpretation_summary.md"
+  }
+}

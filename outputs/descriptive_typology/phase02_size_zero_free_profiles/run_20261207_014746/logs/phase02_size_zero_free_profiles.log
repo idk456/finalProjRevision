@@ -1,0 +1,32 @@
+2026-12-07 01:47:46 | INFO     | Starting Phase 02: School-Size-Stratified and Zero-Free Cluster Profiling
+2026-12-07 01:47:46 | INFO     | Project root: E:\Data Science\FinalProjRevision
+2026-12-07 01:47:46 | INFO     | Output run directory: E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase02_size_zero_free_profiles\run_20261207_014746
+2026-12-07 01:47:46 | INFO     | Loading raw dataset: E:\Data Science\FinalProjRevision\data\CRLA_2025_2026.csv
+2026-12-07 01:47:46 | INFO     | Raw dataset rows=6121, cols=51
+2026-12-07 01:47:46 | INFO     | Loading authoritative assignments: E:\Data Science\FinalProjRevision\outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\final\cluster_assignments.csv
+2026-12-07 01:47:46 | INFO     | Assignment rows=5841, cols=16
+2026-12-07 01:47:46 | INFO     | Overlapping columns between raw and assignments: ['region', 'division', 'language', 'n_test_takers']
+2026-12-07 01:47:46 | INFO     | One-to-one join completed: matched=5841 | unmatched_in_assignments=0 | unmatched_in_raw=280
+2026-12-07 01:47:46 | INFO     | [PASS] V01_matched_schools: expected=5841 | observed=5841
+2026-12-07 01:47:46 | INFO     | [PASS] V02_total_learners: expected=645545 | observed=645545
+2026-12-07 01:47:46 | INFO     | [PASS] V03_cluster1_schools: expected=2717 | observed=2717
+2026-12-07 01:47:46 | INFO     | [PASS] V04_cluster1_learners: expected=269559 | observed=269559
+2026-12-07 01:47:46 | INFO     | [PASS] V05_cluster2_schools: expected=3124 | observed=3124
+2026-12-07 01:47:46 | INFO     | [PASS] V06_cluster2_learners: expected=375986 | observed=375986
+2026-12-07 01:47:46 | INFO     | [PASS] V07_cluster_ordering_agl: expected=Cluster 1 < Cluster 2 | observed=5.3455% < 22.3323%
+2026-12-07 01:47:46 | INFO     | [PASS] V08_counts_sum_to_n_test_takers: expected=0 mismatches | observed=0 mismatches
+2026-12-07 01:47:46 | INFO     | [PASS] V09_proportions_valid_and_sum_to_1: expected=0 invalid rows | observed=0 invalid rows (max |prop - cnt/n|=1.11e-16)
+2026-12-07 01:47:46 | INFO     | [PASS] V10_has_zero_band_agreement: expected=0 mismatches | observed=0 mismatches
+2026-12-07 01:47:46 | INFO     | [PASS] V11_zero_free_school_count: expected=3747 | observed=3747
+2026-12-07 01:47:46 | INFO     | Reading reference Experiment 04 cutpoints table: E:\Data Science\FinalProjRevision\outputs\final_verification\exp04_school_size_effects\run_20261207_002534\tables\size_quartile_cutpoints.csv
+2026-12-07 01:47:46 | INFO     | Loaded cutpoints rows=4, cols=['school_size_quartile', 'bin_index', 'requested_quantiles', 'actual_bins_formed', 'cutpoint_lower', 'cutpoint_upper', 'interval_notation', 'observed_min_n', 'observed_max_n', 'observed_median_n', 'n_schools', 'pct_of_schools', 'total_test_takers', 'pct_of_pooled_learners']
+2026-12-07 01:47:47 | INFO     | Quartile assignment validated across all 5841 schools: {'Q1': 1500, 'Q2': 1450, 'Q3': 1433, 'Q4': 1458}
+2026-12-07 01:47:47 | INFO     | Zero-free subset isolated: 3747 schools (1768 Cluster 1, 1979 Cluster 2)
+2026-12-07 01:47:47 | INFO     | Cross-checked reference [exp04_cutpoints]: Loaded successfully.
+2026-12-07 01:47:47 | INFO     | Cross-checked reference [exp04_zero_by_size]: Loaded successfully; n_schools=[1500, 1450, 1433, 1458] vs computed=[1500, 1450, 1433, 1458]
+2026-12-07 01:47:47 | INFO     | Cross-checked reference [exp04_zero_by_cluster_size]: Loaded successfully.
+2026-12-07 01:47:47 | INFO     | Cross-checked reference [exp05_cohort_comp]: Loaded successfully.
+2026-12-07 01:47:47 | INFO     | Cross-checked reference [exp05_stability]: Loaded successfully.
+2026-12-07 01:47:47 | INFO     | Cross-checked reference [existing_zero_free_profiles]: Loaded successfully; school_count unique values=[387, 418, 436, 444, 446, 454, 469, 498, 506, 509, 514, 520, 535, 550, 567, 584, 618, 652, 654, 663, 680, 684, 721, 805, 833, 841, 849, 867, 984, 1047, 1127, 1304, 1316, 1852, 1895]
+2026-12-07 01:47:47 | INFO     | Generating figures in E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase02_size_zero_free_profiles\run_20261207_014746\figures
+2026-12-07 01:47:52 | INFO     | Phase 02 execution complete. All outputs saved to E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase02_size_zero_free_profiles\run_20261207_014746

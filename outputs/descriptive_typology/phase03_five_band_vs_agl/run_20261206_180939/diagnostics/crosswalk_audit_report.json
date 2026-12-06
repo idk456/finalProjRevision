@@ -1,0 +1,53 @@
+{
+  "n_schools": 5841,
+  "raw_total_rows": 6121,
+  "max_unscaled_prop_diff_raw_vs_cohort": 99.0,
+  "max_rescaled_prop_diff_raw_vs_cohort": 1.1102230246251565e-16,
+  "rescaled_raw_band_cols": [
+    "school_low_emerging_percent",
+    "school_high_emerging_percent",
+    "school_developing_percent",
+    "school_transitioning_percent",
+    "school_at_grade_level_percent"
+  ],
+  "auth_label_map": {
+    "1": 1,
+    "2": 2
+  },
+  "hellinger_to_k2_map": {
+    "0": 1,
+    "1": 2
+  },
+  "hellinger_raw_to_k2_map": {
+    "1": 1,
+    "2": 2
+  },
+  "agl_to_k2_map": {
+    "0": 1,
+    "1": 2
+  },
+  "sqrt_agl_to_k2_map": {
+    "0": 1,
+    "1": 2
+  },
+  "primary_baseline_source": "agl_cluster (matches clusters_agree_aligned 100%)",
+  "raw_agl_metrics": {
+    "ari": 0.257002,
+    "nmi": 0.322623,
+    "concordant": 4403,
+    "discordant": 1438,
+    "agreement_pct": 75.3809
+  },
+  "sqrt_agl_metrics": {
+    "ari": 0.44582,
+    "nmi": 0.364072,
+    "concordant": 4871,
+    "discordant": 970,
+    "agreement_pct": 83.3933
+  },
+  "recorded_aligned_metrics": {
+    "concordant": 4403,
+    "discordant": 1438,
+    "agreement_pct": 75.3809
+  }
+}

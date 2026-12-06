@@ -1,0 +1,13 @@
+block_prefix,block_label,block_category,cluster_label,total_cluster_schools,valid_schools_min_n_1,valid_schools_pct_min_n_1,zero_denominator_schools,missing_denominator_schools,excluded_schools_min_n_1,valid_schools_min_n_5,excluded_schools_min_n_5,valid_schools_min_n_10,excluded_schools_min_n_10,valid_learners_min_n_1,valid_learners_min_n_5,valid_learners_min_n_10,median_block_size_valid_n1,iqr_block_size_valid_n1
+g1_mt,Grade 1 Mother Tongue,Primary Aggregation,Cluster 1,2717,2713,99.8528,4,0,4,2615,102,2177,540,84699,84373,81274,19.0,27.0
+g1_mt,Grade 1 Mother Tongue,Primary Aggregation,Cluster 2,3124,3114,99.6799,10,0,10,2974,150,2495,629,114488,114040,110677,20.0,30.0
+g2_fil,Grade 2 Filipino,Primary Aggregation,Cluster 1,2717,2714,99.8896,3,0,3,2601,116,2211,506,91006,90634,87855,20.0,28.0
+g2_fil,Grade 2 Filipino,Primary Aggregation,Cluster 2,3124,3123,99.968,1,0,1,3049,75,2635,489,128288,128043,125036,22.0,35.0
+g3_eng,Grade 3 English,Primary Aggregation,Cluster 1,2717,2635,96.982,82,0,82,2558,159,2154,563,93854,93587,90772,21.0,31.0
+g3_eng,Grade 3 English,Primary Aggregation,Cluster 2,3124,3062,98.0154,62,0,62,3000,124,2609,515,133210,133017,130202,24.0,36.0
+g2_mt,Grade 2 Mother Tongue,Supplementary,Cluster 1,2717,2704,99.5215,13,0,13,2596,121,2204,513,92324,91973,89181,20.0,28.0
+g2_mt,Grade 2 Mother Tongue,Supplementary,Cluster 2,3124,3097,99.1357,27,0,27,3025,99,2613,511,128383,128144,125156,22.0,35.0
+g3_mt,Grade 3 Mother Tongue,Supplementary,Cluster 1,2717,2633,96.9084,84,0,84,2552,165,2156,561,93897,93619,90862,22.0,31.0
+g3_mt,Grade 3 Mother Tongue,Supplementary,Cluster 2,3124,3048,97.5672,76,0,76,2987,137,2605,519,133354,133168,130418,24.0,36.25
+g3_fil,Grade 3 Filipino,Supplementary,Cluster 1,2717,2701,99.4111,16,0,16,2623,94,2209,508,95780,95511,92616,21.0,31.0
+g3_fil,Grade 3 Filipino,Supplementary,Cluster 2,3124,3108,99.4878,16,0,16,3043,81,2654,470,135722,135522,132710,24.0,36.0

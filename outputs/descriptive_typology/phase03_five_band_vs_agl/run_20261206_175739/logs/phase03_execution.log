@@ -1,0 +1,4 @@
+2026-12-07 01:57:39 | INFO     | Starting Phase 03 execution | project_root=E:\Data Science\FinalProjRevision
+2026-12-07 01:57:39 | INFO     | Output directory: E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase03_five_band_vs_agl\run_20261206_175739
+2026-12-07 01:57:39 | INFO     | === TASK 1: Validating membership crosswalk and label alignment ===
+2026-12-07 01:57:40 | INFO     | Loaded inputs: raw=6121 rows, auth=5841 rows, analytical_cohort=5841 rows, membership_comparison=5841 rows

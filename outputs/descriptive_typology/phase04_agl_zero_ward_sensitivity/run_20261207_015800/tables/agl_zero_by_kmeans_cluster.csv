@@ -1,0 +1,5 @@
+agl_status,kmeans_cluster,school_count,pct_within_cluster,pct_within_agl_status,pct_of_total_cohort,cluster_total_schools,agl_status_total_schools,descriptive_cramers_v,methodological_note
+AGL == 0,K-Means Cluster 1,806,29.6651,98.0535,13.799,2717,822,0.418155,Descriptive only: Cramers V is not an independent validation because both cluster assignments and AGL-zero status derive from the same school compositions.
+AGL == 0,K-Means Cluster 2,16,0.5122,1.9465,0.2739,3124,822,0.418155,Descriptive only: Cramers V is not an independent validation because both cluster assignments and AGL-zero status derive from the same school compositions.
+AGL > 0,K-Means Cluster 1,1911,70.3349,38.0753,32.717,2717,5019,0.418155,Descriptive only: Cramers V is not an independent validation because both cluster assignments and AGL-zero status derive from the same school compositions.
+AGL > 0,K-Means Cluster 2,3108,99.4878,61.9247,53.2101,3124,5019,0.418155,Descriptive only: Cramers V is not an independent validation because both cluster assignments and AGL-zero status derive from the same school compositions.

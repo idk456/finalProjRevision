@@ -1,0 +1,117 @@
+{
+  "phase": "Phase 03: Five-Band Hellinger Profiling Versus AGL-Only Baselines",
+  "timestamp_utc": "2026-12-06T18:09:45.597872+00:00",
+  "python_version": "3.14.5",
+  "packages": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "matplotlib": "3.11.2"
+  },
+  "project_root": "E:\\Data Science\\FinalProjRevision",
+  "inputs": {
+    "raw_data": {
+      "path": "E:\\Data Science\\FinalProjRevision\\data\\CRLA_2025_2026.csv",
+      "sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840"
+    },
+    "authoritative_assignments": {
+      "path": "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+      "sha256": "0f69ad5b684dc4bfc4a5e5908489cdd6ab353eb73d001982c840a38b63120c7a"
+    },
+    "exp01_analytical_cohort": {
+      "path": "E:\\Data Science\\FinalProjRevision\\outputs\\final_verification\\exp01_agl_vs_hellinger\\run_20261207_000041\\tables\\analytical_cohort.csv",
+      "sha256": "1c4ee050a5a40dbbba16f3e609d5e9feaba942888d2dadd0b61f35a5e93d7c9d"
+    },
+    "exp01_membership_comparison": {
+      "path": "E:\\Data Science\\FinalProjRevision\\outputs\\final_verification\\exp01_agl_vs_hellinger\\run_20261207_000041\\tables\\cluster_membership_comparison.csv",
+      "sha256": "837e5efe627d9e0972fd4663c50cede4890daed2e88603f223e749afaacf0483"
+    }
+  },
+  "cohort_summary": {
+    "retained_schools": 5841,
+    "canonical_cluster_1_n": 2717,
+    "canonical_cluster_2_n": 3124
+  },
+  "crosswalk_audit": {
+    "n_schools": 5841,
+    "raw_total_rows": 6121,
+    "max_unscaled_prop_diff_raw_vs_cohort": 99.0,
+    "max_rescaled_prop_diff_raw_vs_cohort": 1.1102230246251565e-16,
+    "rescaled_raw_band_cols": [
+      "school_low_emerging_percent",
+      "school_high_emerging_percent",
+      "school_developing_percent",
+      "school_transitioning_percent",
+      "school_at_grade_level_percent"
+    ],
+    "auth_label_map": {
+      "1": 1,
+      "2": 2
+    },
+    "hellinger_to_k2_map": {
+      "0": 1,
+      "1": 2
+    },
+    "hellinger_raw_to_k2_map": {
+      "1": 1,
+      "2": 2
+    },
+    "agl_to_k2_map": {
+      "0": 1,
+      "1": 2
+    },
+    "sqrt_agl_to_k2_map": {
+      "0": 1,
+      "1": 2
+    },
+    "primary_baseline_source": "agl_cluster (matches clusters_agree_aligned 100%)",
+    "raw_agl_metrics": {
+      "ari": 0.257002,
+      "nmi": 0.322623,
+      "concordant": 4403,
+      "discordant": 1438,
+      "agreement_pct": 75.3809
+    },
+    "sqrt_agl_metrics": {
+      "ari": 0.44582,
+      "nmi": 0.364072,
+      "concordant": 4871,
+      "discordant": 970,
+      "agreement_pct": 83.3933
+    },
+    "recorded_aligned_metrics": {
+      "concordant": 4403,
+      "discordant": 1438,
+      "agreement_pct": 75.3809
+    }
+  },
+  "closure_and_zero_audit": {
+    "n_schools_total": 5841,
+    "max_abs_five_band_sum_deviation_from_1": 5.551115123125783e-16,
+    "n_schools_with_sum_deviation_gt_1e_4": 0,
+    "n_schools_agl_100_pct_zero_denominator": 1,
+    "agl_100_pct_by_hellinger_cluster": {
+      "Cluster 1": 0,
+      "Cluster 2": 1
+    },
+    "n_schools_positive_non_agl_denominator": 5840
+  },
+  "matched_size_baseline": {
+    "low_agl_cluster": 1,
+    "high_agl_cluster": 2,
+    "target_low_size": 2717,
+    "target_high_size": 3124,
+    "cutpoint_tau": 0.1081081081081081,
+    "n_tied_at_tau": 7,
+    "selected_rule": "AGL < cutpoint_tau assigned to lower-AGL cluster",
+    "c1_matched_n": 2716,
+    "c2_matched_n": 3125,
+    "selected_imbalance": 1
+  },
+  "generated_figures": [
+    "fig01_agl_decile_vs_hellinger_membership.png",
+    "fig02_discordant_vs_concordant_profiles.png",
+    "fig03_four_band_subcomposition_by_decile.png",
+    "fig04_agl_vs_hellinger_membership_heatmap.png",
+    "fig05_agl_distribution_matched_threshold.png"
+  ]
+}

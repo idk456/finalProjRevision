@@ -1,0 +1,73 @@
+{
+  "experiment": "phase02_size_zero_free_profiles",
+  "description": "Descriptive sensitivity profiling of Hellinger K-Means (k=2) clusters across school-size quartiles and the zero-free cohort.",
+  "run_timestamp_local": "20261207_014746",
+  "run_timestamp_utc": "2026-12-06T17:47:52.088703+00:00",
+  "script_path": "E:\\Data Science\\FinalProjRevision\\scripts\\experiments\\descriptive_typology\\phase02_size_zero_free_profiles.py",
+  "project_root": "E:\\Data Science\\FinalProjRevision",
+  "inputs": {
+    "raw_data": "E:\\Data Science\\FinalProjRevision\\data\\CRLA_2025_2026.csv",
+    "authoritative_assignments": "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+    "exp04_cutpoints_reference": "E:\\Data Science\\FinalProjRevision\\outputs\\final_verification\\exp04_school_size_effects\\run_20261207_002534\\tables\\size_quartile_cutpoints.csv"
+  },
+  "applied_filters_and_rules": {
+    "additional_minimum_n_filter_applied": false,
+    "kmeans_refitted": false,
+    "cluster_labels_modified": false,
+    "quartile_boundaries": [
+      {
+        "quartile": "Q1",
+        "label": "Q1 (12\u201336)",
+        "interval_notation": "[12, 36]",
+        "lower_inclusive": 12,
+        "upper_inclusive": 36
+      },
+      {
+        "quartile": "Q2",
+        "label": "Q2 (37\u201363)",
+        "interval_notation": "(36, 63]",
+        "lower_inclusive": 37,
+        "upper_inclusive": 63
+      },
+      {
+        "quartile": "Q3",
+        "label": "Q3 (64\u2013128)",
+        "interval_notation": "(63, 128]",
+        "lower_inclusive": 64,
+        "upper_inclusive": 128
+      },
+      {
+        "quartile": "Q4",
+        "label": "Q4 (129\u20132333)",
+        "interval_notation": "(128, 2333]",
+        "lower_inclusive": 129,
+        "upper_inclusive": 2333
+      }
+    ],
+    "zero_free_definition": "Strictly positive counts (> 0) across all five proficiency bands."
+  },
+  "cohort_counts": {
+    "total_schools": 5841,
+    "total_learners": 645545,
+    "cluster_1_schools": 2717,
+    "cluster_1_learners": 269559,
+    "cluster_2_schools": 3124,
+    "cluster_2_learners": 375986,
+    "cluster_1_mean_at_grade_level_pct": 5.3454867245324,
+    "cluster_2_mean_at_grade_level_pct": 22.332287713037132,
+    "zero_free_schools": 3747,
+    "zero_containing_schools": 2094,
+    "has_zero_band_mismatches": 0,
+    "n_test_takers_mismatches": 0,
+    "max_proportion_vs_count_ratio_diff": 1.1102230246251565e-16,
+    "all_checks_passed": true
+  },
+  "environment": {
+    "python_version": "3.14.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "pandas_version": "3.1.0",
+    "numpy_version": "2.5.4",
+    "scipy_version": "1.18.1",
+    "matplotlib_version": "3.11.2"
+  }
+}

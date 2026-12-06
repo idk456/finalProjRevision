@@ -1,0 +1,6 @@
+region,denominator_definition,total_region_schools,cluster_1_schools,cluster_1_within_region_school_pct,cluster_2_schools,cluster_2_within_region_school_pct,total_region_learners,cluster_1_learners,cluster_1_within_region_learner_pct,cluster_2_learners,cluster_2_within_region_learner_pct
+CAR,P(Cluster | Region): row percentages sum to 100% within each region,663,292,44.0422,371,55.9578,44690,18514,41.4276,26176,58.5724
+Region I,P(Cluster | Region): row percentages sum to 100% within each region,1104,519,47.0109,585,52.9891,112577,51407,45.6639,61170,54.3361
+Region III,P(Cluster | Region): row percentages sum to 100% within each region,1378,517,37.5181,861,62.4819,272560,90013,33.025,182547,66.975
+Region VIII,P(Cluster | Region): row percentages sum to 100% within each region,1899,1019,53.6598,880,46.3402,145737,79477,54.5345,66260,45.4655
+Region IX,P(Cluster | Region): row percentages sum to 100% within each region,797,370,46.4241,427,53.5759,69981,30148,43.0803,39833,56.9197

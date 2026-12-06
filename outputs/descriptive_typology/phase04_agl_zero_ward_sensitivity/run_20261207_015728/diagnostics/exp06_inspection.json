@@ -1,0 +1,35 @@
+{
+  "script_path": "E:\\Data Science\\FinalProjRevision\\scripts\\experiments\\final_verification\\exp06_ward_cross_method.py",
+  "sha256": "ad0b02d9cb081207fcdfd91f0b11473f42b352565678ff24a571e5b20584e7c7",
+  "line_count": 1392,
+  "detected_clustering_calls": [
+    {
+      "function": "linkage",
+      "lineno": 1101,
+      "keywords": {
+        "method": "ward",
+        "metric": "euclidean"
+      }
+    },
+    {
+      "function": "cut_tree",
+      "lineno": 1108,
+      "keywords": {
+        "n_clusters": "K_VALUES"
+      }
+    }
+  ],
+  "detected_sort_calls": [
+    "sizes_df.loc[sizes_df['k'] == k].sort_values('aligned_cluster_id')",
+    "ari_df.sort_values('adjusted_rand_index', ascending=False)",
+    "ari_df.sort_values('adjusted_rand_index', ascending=True)",
+    "df_cohort.sort_values('_assign_order')"
+  ],
+  "detected_merge_calls": [
+    "pd.merge(df_raw, assign_subset, on='_join_school_id', how='inner', validate='one_to_one')"
+  ],
+  "resolved_ward_method": "ward",
+  "resolved_ward_metric": "euclidean",
+  "resolved_cut_procedure": "cut_tree",
+  "sorts_by_school_id": false
+}

@@ -1,0 +1,10 @@
+parameter,value,notes
+lower_agl_canonical_cluster,Cluster 1,"Mean AGL: Cluster 1=0.053455, Cluster 2=0.223323"
+target_cluster_1_size,2717,46.5160% of 5841 schools
+target_cluster_2_size,3124,53.4840% of 5841 schools
+target_quantile_proportion_for_lower_agl_cluster,0.465160,target_low_size (2717) / 5841
+agl_threshold_cutpoint_tau,0.108108,Linear interpolated quantile=0.108108
+tied_schools_at_cutpoint_tau,7,All tied schools kept on the same side; no arbitrary tie-breaking
+candidate_rule_le_sizes_and_imbalance,"low=2723, high=3118, abs_imbalance=6",AGL <= tau assigned to lower-AGL cluster
+candidate_rule_lt_sizes_and_imbalance,"low=2716, high=3125, abs_imbalance=1",AGL < tau assigned to lower-AGL cluster
+selected_tie_retaining_rule,AGL < cutpoint_tau assigned to lower-AGL cluster,"Realized sizes: Cluster 1=2716, Cluster 2=3125 (imbalance=1 schools)"

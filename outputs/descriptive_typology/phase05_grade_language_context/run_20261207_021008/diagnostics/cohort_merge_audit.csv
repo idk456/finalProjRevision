@@ -1,0 +1,13 @@
+metric,value
+raw_dataset_unique_schools,6121
+authoritative_assignment_unique_schools,5841
+matched_cohort_schools,5841
+unmatched_in_raw_only,280
+unmatched_in_assignments_only,0
+raw_duplicate_school_ids,0
+assignment_duplicate_school_ids,0
+cluster_1_schools,2717
+cluster_2_schools,3124
+cluster_1_learners_n_test_takers,269559
+cluster_2_learners_n_test_takers,375986
+total_cohort_learners_n_test_takers,645545

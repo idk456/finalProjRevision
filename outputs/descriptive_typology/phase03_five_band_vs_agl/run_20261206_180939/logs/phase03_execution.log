@@ -1,0 +1,27 @@
+2026-12-07 02:09:39 | INFO     | Starting Phase 03 execution | project_root=E:\Data Science\FinalProjRevision
+2026-12-07 02:09:39 | INFO     | Output directory: E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase03_five_band_vs_agl\run_20261206_180939
+2026-12-07 02:09:39 | INFO     | === TASK 1: Validating membership crosswalk and label alignment ===
+2026-12-07 02:09:39 | INFO     | Loaded inputs: raw=6121 rows, auth=5841 rows, analytical_cohort=5841 rows, membership_comparison=5841 rows
+2026-12-07 02:09:39 | INFO     | Authoritative raw cluster_k2 value counts: {2: 3124, 1: 2717}
+2026-12-07 02:09:39 | INFO     | Validated exact 1-to-1 school_id match across all 5841 retained schools (raw dataset has 6121 total rows).
+2026-12-07 02:09:39 | INFO     | Verified raw CRLA_2025_2026.csv vs analytical_cohort.csv | max_unscaled_prop_diff=9.90e+01, max_rescaled_prop_diff=1.11e-16, max_n_diff=0.00e+00, rescaled_cols=['school_low_emerging_percent', 'school_high_emerging_percent', 'school_developing_percent', 'school_transitioning_percent', 'school_at_grade_level_percent']
+2026-12-07 02:09:39 | WARNING  | Column 'school_low_emerging_percent' has 5719 string-level differences between analytical_cohort.csv and cluster_membership_comparison.csv.
+2026-12-07 02:09:39 | WARNING  | Column 'school_high_emerging_percent' has 4567 string-level differences between analytical_cohort.csv and cluster_membership_comparison.csv.
+2026-12-07 02:09:39 | WARNING  | Column 'school_developing_percent' has 5362 string-level differences between analytical_cohort.csv and cluster_membership_comparison.csv.
+2026-12-07 02:09:39 | WARNING  | Column 'school_transitioning_percent' has 5749 string-level differences between analytical_cohort.csv and cluster_membership_comparison.csv.
+2026-12-07 02:09:39 | WARNING  | Column 'school_at_grade_level_percent' has 5019 string-level differences between analytical_cohort.csv and cluster_membership_comparison.csv.
+2026-12-07 02:09:39 | INFO     | Reconciled Hellinger labels 100% identically (5,841/5,841): hellinger_cluster->k2={0: 1, 1: 2}, hellinger_cluster_raw->k2={1: 1, 2: 2}
+2026-12-07 02:09:39 | INFO     | Crosswalk metrics verified | Raw AGL vs Hellinger: ARI=0.257002, NMI=0.322623, Agree=4403 (75.38%), Discordant=1438
+2026-12-07 02:09:39 | INFO     | Crosswalk metrics verified | Sqrt AGL vs Hellinger: ARI=0.445820, NMI=0.364072, Agree=4871 (83.39%), Discordant=970
+2026-12-07 02:09:39 | INFO     | Recorded clusters_agree_aligned: Agree=4403 (75.38%), Discordant=1438 (source: agl_cluster (matches clusters_agree_aligned 100%))
+2026-12-07 02:09:39 | INFO     | === TASK 2: Analyzing discordant vs. concordant schools ===
+2026-12-07 02:09:39 | INFO     | Discordant cohort: n=1438 (24.62%) | Concordant cohort: n=4403 (75.38%)
+2026-12-07 02:09:39 | INFO     | === TASK 3: Tie-safe AGL decile analysis ===
+2026-12-07 02:09:39 | INFO     | Constructed 9 tie-safe AGL decile bins (out of 10 nominal deciles).
+2026-12-07 02:09:39 | INFO     | === TASK 4: Analyzing normalized four-band subcompositions within AGL deciles ===
+2026-12-07 02:09:39 | INFO     | Non-AGL subcomposition denominator check: 5840 schools have non-AGL sum > 0; 1 schools have AGL=100% (non-AGL sum == 0, handled separately).
+2026-12-07 02:09:40 | INFO     | === TASK 5: Matched-size univariate AGL threshold baseline ===
+2026-12-07 02:09:40 | INFO     | Matched-size AGL cutpoint: lower-AGL cluster=Cluster 1 (target n=2717, p=0.465160), tau=0.108108 (tied schools at tau=7), selected rule='AGL < cutpoint_tau assigned to lower-AGL cluster', realized sizes=(C1=2716, C2=3125), imbalance=1
+2026-12-07 02:09:40 | INFO     | === TASK 6: Generating publication figures ===
+2026-12-07 02:09:45 | INFO     | Saved 5 figures to E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase03_five_band_vs_agl\run_20261206_180939\figures
+2026-12-07 02:09:45 | INFO     | Phase 03 completed successfully. All artifacts written to: E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase03_five_band_vs_agl\run_20261206_180939

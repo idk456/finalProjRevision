@@ -1,0 +1,85 @@
+{
+  "phase": "PHASE_01_CORE_PROFILE_DISTRIBUTION",
+  "project_title": "Early Grade Literacy Profiling and Intervention Prioritization in the Philippines",
+  "timestamp_utc": "2026-12-06T17:47:39.258063+00:00",
+  "elapsed_seconds": 13.469,
+  "environment": {
+    "python_version": "3.14.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "pandas_version": "3.1.0",
+    "numpy_version": "2.5.4",
+    "scipy_version": "1.18.1",
+    "matplotlib_version": "3.11.2"
+  },
+  "parameters": {
+    "seed": 42,
+    "bootstrap_reps": 2000,
+    "authoritative_k": 2,
+    "clustering_method": "Hellinger-transformed K-Means (fixed assignment)"
+  },
+  "inputs": {
+    "project_root": "E:\\Data Science\\FinalProjRevision",
+    "raw_data": "E:\\Data Science\\FinalProjRevision\\data\\CRLA_2025_2026.csv",
+    "assignments": "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+    "existing_tables_dir": "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\tables"
+  },
+  "output_run_dir": "E:\\Data Science\\FinalProjRevision\\outputs\\descriptive_typology\\phase01_core_profile_distribution\\run_20261207_014725",
+  "validation_summary": {
+    "raw_total_rows": 6121,
+    "raw_unretained_rows_excluded_by_assignment": 280,
+    "retained_schools": 5841,
+    "cluster_school_counts": {
+      "1": 2717,
+      "2": 3124
+    },
+    "retained_learners": 645545,
+    "cluster_learner_counts": {
+      "1": 269559,
+      "2": 375986
+    },
+    "max_prop_sum_error": 4.440892098500626e-16,
+    "max_prop_vs_count_ratio_error": 1.1102230246251565e-16,
+    "all_critical_checks_passed": true
+  },
+  "reconciliation_summary": {
+    "cluster_profiles_median.csv": {
+      "exists": true,
+      "comparisons": 10,
+      "discrepancies": 0,
+      "max_abs_diff": 7.105427357601002e-15,
+      "detected_scale": "percentage_points_[0,100]"
+    },
+    "cluster_profiles_arithmetic.csv": {
+      "exists": true,
+      "comparisons": 20,
+      "discrepancies": 10,
+      "max_abs_diff": 1.6279095994243065,
+      "detected_scale": "percentage_points_[0,100]"
+    },
+    "cluster_profile_dispersion.csv": {
+      "exists": true,
+      "comparisons": 30,
+      "discrepancies": 0,
+      "max_abs_diff": 0.0,
+      "detected_scale": "percentage_points_[0,100]"
+    }
+  },
+  "generated_artifacts": [
+    "tables/cohort_validation.csv",
+    "tables/cluster_profile_summary.csv",
+    "tables/profile_reconciliation.csv",
+    "tables/school_weighted_composition.csv",
+    "tables/learner_weighted_composition.csv",
+    "tables/hellinger_centroid_composition.csv",
+    "tables/band_distribution_contrasts.csv",
+    "diagnostics/band_quantile_grid.csv",
+    "figures/five_band_ecdf.png",
+    "figures/five_band_distribution_boxplots.png",
+    "figures/school_weighted_mean_profiles.png",
+    "figures/school_vs_learner_weighted_profiles.png",
+    "figures/hellinger_centroid_profiles.png",
+    "logs/phase01_core_profile_distribution.log",
+    "interpretation_summary.md",
+    "run_metadata.json"
+  ]
+}

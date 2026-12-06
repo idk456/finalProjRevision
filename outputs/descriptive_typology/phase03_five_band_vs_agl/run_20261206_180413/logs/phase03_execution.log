@@ -1,0 +1,7 @@
+2026-12-07 02:04:13 | INFO     | Starting Phase 03 execution | project_root=E:\Data Science\FinalProjRevision
+2026-12-07 02:04:13 | INFO     | Output directory: E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase03_five_band_vs_agl\run_20261206_180413
+2026-12-07 02:04:13 | INFO     | === TASK 1: Validating membership crosswalk and label alignment ===
+2026-12-07 02:04:13 | INFO     | Loaded inputs: raw=6121 rows, auth=5841 rows, analytical_cohort=5841 rows, membership_comparison=5841 rows
+2026-12-07 02:04:13 | INFO     | Authoritative raw cluster_k2 value counts: {2: 3124, 1: 2717}
+2026-12-07 02:04:13 | INFO     | Validated exact 1-to-1 school_id match across all 5841 retained schools (raw dataset has 6121 total rows).
+2026-12-07 02:04:13 | INFO     | Verified raw CRLA_2025_2026.csv vs analytical_cohort.csv | max_unscaled_prop_diff=9.90e+01, max_rescaled_prop_diff=9.90e+01, max_n_diff=0.00e+00, rescaled_cols=[]

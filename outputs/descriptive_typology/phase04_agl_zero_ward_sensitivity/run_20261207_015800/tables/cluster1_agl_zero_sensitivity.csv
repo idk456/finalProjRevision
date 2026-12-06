@@ -1,0 +1,6 @@
+band_key,band_label,c1_orig_schools,c1_agl_pos_schools,c2_ref_schools,c1_orig_mean_pct,c1_agl_pos_mean_pct,c2_ref_mean_pct,delta_mean_pct_c1_pos_minus_orig,c2_minus_c1_orig_mean_gap_pct,shift_as_pct_of_c1_c2_mean_gap,c1_orig_median_pct,c1_agl_pos_median_pct,c2_ref_median_pct,delta_median_pct_c1_pos_minus_orig,c1_orig_pooled_pct,c1_agl_pos_pooled_pct,c2_ref_pooled_pct,delta_pooled_pct_c1_pos_minus_orig,c1_orig_zero_pct,c1_agl_pos_zero_pct,c2_ref_zero_pct
+low_emerging,Low Emerging,2717,1911,3124,38.0794,36.1776,24.4149,-1.9018,-13.6645,13.92,36.4384,35.1485,23.5807,-1.2899,37.3588,36.5662,25.3443,-0.7926,0.4417,0.1047,3.5211
+high_emerging,High Emerging,2717,1911,3124,14.0632,14.4167,6.5092,0.3535,-7.554,-4.68,12.766,13.4652,4.5962,0.6992,13.7628,13.7955,7.4362,0.0327,10.5263,5.1282,31.6261
+developing,Developing,2717,1911,3124,16.4289,15.7739,11.2145,-0.655,-5.2144,12.56,14.9533,14.5735,9.8361,-0.3798,15.2115,14.7858,11.3448,-0.4257,4.4902,1.8838,11.4277
+transitioning,Transitioning,2717,1911,3124,26.0829,26.0318,35.5292,-0.0511,9.4463,-0.54,25.2101,25.3846,34.2466,0.1745,26.7511,26.8877,33.9013,0.1366,3.0916,1.0466,0.2561
+at_grade_level,At Grade Level,2717,1911,3124,5.3455,7.6,22.3323,2.2545,16.9868,13.27,4.3956,6.8966,20.1209,2.501,6.9157,7.9648,21.9734,1.0491,29.6651,0.0,0.5122

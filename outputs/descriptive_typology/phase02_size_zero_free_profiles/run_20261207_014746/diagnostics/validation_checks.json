@@ -1,0 +1,119 @@
+{
+  "cohort_validation_summary": {
+    "total_schools": 5841,
+    "total_learners": 645545,
+    "cluster_1_schools": 2717,
+    "cluster_1_learners": 269559,
+    "cluster_2_schools": 3124,
+    "cluster_2_learners": 375986,
+    "cluster_1_mean_at_grade_level_pct": 5.3454867245324,
+    "cluster_2_mean_at_grade_level_pct": 22.332287713037132,
+    "zero_free_schools": 3747,
+    "zero_containing_schools": 2094,
+    "has_zero_band_mismatches": 0,
+    "n_test_takers_mismatches": 0,
+    "max_proportion_vs_count_ratio_diff": 1.1102230246251565e-16,
+    "all_checks_passed": true
+  },
+  "quartile_boundaries_metadata": {
+    "cutpoints_file_path": "E:\\Data Science\\FinalProjRevision\\outputs\\final_verification\\exp04_school_size_effects\\run_20261207_002534\\tables\\size_quartile_cutpoints.csv",
+    "cutpoints_file_found": true,
+    "cutpoints_file_records": [
+      {
+        "school_size_quartile": "Q1",
+        "bin_index": 1,
+        "requested_quantiles": 4,
+        "actual_bins_formed": 4,
+        "cutpoint_lower": 12.0,
+        "cutpoint_upper": 36.0,
+        "interval_notation": "[12.0000, 36.0000]",
+        "observed_min_n": 12,
+        "observed_max_n": 36,
+        "observed_median_n": 24.0,
+        "n_schools": 1500,
+        "pct_of_schools": 25.6805,
+        "total_test_takers": 36526,
+        "pct_of_pooled_learners": 5.6582
+      },
+      {
+        "school_size_quartile": "Q2",
+        "bin_index": 2,
+        "requested_quantiles": 4,
+        "actual_bins_formed": 4,
+        "cutpoint_lower": 36.0,
+        "cutpoint_upper": 63.0,
+        "interval_notation": "(36.0000, 63.0000]",
+        "observed_min_n": 37,
+        "observed_max_n": 63,
+        "observed_median_n": 49.0,
+        "n_schools": 1450,
+        "pct_of_schools": 24.8245,
+        "total_test_takers": 71039,
+        "pct_of_pooled_learners": 11.0045
+      },
+      {
+        "school_size_quartile": "Q3",
+        "bin_index": 3,
+        "requested_quantiles": 4,
+        "actual_bins_formed": 4,
+        "cutpoint_lower": 63.0,
+        "cutpoint_upper": 128.0,
+        "interval_notation": "(63.0000, 128.0000]",
+        "observed_min_n": 64,
+        "observed_max_n": 128,
+        "observed_median_n": 87.0,
+        "n_schools": 1433,
+        "pct_of_schools": 24.5335,
+        "total_test_takers": 128537,
+        "pct_of_pooled_learners": 19.9114
+      },
+      {
+        "school_size_quartile": "Q4",
+        "bin_index": 4,
+        "requested_quantiles": 4,
+        "actual_bins_formed": 4,
+        "cutpoint_lower": 128.0,
+        "cutpoint_upper": 2333.0,
+        "interval_notation": "(128.0000, 2333.0000]",
+        "observed_min_n": 129,
+        "observed_max_n": 2333,
+        "observed_median_n": 207.0,
+        "n_schools": 1458,
+        "pct_of_schools": 24.9615,
+        "total_test_takers": 409443,
+        "pct_of_pooled_learners": 63.4259
+      }
+    ],
+    "applied_boundaries": [
+      {
+        "quartile": "Q1",
+        "label": "Q1 (12\u201336)",
+        "interval_notation": "[12, 36]",
+        "lower_inclusive": 12,
+        "upper_inclusive": 36
+      },
+      {
+        "quartile": "Q2",
+        "label": "Q2 (37\u201363)",
+        "interval_notation": "(36, 63]",
+        "lower_inclusive": 37,
+        "upper_inclusive": 63
+      },
+      {
+        "quartile": "Q3",
+        "label": "Q3 (64\u2013128)",
+        "interval_notation": "(63, 128]",
+        "lower_inclusive": 64,
+        "upper_inclusive": 128
+      },
+      {
+        "quartile": "Q4",
+        "label": "Q4 (129\u20132333)",
+        "interval_notation": "(128, 2333]",
+        "lower_inclusive": 129,
+        "upper_inclusive": 2333
+      }
+    ],
+    "out_of_range_school_count": 0
+  }
+}
