@@ -1,0 +1,100 @@
+{
+  "status": "completed",
+  "error": null,
+  "started_utc": "2026-12-06T08:58:23.198622+00:00",
+  "completed_utc": "2026-12-06T09:00:15.420085+00:00",
+  "command_line": [
+    "E:\\Data Science\\FinalProjRevision\\scripts\\crla_clustering_revised_v2.py",
+    "--project-root",
+    "E:\\Data Science\\FinalProjRevision",
+    "--selected-k",
+    "3",
+    "--k-values",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "--n-init",
+    "50",
+    "--stability-repeats",
+    "30",
+    "--seed",
+    "42",
+    "--baseline-assignments-path",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\final\\cluster_assignments.csv"
+  ],
+  "project_root": "E:\\Data Science\\FinalProjRevision",
+  "run_directory": "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_165823",
+  "dataset": {
+    "path": "E:\\Data Science\\FinalProjRevision\\data\\CRLA_2025_2026.csv",
+    "size_bytes": 1341853,
+    "modified_utc": "2026-11-30T08:50:48.804765+00:00",
+    "sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840"
+  },
+  "sample_counts": {
+    "total_schools": 6121,
+    "primary_eligible_n_ge_min": 5841,
+    "excluded_n_lt_min": 280,
+    "primary_zero_containing_schools": 2094,
+    "primary_zero_free_schools": 3747,
+    "primary_zero_components": 2789,
+    "sensitivity_eligible_n_ge_alt": 5407
+  },
+  "methodology": {
+    "primary_model": "Hellinger-transformed Euclidean K-Means",
+    "transformation": "h_ij = sqrt(x_ij / sum_m x_im)",
+    "zero_handling": "exact_zero_preservation_no_replacement",
+    "gbm_used": false,
+    "clr_used": false,
+    "pseudocounts_or_epsilon_used": false
+  },
+  "configuration": {
+    "min_school_size": 12,
+    "alternative_min_school_size": 20,
+    "k_candidates": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "selected_k": 3,
+    "random_state": 42,
+    "kmeans_kwargs": {
+      "init": "k-means++",
+      "n_init": 50,
+      "max_iter": 500,
+      "algorithm": "lloyd",
+      "random_state": 42
+    },
+    "init_stability_repeats": 30,
+    "resampling_repeats": 30,
+    "resampling_fraction": 0.8,
+    "quick_mode": false
+  },
+  "figures_generated": [
+    "01_wss_elbow_k1_to_8.png",
+    "02_silhouette_comparison_k2_to_8.png",
+    "03_cluster_sizes_across_k.png",
+    "04_five_band_cluster_profiles.png",
+    "05_proficiency_composition_heatmap.png",
+    "06_zero_pattern_distribution_by_cluster.png",
+    "07_school_size_distribution_by_cluster.png",
+    "08_initialization_stability.png",
+    "09_resampling_stability.png",
+    "10_full_vs_zero_free_profiles_comparison.png"
+  ],
+  "software_versions": {
+    "python": "3.14.5",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2"
+  }
+}

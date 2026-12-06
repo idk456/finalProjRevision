@@ -1,0 +1,2 @@
+status,baseline_path,k,matched_schools,ari_original_vs_full_hellinger,matched_agreement_pct,matched_zero_free_schools,ari_original_vs_zero_free_hellinger,note
+compared,E:\Data Science\FinalProjRevision\outputs\crla_clustering_results\gbm_adjusted\run_20261205_185110\final\cluster_assignments.csv,3,5841,0.37992308684156234,75.32956685499059,3747,0.000860205739337437,ARI measures partition agreement only. The historical GBM-CLR result is NOT ground truth; neither high nor low agreement validates or invalidates the Hellinger partition.

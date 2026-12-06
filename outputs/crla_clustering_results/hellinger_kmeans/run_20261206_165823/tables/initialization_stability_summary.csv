@@ -1,0 +1,8 @@
+k,n_repeats,n_init_per_fit,reference_seed,mean_ari,sd_ari,min_ari,max_ari,runs_reaching_reference_inertia,pct_runs_reaching_reference_inertia,interpretation_note
+2,30,50,42,0.9967855829614425,0.0030340845460395762,0.9890709128334157,1.0,15,50.0,"seed stability measures optimization consistency, not cluster validity"
+3,30,50,42,0.994992191011757,0.006248697118398565,0.9784149883629698,1.0,14,46.666666666666664,"seed stability measures optimization consistency, not cluster validity"
+4,30,50,42,0.9871304369036689,0.006479598159458016,0.9719285398484248,0.9971288760793522,2,6.666666666666667,"seed stability measures optimization consistency, not cluster validity"
+5,30,50,42,0.9839732047673777,0.005221751329378376,0.97551664585417,0.9947614663171592,0,0.0,"seed stability measures optimization consistency, not cluster validity"
+6,30,50,42,0.9816344750120788,0.011546683441782132,0.9682230290424544,1.0,3,10.0,"seed stability measures optimization consistency, not cluster validity"
+7,30,50,42,0.9500185946883314,0.027593324728936882,0.8855935859883235,0.9742146230962716,0,0.0,"seed stability measures optimization consistency, not cluster validity"
+8,30,50,42,0.44495772228798036,0.08445969784917098,0.38381954101178656,0.8707521221501331,0,0.0,"seed stability measures optimization consistency, not cluster validity"
