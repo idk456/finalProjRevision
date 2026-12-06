@@ -1,0 +1,8 @@
+validation_rule,observed,expected,passed
+total_dataset_schools,6121,6121,True
+primary_eligible_schools_n_ge_12,5841,5841,True
+excluded_schools_n_lt_12,280,280,True
+primary_zero_containing_schools,2094,2094,True
+primary_zero_free_schools,3747,3747,True
+primary_total_zero_components,2789,2789,True
+sensitivity_eligible_schools_n_ge_20,5407,5407,True

@@ -1,0 +1,14 @@
+Interpretation & Methodological Cautions
+-----------------------------------------
+* Cluster labels (Cluster 1..k) are ordered by ascending mean At Grade Level share FOR
+  PRESENTATION CONSISTENCY ONLY. They are neutral exploratory labels, NOT quality rankings.
+* Hellinger transformation preserves observed zeros without replacement, but does not prove
+  that observed zeros are structural rather than sampling zeros.
+* Hellinger transformation does not remove sampling variance from small school denominators.
+* Unweighted school-level means and medians are primary (the school is the research unit);
+  pooled student-weighted percentages are supplementary.
+* Cluster separation in Hellinger space is not equivalent to instructional quality or
+  official DepEd school classification.
+* K-Means partitions any continuous or discrete cloud into k groups even when discrete
+  natural clusters do not exist; high silhouette or ARI indicates geometric separation or
+  partition stability, not substantive validity.

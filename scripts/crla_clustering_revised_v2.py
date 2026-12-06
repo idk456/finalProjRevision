@@ -1,59 +1,22 @@
-"""CRLA 2025-2026 school-level clustering analysis (revision 2).
+"""CRLA 2025-2026 school-level clustering pipeline using zero-preserving Hellinger K-Means.
 
-Initial adjusted experiment:
-python .\scripts\crla_clustering_revised_v2.py --gbm-adjust true --no-resampling
-Initial unadjusted experiment:
-python .\scripts\crla_clustering_revised_v2.py --gbm-adjust false --no-resampling
+Research title:
+    A Cluster-Based Analysis of School-Level Literacy Proficiency Patterns Across Selected
+    Philippine Regions Using DepEd CRLA 2025-2026 Data
 
- k-means clr, k=3
-python .\scripts\crla_clustering_revised_v2.py --gbm-adjust true --selected-model kmeans_clr --selected-k 3 --resampling-repeats 30
+Methodology:
+    - Unit of analysis: the school (unweighted school-level compositions; n_test_takers >= 12).
+    - Feature representation: Hellinger square-root transformed school-level proficiency
+      proportions h_{ij} = sqrt(p_{ij}), where p_{ij} = x_{ij} / sum_{m=1}^5 x_{im}.
+    - Zero handling: exact zero preservation (no Bayesian-multiplicative GBM replacement,
+      no pseudocounts, no epsilon offsets, no CLR or logarithmic transformations).
+    - Clustering algorithm: Euclidean K-Means in Hellinger-transformed space (proportional to
+      Hellinger distance d_H(p_i, p_l) = (1 / sqrt(2)) * ||h_i - h_l||_2).
 
-Research design (unchanged)
----------------------------
-1. ``baseline_kmeans_at_grade``: K-Means on ONE feature, the At Grade Level proportion.
-2. ``kmeans_clr``: K-Means on five GBM-CLR coordinates.
-3. ``ward_clr``: Ward hierarchical clustering on the same five GBM-CLR coordinates.
-
-Unit of analysis: the school. Unweighted school-level profiles are the primary
-descriptive result; pooled student-count compositions are supplementary.
-
-Staged workflow (nothing here selects a final model or k)
----------------------------------------------------------
-A. Data-quality diagnostics, regional retention/validation, GBM replacement and
-   zero-proportion diagnostics.
-B. GBM adjust=True vs adjust=False sensitivity.
-C. Preliminary comparison of all three models, k = 2..8 (development/holdout).
-D. Detailed candidate evaluation (default: kmeans_clr and ward_clr at k = 3 and 5).
-E. Final characterization (4.6-4.8). Runs ONLY when both SELECTED_K and
-   SELECTED_MODEL are set explicitly by the researcher.
-
-Every execution writes to its own directory and never overwrites another run::
-
-    <project_root>/outputs/crla_clustering_results/gbm_adjusted/run_YYYYMMDD_HHMMSS/
-    <project_root>/outputs/crla_clustering_results/gbm_unadjusted/run_YYYYMMDD_HHMMSS/
-
-Data location (first match wins): the CRLA_DATA_PATH environment variable, the
---data-path option, or data/CRLA_2025_2026.csv found by searching the current
-directory, the script directory, and all their parents.
-
-Evaluation geometry
--------------------
-* "native" metrics use the features a model was actually fitted on (the baseline's
-  native space is one-dimensional, so its silhouette is NOT comparable with the
-  five-dimensional CLR models' native silhouettes).
-* "clr" metrics evaluate every model's assignments in the common five-dimensional
-  GBM-CLR space (Euclidean distance there is Aitchison distance).
-
-Holdout note: the development/holdout split is an unsupervised transferability
-diagnostic, not supervised validation. Ward has no predict(); holdout schools are
-assigned to the nearest development-cluster centroid, which is an approximation.
-
-Install:  pip install pandas numpy scipy scikit-learn matplotlib
-
-Examples::
-
-    python crla_clustering_revised_v2.py --gbm-adjust true     # preliminary, default GBM
-    python crla_clustering_revised_v2.py --gbm-adjust false    # preliminary, unadjusted GBM
+Execution examples (PowerShell):
+    python .\\scripts\\crla_clustering_revised_v2.py --quick-mode
+    python .\\scripts\\crla_clustering_revised_v2.py
+    python .\\scripts\\crla_clustering_revised_v2.py --selected-k 4
 """
 
 from __future__ import annotations
@@ -61,8 +24,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
 import os
 import platform
+import shutil
 import sys
 import warnings
 from dataclasses import dataclass, replace
@@ -70,70 +35,90 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import matplotlib
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import scipy
 import sklearn
-from scipy.cluster.hierarchy import cut_tree, dendrogram, linkage
 from scipy.optimize import linear_sum_assignment
 from scipy.spatial.distance import cdist
+from scipy.stats import chi2_contingency
 from sklearn.cluster import KMeans
-from sklearn.metrics import adjusted_rand_score, silhouette_samples, silhouette_score
-from sklearn.model_selection import train_test_split
+from sklearn.metrics import (
+    adjusted_rand_score,
+    calinski_harabasz_score,
+    davies_bouldin_score,
+    silhouette_samples,
+    silhouette_score,
+)
 
 
 # =============================================================================
-# 0. CONFIGURATION -- EDIT THESE SETTINGS (or use command-line options)
+# 0. CONFIGURATION CONSTANTS
 # =============================================================================
 
 DATA_FILE_RELATIVE = Path("data") / "CRLA_2025_2026.csv"
 DATA_PATH_ENV_VAR = "CRLA_DATA_PATH"
 
-MIN_SCHOOL_SIZE = 12                 # primary threshold (threshold-efficiency analysis)
-ALTERNATIVE_MIN_SCHOOL_SIZE = 20     # sensitivity threshold
-K_VALUES = range(2, 9)
+MIN_SCHOOL_SIZE = 12
+ALTERNATIVE_MIN_SCHOOL_SIZE = 20
 
-RANDOM_STATE = 42                    # seeds the split, K-Means, silhouette sample, resampling
-N_INIT = 20
-MAX_ITER = 300
-SILHOUETTE_SAMPLE_SIZE = 1500        # preliminary stage only; None = exact. Stages D/E use exact.
+K_CANDIDATES: list[int] = list(range(2, 9))
+PRIMARY_INSPECTION_K = 3  # Default focus k for multi-k summary figures/diagnostics when --selected-k is None
 
-# GBM Bayesian-multiplicative zero replacement (zCompositions::cmultRepl defaults).
-BAYESIAN_REPLACEMENT_FRAC = 0.65
-BAYESIAN_REPLACEMENT_ADJUST = True
-GBM_Z_WARNING = 0.8                  # reporting threshold only; nothing is removed or modified
+RANDOM_STATE = 42
+KMEANS_KWARGS: dict[str, object] = {
+    "init": "k-means++",
+    "n_init": 50,
+    "max_iter": 500,
+    "algorithm": "lloyd",
+    "random_state": RANDOM_STATE,
+}
 
-RUN_GBM_ADJUST_SENSITIVITY = True
-RUN_CANDIDATE_EVALUATION = True
-CANDIDATE_MODELS = ["kmeans_clr", "ward_clr"]
-CANDIDATE_KS = [3, 5]
-
-# Stage E runs only if BOTH are set. Defaults are deliberately None.
-SELECTED_K = None
-SELECTED_MODEL = None                # baseline_kmeans_at_grade | kmeans_clr | ward_clr
-
-RUN_RESAMPLING_STABILITY = True
-RESAMPLING_REPEATS = 10
+INIT_STABILITY_REPEATS = 30
+RESAMPLING_REPEATS = 30
 RESAMPLING_FRACTION = 0.80
-RUN_SINGLE_INIT_SENSITIVITY = True   # K-Means with n_init=1 (see kmeans_single_init_sensitivity)
-SINGLE_INIT_SEEDS = [11, 21, 31, 41, 51, 61, 71, 81, 91, 101]
 
-# 4.7: 1 = primary (any positive, internally consistent denominator);
-# larger values are descriptive sensitivity analyses only.
-BLOCK_MIN_DENOMINATORS = [1, 5, 10]
-BLOCK_DENOMINATOR_REPORT_CUTS = [5, 10, 12]
+EXPECTED_TOTAL_SCHOOLS = 6121
+EXPECTED_PRIMARY_SCHOOLS = 5841
+EXPECTED_EXCLUDED_SCHOOLS = 280
+EXPECTED_ZERO_CONTAINING_SCHOOLS = 2094
+EXPECTED_ZERO_FREE_SCHOOLS = 3747
+EXPECTED_ZERO_COMPONENTS = 2789
+EXPECTED_SENSITIVITY_20_SCHOOLS = 5407
 
-# 4.8
-EXPECTED_REGIONS = ["CAR", "Region I", "Region III", "Region VIII", "Region IX"]
-DESCRIPTOR_COLUMNS = ["region", "division", "language"]
+EXPECTED_REGIONS = ("CAR", "Region I", "Region III", "Region VIII", "Region IX")
+DESCRIPTOR_COLUMNS = ("region", "division", "language")
+
+SIZE_CATEGORIES = ["<12", "12-19", "20-49", "50-99", "100+"]
+SIZE_BINS = [-np.inf, 11, 19, 49, 99, np.inf]
+
+BLOCK_MIN_DENOMINATORS = (1, 5, 10)
+BLOCK_DENOMINATOR_REPORT_CUTS = (5, 10, 12)
 
 
 # =============================================================================
-# 1. COLUMN DEFINITIONS AND MODEL SPECIFICATIONS
+# 1. COLUMN DEFINITIONS AND INTERPRETATION NOTES
 # =============================================================================
 
-BANDS = ["low_emerging", "high_emerging", "developing", "transitioning", "at_grade_level"]
+BANDS = [
+    "low_emerging",
+    "high_emerging",
+    "developing",
+    "transitioning",
+    "at_grade_level",
+]
+
+BAND_SHORT_LABELS = {
+    "low_emerging": "LE",
+    "high_emerging": "HE",
+    "developing": "D",
+    "transitioning": "T",
+    "at_grade_level": "AGL",
+}
+
 BAND_LABELS = {
     "low_emerging": "Low Emerging",
     "high_emerging": "High Emerging",
@@ -141,10 +126,18 @@ BAND_LABELS = {
     "transitioning": "Transitioning",
     "at_grade_level": "At Grade Level",
 }
+
 AT_GRADE_IDX = BANDS.index("at_grade_level")
 
+COUNT_COLUMNS = [
+    "school_low_emerging_total",
+    "school_high_emerging_total",
+    "school_developing_total",
+    "school_transitioning_total",
+    "school_at_grade_level_total",
+]
+SCHOOL_TOTAL_COLUMNS = COUNT_COLUMNS
 SCHOOL_PERCENT_COLUMNS = [f"school_{band}_percent" for band in BANDS]
-SCHOOL_TOTAL_COLUMNS = [f"school_{band}_total" for band in BANDS]
 
 ASSESSMENT_BLOCKS = {
     "Grade 1 Mother Tongue": ("g1_mt", "g1_mt_total"),
@@ -155,118 +148,111 @@ ASSESSMENT_BLOCKS = {
     "Grade 3 English": ("g3_eng", "g3_eng_total"),
 }
 
-
-@dataclass(frozen=True)
-class ModelSpec:
-    """Declares a model's algorithm and whether its native space IS the CLR space."""
-
-    algorithm: str          # "kmeans" or "ward"
-    native_is_clr: bool
-    native_space_description: str
-
-
-MODEL_SPECS: dict[str, ModelSpec] = {
-    "baseline_kmeans_at_grade": ModelSpec("kmeans", False, "1-D At Grade Level proportion"),
-    "kmeans_clr": ModelSpec("kmeans", True, "5-D GBM-CLR coordinates"),
-    "ward_clr": ModelSpec("ward", True, "5-D GBM-CLR coordinates"),
-}
-MODEL_NAMES = list(MODEL_SPECS)
-
-DIAG_COLUMNS = [
-    "row_index", "n_test_takers", "band", "zero_parts_in_school",
-    "prior_strength_s", "prior_geometric_mean", "posterior_mean_uncapped",
-    "column_min_positive_proportion", "cap_value", "exceeds_column_min",
-    "was_adjusted", "replacement_before_rescale",
-    "sum_replaced_zero_proportions_school", "nonzero_scaling_factor_school",
-]
-
 INTERPRETATION_NOTE = (
-    "Interpretation notes\n"
-    "--------------------\n"
-    "* Cluster labels are ordered by ascending mean At Grade Level share FOR PRESENTATION ONLY.\n"
-    "  The ordering is not a ranking of school quality.\n"
-    "* Unweighted school-level means/medians are the primary descriptive results (the school is the\n"
-    "  unit of analysis). Pooled student-count profiles are supplementary and student-weighted.\n"
-    "* Regional tables are descriptive. They do not show that region causes a literacy profile;\n"
-    "  region is entangled with school size, language and unequal retention under the n >= 12 rule.\n"
-    "* Silhouette values from different native feature spaces are not directly comparable.\n"
+    "Interpretation & Methodological Cautions\n"
+    "-----------------------------------------\n"
+    "* Cluster labels (Cluster 1..k) are ordered by ascending mean At Grade Level share FOR\n"
+    "  PRESENTATION CONSISTENCY ONLY. They are neutral exploratory labels, NOT quality rankings.\n"
+    "* Hellinger transformation preserves observed zeros without replacement, but does not prove\n"
+    "  that observed zeros are structural rather than sampling zeros.\n"
+    "* Hellinger transformation does not remove sampling variance from small school denominators.\n"
+    "* Unweighted school-level means and medians are primary (the school is the research unit);\n"
+    "  pooled student-weighted percentages are supplementary.\n"
+    "* Cluster separation in Hellinger space is not equivalent to instructional quality or\n"
+    "  official DepEd school classification.\n"
+    "* K-Means partitions any continuous or discrete cloud into k groups even when discrete\n"
+    "  natural clusters do not exist; high silhouette or ARI indicates geometric separation or\n"
+    "  partition stability, not substantive validity.\n"
 )
 
 
 # =============================================================================
-# 2. SETTINGS
+# 2. SETTINGS AND LOGGING
 # =============================================================================
 
 @dataclass(frozen=True)
 class Settings:
-    """All run settings, passed explicitly to every function that needs them."""
+    """Immutable run configuration passed explicitly across pipeline stages."""
 
+    project_root: Path | None = None
     data_path: Path | None = None
     output_root: Path | None = None
+    baseline_assignments_path: Path | None = None
     min_school_size: int = MIN_SCHOOL_SIZE
     alternative_min_school_size: int = ALTERNATIVE_MIN_SCHOOL_SIZE
-    k_values: tuple[int, ...] = tuple(K_VALUES)
+    k_values: tuple[int, ...] = tuple(K_CANDIDATES)
+    selected_k: int | None = None
     random_state: int = RANDOM_STATE
-    n_init: int = N_INIT
-    max_iter: int = MAX_ITER
-    silhouette_sample_size: int | None = SILHOUETTE_SAMPLE_SIZE
-    gbm_frac: float = BAYESIAN_REPLACEMENT_FRAC
-    gbm_adjust: bool = BAYESIAN_REPLACEMENT_ADJUST
-    gbm_z_warning: float = GBM_Z_WARNING
-    run_gbm_adjust_sensitivity: bool = RUN_GBM_ADJUST_SENSITIVITY
-    run_candidate_evaluation: bool = RUN_CANDIDATE_EVALUATION
-    candidate_models: tuple[str, ...] = tuple(CANDIDATE_MODELS)
-    candidate_ks: tuple[int, ...] = tuple(CANDIDATE_KS)
-    selected_k: int | None = SELECTED_K
-    selected_model: str | None = SELECTED_MODEL
-    run_resampling_stability: bool = RUN_RESAMPLING_STABILITY
+    n_init: int = int(KMEANS_KWARGS["n_init"])
+    max_iter: int = int(KMEANS_KWARGS["max_iter"])
+    algorithm: str = str(KMEANS_KWARGS["algorithm"])
+    init_stability_repeats: int = INIT_STABILITY_REPEATS
     resampling_repeats: int = RESAMPLING_REPEATS
     resampling_fraction: float = RESAMPLING_FRACTION
-    run_single_init_sensitivity: bool = RUN_SINGLE_INIT_SENSITIVITY
-    single_init_seeds: tuple[int, ...] = tuple(SINGLE_INIT_SEEDS)
-    block_min_denominators: tuple[int, ...] = tuple(BLOCK_MIN_DENOMINATORS)
-    block_report_cuts: tuple[int, ...] = tuple(BLOCK_DENOMINATOR_REPORT_CUTS)
-    expected_regions: tuple[str, ...] = tuple(EXPECTED_REGIONS)
-    descriptor_columns: tuple[str, ...] = tuple(DESCRIPTOR_COLUMNS)
+    run_zero_free_analysis: bool = True
+    run_threshold_sensitivity: bool = True
+    quick_mode: bool = False
+    strict_dataset_checks: bool = True
+    block_min_denominators: tuple[int, ...] = BLOCK_MIN_DENOMINATORS
+    block_report_cuts: tuple[int, ...] = BLOCK_DENOMINATOR_REPORT_CUTS
+    expected_regions: tuple[str, ...] = EXPECTED_REGIONS
+    descriptor_columns: tuple[str, ...] = DESCRIPTOR_COLUMNS
 
 
 def build_settings() -> Settings:
-    """Settings from the module-level configuration constants."""
     return Settings()
 
 
 def validate_settings(cfg: Settings) -> None:
-    """Raise a ValueError describing the first inconsistent setting."""
-    unknown = [m for m in cfg.candidate_models if m not in MODEL_SPECS]
-    if unknown:
-        raise ValueError(f"Unknown candidate model(s) {unknown}; choose from {MODEL_NAMES}.")
-    missing_k = [k for k in cfg.candidate_ks if k not in cfg.k_values]
-    if missing_k:
-        raise ValueError(f"candidate_ks {missing_k} are not in k_values {list(cfg.k_values)}.")
-    if (cfg.selected_k is None) != (cfg.selected_model is None):
-        raise ValueError("Set BOTH selected_k and selected_model for Stage E, or leave both None.")
-    if cfg.selected_k is not None:
-        if cfg.selected_k not in cfg.k_values:
-            raise ValueError(f"selected_k must be one of {list(cfg.k_values)}.")
-        if cfg.selected_model not in MODEL_SPECS:
-            raise ValueError(f"selected_model must be one of {MODEL_NAMES}.")
-    if not (0 < cfg.gbm_frac < 1):
-        raise ValueError("gbm_frac must be strictly between 0 and 1.")
+    if cfg.min_school_size < 1:
+        raise ValueError("min_school_size must be >= 1.")
+    if cfg.alternative_min_school_size <= cfg.min_school_size:
+        raise ValueError("alternative_min_school_size must be strictly greater than min_school_size.")
+    if not cfg.k_values or min(cfg.k_values) < 2:
+        raise ValueError("k_values must contain integers >= 2.")
+    if len(set(cfg.k_values)) != len(cfg.k_values):
+        raise ValueError("k_values must not contain duplicates.")
+    if cfg.selected_k is not None and cfg.selected_k not in cfg.k_values:
+        raise ValueError(f"selected_k={cfg.selected_k} must be included in k_values={list(cfg.k_values)}.")
+    if cfg.n_init < 1 or cfg.max_iter < 1:
+        raise ValueError("n_init and max_iter must be >= 1.")
+    if cfg.init_stability_repeats < 1 or cfg.resampling_repeats < 1:
+        raise ValueError("Stability repeat counts must be >= 1.")
+    if not (0.0 < cfg.resampling_fraction < 1.0):
+        raise ValueError("resampling_fraction must be strictly between 0 and 1.")
     if 1 not in cfg.block_min_denominators:
-        raise ValueError("block_min_denominators must include 1 (the primary analysis).")
-    if cfg.min_school_size == cfg.alternative_min_school_size:
-        raise ValueError("alternative_min_school_size must differ from min_school_size.")
+        raise ValueError("block_min_denominators must include 1.")
+
+
+def configure_logger(log_path: Path) -> logging.Logger:
+    logger = logging.getLogger("crla_hellinger_pipeline")
+    logger.setLevel(logging.INFO)
+    logger.handlers.clear()
+    formatter = logging.Formatter(
+        fmt="%(asctime)s | %(levelname)s | %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    )
+    file_handler = logging.FileHandler(log_path, encoding="utf-8")
+    file_handler.setFormatter(formatter)
+    stream_handler = logging.StreamHandler(sys.stdout)
+    stream_handler.setFormatter(formatter)
+    logger.addHandler(file_handler)
+    logger.addHandler(stream_handler)
+    return logger
 
 
 # =============================================================================
-# 3. PATHS, RUN DIRECTORIES, FILE HELPERS
+# 3. PATH RESOLUTION, RUN DIRECTORIES, AND FILE HELPERS
 # =============================================================================
 
-def _search_roots() -> list[Path]:
-    starts = [Path.cwd().resolve()]
+def _search_roots(project_root: Path | None = None) -> list[Path]:
+    starts: list[Path] = []
+    if project_root is not None:
+        starts.append(project_root.expanduser().resolve())
+    starts.append(Path.cwd().resolve())
     try:
         starts.append(Path(__file__).resolve().parent)
-    except NameError:  # running inside a notebook
+    except NameError:
         pass
     roots: list[Path] = []
     for start in starts:
@@ -277,70 +263,93 @@ def _search_roots() -> list[Path]:
 
 
 def resolve_data_path(
-    explicit: Path | None = None, environ: dict | None = None, search_roots: list[Path] | None = None
+    explicit: Path | None = None,
+    project_root: Path | None = None,
+    environ: dict[str, str] | None = None,
+    search_roots: list[Path] | None = None,
 ) -> tuple[Path, Path]:
-    """Return (project_root, data_path).
-
-    Order: CRLA_DATA_PATH environment variable, then ``explicit``, then a search for
-    data/CRLA_2025_2026.csv in the current directory, the script directory and all parents.
-    Raises FileNotFoundError listing every location searched.
-    """
-    environ = os.environ if environ is None else environ
-    from_env = environ.get(DATA_PATH_ENV_VAR)
-    given = from_env or (str(explicit) if explicit else None)
+    """Resolve (project_root, data_path) using env var, explicit path, or parent search."""
+    env = os.environ if environ is None else environ
+    from_env = env.get(DATA_PATH_ENV_VAR)
+    given = from_env or (str(explicit) if explicit is not None else None)
     if given:
         path = Path(given).expanduser().resolve()
         if not path.is_file():
-            source = f"environment variable {DATA_PATH_ENV_VAR}" if from_env else "data_path setting / --data-path"
+            source = f"environment variable {DATA_PATH_ENV_VAR}" if from_env else "--data-path"
             raise FileNotFoundError(f"Dataset not found at {path} (from {source}).")
-        root = path.parent.parent if path.parent.name.lower() == "data" else path.parent
+        if project_root is not None:
+            root = project_root.expanduser().resolve()
+        else:
+            root = path.parent.parent if path.parent.name.lower() == "data" else path.parent
         return root, path
 
     searched: list[str] = []
-    for directory in (search_roots if search_roots is not None else _search_roots()):
+    for directory in (search_roots if search_roots is not None else _search_roots(project_root)):
         candidate = directory / DATA_FILE_RELATIVE
         searched.append(str(candidate))
         if candidate.is_file():
-            return directory, candidate
+            root = project_root.expanduser().resolve() if project_root is not None else directory
+            return root, candidate
+
     raise FileNotFoundError(
-        f"Could not find {DATA_FILE_RELATIVE}. Set {DATA_PATH_ENV_VAR} or pass --data-path. "
-        "Locations searched:\n  " + "\n  ".join(searched)
+        f"Could not locate {DATA_FILE_RELATIVE}. Set {DATA_PATH_ENV_VAR} or pass --data-path.\n"
+        "Searched:\n  " + "\n  ".join(searched)
     )
 
 
-def create_run_directory(output_root: Path, gbm_adjust: bool, now: datetime | None = None) -> Path:
-    """Create a NEW run directory; an existing directory is never reused or overwritten."""
-    tag = "gbm_adjusted" if gbm_adjust else "gbm_unadjusted"
-    parent = output_root / "crla_clustering_results" / tag
+def create_run_directory(output_root: Path, now: datetime | None = None) -> dict[str, Path]:
+    """Create a fresh timestamped Hellinger run directory without overwriting existing runs."""
+    parent = output_root / "crla_clustering_results" / "hellinger_kmeans"
     stamp = (now or datetime.now()).strftime("run_%Y%m%d_%H%M%S")
     for suffix in [""] + [f"_{i:02d}" for i in range(1, 100)]:
-        candidate = parent / (stamp + suffix)
+        run_dir = parent / (stamp + suffix)
         try:
-            candidate.mkdir(parents=True, exist_ok=False)
+            run_dir.mkdir(parents=True, exist_ok=False)
         except FileExistsError:
             continue
-        (candidate / "tables").mkdir()
-        (candidate / "figures").mkdir()
-        return candidate
-    raise RuntimeError(f"Could not create a unique run directory under {parent}.")
+        subdirs = {
+            "root": run_dir,
+            "final": run_dir / "final",
+            "tables": run_dir / "tables",
+            "figures": run_dir / "figures",
+            "diagnostics": run_dir / "diagnostics",
+            "validation": run_dir / "validation",
+            "documentation": run_dir / "documentation",
+        }
+        for key, path in subdirs.items():
+            if key != "root":
+                path.mkdir()
+        return subdirs
+    raise RuntimeError(f"Unable to create a unique run directory under {parent}.")
 
 
-def save_table(table: pd.DataFrame, path: Path, index: bool = False, index_label: str | None = None) -> None:
-    """Write a CSV. An index is written only if requested AND named (never accidentally)."""
+def save_table(
+    table: pd.DataFrame,
+    path: Path,
+    index: bool = False,
+    index_label: str | None = None,
+    mirror_paths: list[Path] | None = None,
+) -> None:
+    """Write CSV deterministically, refusing unnamed indexes, with optional mirror copies."""
     if index and index_label is None and table.index.name is None:
         raise ValueError(f"Refusing to write an unnamed index to {path}.")
     path.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(path, index=index, index_label=index_label if index else None)
+    if mirror_paths:
+        for mirror in mirror_paths:
+            mirror.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, mirror)
 
 
-def save_plot(path: Path) -> None:
+def save_plot(path: Path, fig: plt.Figure | None = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    plt.tight_layout()
-    plt.savefig(path, dpi=220, bbox_inches="tight")
-    plt.close()
+    target = fig if fig is not None else plt.gcf()
+    target.tight_layout()
+    target.savefig(path, dpi=300, bbox_inches="tight")
+    plt.close(target)
 
 
-def file_identity(path: Path) -> dict:
+def file_identity(path: Path) -> dict[str, object]:
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
@@ -348,656 +357,214 @@ def file_identity(path: Path) -> dict:
     stat = path.stat()
     return {
         "path": str(path),
-        "size_bytes": stat.st_size,
+        "size_bytes": int(stat.st_size),
         "modified_utc": datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat(),
         "sha256": digest.hexdigest(),
     }
 
 
 # =============================================================================
-# 4. VALIDATION AND COMPOSITION HELPERS
+# 4. DATA VALIDATION AND ZERO-PRESERVING HELLINGER TRANSFORMATION
 # =============================================================================
 
 def require_columns(data: pd.DataFrame, required: list[str]) -> None:
     missing = [col for col in required if col not in data.columns]
     if missing:
         raise ValueError(
-            "The CSV is missing required columns:\n" + "\n".join(missing)
-            + "\nCheck the dataset version and column names."
+            "Dataset is missing required columns:\n  " + "\n  ".join(missing)
         )
-
-
-def validate_and_close_compositions(data: pd.DataFrame, feature_columns: list[str]) -> pd.DataFrame:
-    """Accept 0-1 or 0-100 scale, reject inconsistent rows, close each row to sum 1."""
-    values = data[feature_columns].apply(pd.to_numeric, errors="coerce")
-    if values.isna().any().any():
-        bad = values.isna().sum()
-        raise ValueError(f"Missing/non-numeric clustering features:\n{bad[bad > 0]}")
-    array = values.to_numpy(dtype=float)
-    if not np.isfinite(array).all():
-        raise ValueError("Clustering features contain non-finite values.")
-    if (array < 0).any():
-        raise ValueError("Clustering features contain negative proportions.")
-    row_sums = array.sum(axis=1)
-    if (row_sums <= 0).any():
-        raise ValueError("At least one school has a zero sum across all five bands.")
-
-    median_sum = float(np.median(row_sums))
-    if np.allclose(row_sums, 1.0, atol=1e-5, rtol=0):
-        proportions = array
-    elif np.allclose(row_sums, 100.0, atol=1e-2, rtol=0):
-        proportions = array / 100.0
-    else:
-        worst = np.max(np.abs(row_sums - median_sum))
-        raise ValueError(
-            "School-wide features do not consistently sum to 1 or 100. "
-            f"Median row sum={median_sum:.8f}; max deviation={worst:.8f}."
-        )
-    proportions = proportions / proportions.sum(axis=1, keepdims=True)
-    return pd.DataFrame(proportions, columns=feature_columns, index=data.index)
 
 
 def validate_schoolwide_count_matrix(data: pd.DataFrame) -> pd.DataFrame:
-    """Validate the five school-wide band counts (non-negative integers summing to n_test_takers)."""
-    counts = data[SCHOOL_TOTAL_COLUMNS].apply(pd.to_numeric, errors="coerce")
+    """Validate that the five school-wide count columns are finite, non-negative integers
+    summing strictly to positive n_test_takers for every school.
+    """
+    require_columns(data, [*COUNT_COLUMNS, "n_test_takers", "school_id"])
+    counts = data[COUNT_COLUMNS].apply(pd.to_numeric, errors="coerce")
     if counts.isna().any().any():
         bad = counts.isna().sum()
-        raise ValueError(f"Missing/non-numeric school-wide band counts:\n{bad[bad > 0]}")
+        raise ValueError(f"Missing or non-numeric school-wide band counts:\n{bad[bad > 0]}")
+
     values = counts.to_numpy(dtype=float)
-    if not np.isfinite(values).all() or (values < 0).any():
-        raise ValueError("School-wide band counts must be finite and non-negative.")
+    if not np.isfinite(values).all():
+        raise ValueError("School-wide band counts contain non-finite values.")
+    if (values < 0).any():
+        raise ValueError("School-wide band counts contain negative values.")
     if not np.allclose(values, np.round(values), atol=1e-8, rtol=0):
-        raise ValueError("School-wide band counts must be integers.")
+        raise ValueError("School-wide band counts must be exact integers.")
+
     row_totals = values.sum(axis=1)
     if (row_totals <= 0).any():
-        raise ValueError("At least one school has zero total school-wide band counts.")
+        raise ValueError("At least one school has a non-positive total across the five bands.")
 
-    expected = pd.to_numeric(data["n_test_takers"], errors="coerce").to_numpy(dtype=float)
-    mismatches = ~np.isclose(row_totals, expected, atol=0, rtol=0)
+    expected_n = pd.to_numeric(data["n_test_takers"], errors="coerce").to_numpy(dtype=float)
+    if not np.isfinite(expected_n).all() or (expected_n <= 0).any():
+        raise ValueError("n_test_takers must be finite and strictly positive.")
+
+    mismatches = ~np.isclose(row_totals, expected_n, atol=0.0, rtol=0.0)
     if mismatches.any():
         bad_ids = data.loc[mismatches, "school_id"].astype(str).head(10).tolist()
         raise ValueError(
-            "School-wide band counts must sum exactly to n_test_takers. "
-            "Mismatches include: " + ", ".join(bad_ids)
-            + f". Total mismatches: {int(mismatches.sum())}."
+            f"School-wide counts do not sum to n_test_takers for {int(mismatches.sum())} school(s). "
+            f"Examples: {', '.join(bad_ids)}"
         )
+
     return pd.DataFrame(
-        np.round(values).astype(np.int64), columns=SCHOOL_TOTAL_COLUMNS, index=data.index
+        np.round(values).astype(np.int64),
+        columns=COUNT_COLUMNS,
+        index=data.index,
     )
 
 
-def count_compositions_to_proportions(counts: np.ndarray) -> np.ndarray:
-    x = np.asarray(counts, dtype=float)
-    if x.ndim != 2 or x.shape[1] != len(BANDS):
-        raise ValueError(f"Expected a 2D count matrix with {len(BANDS)} columns.")
-    totals = x.sum(axis=1, keepdims=True)
-    if (totals <= 0).any():
-        raise ValueError("Every count composition must have a positive total.")
-    return x / totals
+def counts_to_proportions_and_hellinger(counts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Compute observed proportions P and Hellinger-transformed matrix H = sqrt(P).
 
-
-# =============================================================================
-# 5. GBM BAYESIAN-MULTIPLICATIVE ZERO REPLACEMENT (algorithm unchanged)
-# =============================================================================
-
-def bayesian_multiplicative_zero_replacement(
-    counts: np.ndarray,
-    reference_counts: np.ndarray | None = None,
-    frac: float = BAYESIAN_REPLACEMENT_FRAC,
-    adjust: bool = BAYESIAN_REPLACEMENT_ADJUST,
-) -> tuple[np.ndarray, pd.DataFrame]:
-    """GBM replacement following zCompositions::cmultRepl(method="GBM").
-
-    In-sample rows use a leave-one-school-out prior. If ``reference_counts`` is given
-    (holdout data), that matrix is the prior reference, so the rows being replaced never
-    contribute to their own prior (no holdout leakage).
-
-    Returns (strictly positive compositions, component-level diagnostics). The
-    diagnostics have one row per replaced zero component and record the uncapped
-    posterior mean, the column minimum, the cap, and whether the cap was applied.
+    Strictly preserves all observed zero components without replacement, pseudocounts,
+    epsilon offsets, or logarithmic transforms.
     """
-    x = np.asarray(counts, dtype=float)
+    x = np.asarray(counts, dtype=np.float64)
     if x.ndim != 2 or x.shape[1] != len(BANDS):
-        raise ValueError(f"Expected a 2D count matrix with {len(BANDS)} columns.")
-    if not np.isfinite(x).all() or (x < 0).any():
-        raise ValueError("Counts must be finite and non-negative.")
-    if not np.allclose(x, np.round(x), atol=1e-8, rtol=0):
-        raise ValueError("Bayesian-multiplicative replacement requires integer counts.")
-    if not (0 < frac < 1):
-        raise ValueError("frac must be between 0 and 1.")
-    row_totals = x.sum(axis=1)
+        raise ValueError(f"Expected a 2D count array with {len(BANDS)} columns, got shape {x.shape}.")
+    if not np.isfinite(x).all():
+        raise ValueError("Count matrix contains non-finite entries.")
+    if (x < 0).any():
+        raise ValueError("Count matrix contains negative entries.")
+
+    row_totals = x.sum(axis=1, keepdims=True)
     if (row_totals <= 0).any():
-        raise ValueError("Every count composition must have a positive total.")
+        raise ValueError("Every school must have a strictly positive total count.")
 
-    leave_one_out = reference_counts is None
-    reference = x if leave_one_out else np.asarray(reference_counts, dtype=float)
-    if reference.ndim != 2 or reference.shape[1] != x.shape[1]:
-        raise ValueError("reference_counts must have the same number of parts as counts.")
-    if (
-        not np.isfinite(reference).all()
-        or (reference < 0).any()
-        or not np.allclose(reference, np.round(reference), atol=1e-8, rtol=0)
-    ):
-        raise ValueError("reference_counts must be finite non-negative integers.")
-    if (reference.sum(axis=1) <= 0).any():
-        raise ValueError("Every reference count row must have a positive total.")
+    P = x / row_totals
+    H = np.sqrt(P)
+    # Guarantee exact IEEE-754 +0.0 on zero components
+    zero_mask = x == 0
+    H[zero_mask] = 0.0
 
-    reference_proportions = reference / reference.sum(axis=1)[:, None]
-    pooled_reference = reference.sum(axis=0)
-    if (pooled_reference <= 0).any():
-        absent = [BANDS[j] for j in np.flatnonzero(pooled_reference <= 0)]
-        raise ValueError(f"No positive reference count for parts: {absent}.")
+    # Explicit mandatory numerical & zero-preservation assertions
+    if not np.allclose(P.sum(axis=1), 1.0, atol=1e-12, rtol=0.0):
+        raise AssertionError("Proportions P do not sum to 1.0 within tolerance.")
+    if not np.isfinite(H).all():
+        raise AssertionError("Hellinger matrix H contains non-finite values.")
+    if not (H >= 0.0).all():
+        raise AssertionError("Hellinger matrix H contains negative values.")
+    if not np.array_equal(H[zero_mask], np.zeros_like(H[zero_mask])):
+        raise AssertionError("Observed zero counts were not preserved as exact zeros in H.")
+    if not np.array_equal(H == 0.0, zero_mask):
+        raise AssertionError("Mismatch between zero locations in counts and zero locations in H.")
 
-    column_min_positive = np.empty(x.shape[1], dtype=float)
-    for j in range(x.shape[1]):
-        positive_values = reference_proportions[reference[:, j] > 0, j]
-        column_min_positive[j] = float(positive_values.min())
-
-    result = count_compositions_to_proportions(x)
-    rows: list[dict] = []
-
-    for i in range(x.shape[0]):
-        zero_mask = x[i] == 0
-        zero_idx = np.flatnonzero(zero_mask)
-        if zero_idx.size == 0:
-            continue
-
-        prior_counts = pooled_reference - x[i] if leave_one_out else pooled_reference
-        prior_total = float(prior_counts.sum())
-        if prior_total <= 0 or (prior_counts <= 0).any():
-            raise ValueError(f"Cannot form a positive GBM prior for row {i}.")
-
-        t = prior_counts / prior_total
-        geo_mean = float(np.exp(np.mean(np.log(t))))
-        s = 1.0 / geo_mean
-        n_i = float(row_totals[i])
-        posterior = t * (s / (n_i + s))
-
-        uncapped = posterior[zero_idx].copy()
-        minima = column_min_positive[zero_idx]
-        exceeds = uncapped > minima
-        final = uncapped.copy()
-        if adjust:
-            final[exceeds] = frac * minima[exceeds]
-
-        replacement_sum = float(final.sum())
-        if replacement_sum >= 1.0:
-            raise ValueError(f"GBM replacements for row {i} sum to {replacement_sum:.6g}.")
-
-        result[i, zero_idx] = final
-        nz = np.flatnonzero(~zero_mask)
-        result[i, nz] *= 1.0 - replacement_sum
-
-        for local, j in enumerate(zero_idx):
-            rows.append({
-                "row_index": int(i),
-                "n_test_takers": int(n_i),
-                "band": BANDS[j],
-                "zero_parts_in_school": int(zero_idx.size),
-                "prior_strength_s": s,
-                "prior_geometric_mean": geo_mean,
-                "posterior_mean_uncapped": float(uncapped[local]),
-                "column_min_positive_proportion": float(minima[local]),
-                "cap_value": float(frac * minima[local]),
-                "exceeds_column_min": bool(exceeds[local]),
-                "was_adjusted": bool(adjust and exceeds[local]),
-                "replacement_before_rescale": float(final[local]),
-                "sum_replaced_zero_proportions_school": replacement_sum,
-                "nonzero_scaling_factor_school": 1.0 - replacement_sum,
-            })
-
-    if not np.isfinite(result).all() or (result <= 0).any():
-        raise ValueError("GBM replacement failed to produce strictly positive compositions.")
-    if not np.allclose(result.sum(axis=1), 1.0, atol=1e-10, rtol=0):
-        raise ValueError("GBM replacement produced compositions that do not sum to one.")
-
-    return result, pd.DataFrame(rows, columns=DIAG_COLUMNS)
+    return P, H
 
 
-def clr_transform(compositions: np.ndarray) -> np.ndarray:
-    """Centered log-ratio transform, row-wise. Input must be strictly positive."""
-    if (compositions <= 0).any():
-        raise ValueError("CLR input must be strictly positive; replace zeros first.")
-    log_x = np.log(compositions)
-    return log_x - log_x.mean(axis=1, keepdims=True)
+def validate_strict_dataset_expectations(
+    df_full: pd.DataFrame,
+    df_primary: pd.DataFrame,
+    counts_primary: np.ndarray,
+    df_sensitivity_20: pd.DataFrame,
+) -> pd.DataFrame:
+    """Verify exact known benchmarks of the Philippine CRLA 2025-2026 dataset."""
+    n_total = len(df_full)
+    n_primary = len(df_primary)
+    n_excluded = n_total - n_primary
+    zero_mask = counts_primary == 0
+    n_zero_schools = int(zero_mask.any(axis=1).sum())
+    n_zero_free = int((~zero_mask.any(axis=1)).sum())
+    n_zero_components = int(zero_mask.sum())
+    n_sens_20 = len(df_sensitivity_20)
 
+    assertions = [
+        ("total_dataset_schools", n_total, EXPECTED_TOTAL_SCHOOLS),
+        ("primary_eligible_schools_n_ge_12", n_primary, EXPECTED_PRIMARY_SCHOOLS),
+        ("excluded_schools_n_lt_12", n_excluded, EXPECTED_EXCLUDED_SCHOOLS),
+        ("primary_zero_containing_schools", n_zero_schools, EXPECTED_ZERO_CONTAINING_SCHOOLS),
+        ("primary_zero_free_schools", n_zero_free, EXPECTED_ZERO_FREE_SCHOOLS),
+        ("primary_total_zero_components", n_zero_components, EXPECTED_ZERO_COMPONENTS),
+        ("sensitivity_eligible_schools_n_ge_20", n_sens_20, EXPECTED_SENSITIVITY_20_SCHOOLS),
+    ]
 
-def summarise_replacement_diagnostics(diag: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """Cap summaries (by band, by school size, overall) from component diagnostics."""
-    if diag.empty:
-        return {"by_band": pd.DataFrame(), "by_size": pd.DataFrame(), "overall": pd.DataFrame()}
-
-    by_band = (
-        diag.groupby("band")
-        .agg(
-            zero_components=("band", "size"),
-            exceeds_column_min=("exceeds_column_min", "sum"),
-            adjusted=("was_adjusted", "sum"),
-            column_min_positive_pct=("column_min_positive_proportion", lambda s: s.iloc[0] * 100),
-            cap_value_pct=("cap_value", lambda s: s.iloc[0] * 100),
-        )
-        .reindex(BANDS)
-        .dropna(how="all")
-    )
-    by_band["pct_exceeding_column_min"] = by_band["exceeds_column_min"] / by_band["zero_components"] * 100
-    by_band["pct_adjusted"] = by_band["adjusted"] / by_band["zero_components"] * 100
-    by_band = by_band.rename_axis("band").reset_index()
-
-    school = diag.groupby("row_index").agg(
-        n_test_takers=("n_test_takers", "first"),
-        mass_as_run=("replacement_before_rescale", "sum"),
-        mass_uncapped=("posterior_mean_uncapped", "sum"),
-        zero_components=("band", "size"),
-    )
-    school["size_group"] = pd.cut(
-        school["n_test_takers"], bins=[0, 20, 50, np.inf], labels=["<=20", "21-50", ">50"]
-    )
-    by_size = (
-        school.groupby("size_group", observed=True)
-        .agg(
-            zero_schools=("n_test_takers", "size"),
-            zero_components=("zero_components", "sum"),
-            median_mass_as_run_pct=("mass_as_run", lambda s: s.median() * 100),
-            median_mass_uncapped_pct=("mass_uncapped", lambda s: s.median() * 100),
-        )
-        .reset_index()
-    )
-    overall = pd.DataFrame([{
-        "zero_schools": int(school.shape[0]),
-        "zero_components": int(len(diag)),
-        "components_exceeding_column_min": int(diag["exceeds_column_min"].sum()),
-        "components_adjusted": int(diag["was_adjusted"].sum()),
-        "pct_components_adjusted": float(diag["was_adjusted"].mean() * 100),
-    }])
-    return {"by_band": by_band, "by_size": by_size, "overall": overall}
-
-
-def zero_proportion_diagnostic(
-    count_matrix: np.ndarray, z_warning: float
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Report schools by proportion of zero-valued components versus ``z_warning``.
-
-    Reporting only: no school is removed and no composition is modified. Schools
-    EXCEEDING the threshold (zero proportion > z_warning) are reported separately from
-    schools EXACTLY AT it (zero proportion == z_warning).
-    """
-    n_schools, n_parts = count_matrix.shape
-    zeros = (count_matrix == 0).sum(axis=1)
-    fraction = zeros / n_parts
-    exceeds = fraction > z_warning + 1e-12
-    at_threshold = np.isclose(fraction, z_warning, atol=1e-12, rtol=0)
-
-    rows = []
-    for z in range(n_parts + 1):
-        zero_fraction = z / n_parts
-        if zero_fraction > z_warning + 1e-12:
-            status = "exceeds_z_warning"
-        elif np.isclose(zero_fraction, z_warning, atol=1e-12, rtol=0):
-            status = "exactly_at_z_warning"
-        else:
-            status = "below_z_warning"
-        schools = int((zeros == z).sum())
-        rows.append({
-            "zero_components_in_school": z, "zero_proportion": zero_fraction,
-            "schools": schools, "pct_of_schools": schools / n_schools * 100, "status": status,
+    records = []
+    failures = []
+    for name, observed, expected in assertions:
+        passed = observed == expected
+        records.append({
+            "validation_rule": name,
+            "observed": observed,
+            "expected": expected,
+            "passed": passed,
         })
-    summary = pd.DataFrame([{
-        "z_warning": z_warning, "components_per_school": n_parts, "schools": n_schools,
-        "schools_exceeding_z_warning": int(exceeds.sum()),
-        "schools_exactly_at_z_warning": int(at_threshold.sum()),
-        "schools_below_z_warning": int((~exceeds & ~at_threshold).sum()),
-        "max_zero_components_observed": int(zeros.max()),
-        "action": "reported_only; no school removed or modified",
-    }])
-    return pd.DataFrame(rows), summary
+        if not passed:
+            failures.append(f"{name}: observed={observed}, expected={expected}")
 
-
-# =============================================================================
-# 6. ANALYSIS DATA CONTAINER
-# =============================================================================
-
-@dataclass
-class AnalysisData:
-    """Validated eligible-school data, prepared once and reused by every stage."""
-
-    schools: pd.DataFrame        # eligible schools (full original columns)
-    counts_df: pd.DataFrame      # validated school-wide band counts (int)
-    count_matrix: np.ndarray     # float copy of counts_df
-    X_raw: np.ndarray            # count-derived proportions (zeros retained)
-    X_clr: np.ndarray            # GBM-CLR coordinates (shared by BOTH CLR models)
-    gbm_diagnostics: pd.DataFrame
-
-    @property
-    def n_test_takers(self) -> pd.Series:
-        return self.schools["n_test_takers"]
-
-
-def prepare_analysis_data(
-    df_full: pd.DataFrame, min_school_size: int, gbm_frac: float, gbm_adjust: bool
-) -> AnalysisData:
-    schools = df_full.loc[df_full["n_test_takers"] >= min_school_size].copy()
-    if schools.empty:
-        raise ValueError(f"No schools remain with n_test_takers >= {min_school_size}.")
-    counts_df = validate_schoolwide_count_matrix(schools)
-    count_matrix = counts_df.to_numpy(dtype=float)
-    X_raw = count_compositions_to_proportions(count_matrix)
-    replaced, diagnostics = bayesian_multiplicative_zero_replacement(
-        count_matrix, frac=gbm_frac, adjust=gbm_adjust
-    )
-    X_clr = clr_transform(replaced)
-    diagnostics.insert(
-        0, "school_id", schools["school_id"].astype(str).to_numpy()[diagnostics["row_index"].to_numpy()]
-    )
-    return AnalysisData(schools, counts_df, count_matrix, X_raw, X_clr, diagnostics)
-
-
-# =============================================================================
-# 7. FEATURE SPACES, FITTING AND METRICS
-# =============================================================================
-
-def native_space(model_name: str, X_raw: np.ndarray, X_clr: np.ndarray) -> np.ndarray:
-    """The feature array a model is actually fitted on."""
-    if model_name not in MODEL_SPECS:
-        raise ValueError(f"Unknown model '{model_name}'; choose from {MODEL_NAMES}.")
-    if MODEL_SPECS[model_name].native_is_clr:
-        return X_clr
-    return X_raw[:, [AT_GRADE_IDX]]  # exactly one feature: At Grade Level proportion
-
-
-@dataclass(frozen=True)
-class PartitionFit:
-    labels: np.ndarray
-    inertia_native: float | None  # K-Means inertia in native space; None for Ward
-
-
-def make_kmeans(k: int, cfg: Settings, n_init: int | None = None, random_state: int | None = None) -> KMeans:
-    return KMeans(
-        n_clusters=k, init="k-means++",
-        n_init=cfg.n_init if n_init is None else n_init,
-        max_iter=cfg.max_iter,
-        random_state=cfg.random_state if random_state is None else random_state,
-    )
-
-
-def fit_partition(
-    model_name: str, k: int, X_raw: np.ndarray, X_clr: np.ndarray, cfg: Settings,
-    ward_tree: np.ndarray | None = None,
-) -> PartitionFit:
-    spec = MODEL_SPECS[model_name]
-    if spec.algorithm == "kmeans":
-        model = make_kmeans(k, cfg)
-        labels = model.fit_predict(native_space(model_name, X_raw, X_clr))
-        return PartitionFit(labels.astype(int), float(model.inertia_))
-    tree = ward_tree if ward_tree is not None else linkage(X_clr, method="ward", metric="euclidean")
-    return PartitionFit(cut_tree(tree, n_clusters=[k]).ravel().astype(int), None)
-
-
-def cluster_centroids(X: np.ndarray, labels: np.ndarray, k: int) -> np.ndarray:
-    """k x d centroid matrix indexed by label id (labels must be exactly 0..k-1)."""
-    if set(np.unique(labels)) != set(range(k)):
-        raise ValueError(f"Expected labels 0..{k - 1}, found {sorted(set(np.unique(labels)))}.")
-    return np.vstack([X[labels == c].mean(axis=0) for c in range(k)])
-
-
-def assign_to_nearest_centroid(X_new: np.ndarray, centroids: np.ndarray) -> np.ndarray:
-    """Nearest-centroid assignment (the approximation used for Ward holdout schools)."""
-    return np.argmin(cdist(X_new, centroids, "sqeuclidean"), axis=1)
-
-
-def within_cluster_sum_squares(space: np.ndarray, labels: np.ndarray) -> float:
-    """INTERNAL WSS: centroids are derived from the same data being evaluated."""
-    total = 0.0
-    for cluster_id in np.unique(labels):
-        points = space[labels == cluster_id]
-        total += float(((points - points.mean(axis=0)) ** 2).sum())
-    return total
-
-
-def transfer_wss(X_holdout: np.ndarray, holdout_labels: np.ndarray, development_centroids: np.ndarray) -> float:
-    """TRANSFER WSS: sum_i || x_i(holdout) - mu_{c_i}(development) ||^2."""
-    diffs = X_holdout - development_centroids[holdout_labels]
-    return float((diffs ** 2).sum())
-
-
-def sampled_silhouette(X: np.ndarray, labels: np.ndarray, cfg: Settings) -> float:
-    """Silhouette using a seeded sample of cfg.silhouette_sample_size (same indices for every model)."""
-    n, n_labels = len(labels), len(np.unique(labels))
-    if n_labels < 2 or n_labels >= n:
-        raise ValueError(f"Silhouette undefined: {n_labels} cluster(s) among {n} observations.")
-    size = cfg.silhouette_sample_size
-    try:
-        if size is not None and size < n:
-            size = min(max(size, n_labels + 1), n)
-            return float(silhouette_score(
-                X, labels, metric="euclidean", sample_size=size, random_state=cfg.random_state
-            ))
-        return float(silhouette_score(X, labels, metric="euclidean"))
-    except ValueError as exc:
+    if failures:
         raise ValueError(
-            f"Silhouette failed (n={n}, clusters={n_labels}, sample_size={size}): {exc}"
-        ) from exc
+            "Dataset failed strict CRLA 2025-2026 validation invariants:\n  "
+            + "\n  ".join(failures)
+        )
+    return pd.DataFrame(records)
 
-
-def exact_silhouette(X: np.ndarray, labels: np.ndarray) -> float:
-    return float(silhouette_score(X, labels, metric="euclidean"))
-
-
-def partition_metrics(
-    X_native: np.ndarray, X_clr: np.ndarray, labels: np.ndarray, native_is_clr: bool, cfg: Settings
-) -> dict:
-    """Internal metrics in the model's native space and in common CLR space.
-
-    ``native_is_clr`` is passed explicitly (from MODEL_SPECS); object identity is never used.
-    """
-    if native_is_clr and X_native.shape != X_clr.shape:
-        raise ValueError("native_is_clr=True but native and CLR arrays have different shapes.")
-    n = len(labels)
-    sizes = pd.Series(labels).value_counts()
-    sil_clr = sampled_silhouette(X_clr, labels, cfg)
-    wss_clr = within_cluster_sum_squares(X_clr, labels)
-    if native_is_clr:
-        sil_native, wss_native = sil_clr, wss_clr
-    else:
-        sil_native = sampled_silhouette(X_native, labels, cfg)
-        wss_native = within_cluster_sum_squares(X_native, labels)
-    return {
-        "silhouette_native": sil_native,
-        "silhouette_clr": sil_clr,
-        "wss_internal_native": wss_native,
-        "wss_internal_clr": wss_clr,
-        "wss_internal_native_per_school": wss_native / n,
-        "wss_internal_clr_per_school": wss_clr / n,
-        "smallest_cluster_n": int(sizes.min()),
-        "largest_cluster_n": int(sizes.max()),
-        "smallest_cluster_pct": float(sizes.min() / n * 100),
-        "largest_cluster_pct": float(sizes.max() / n * 100),
-        "number_of_clusters": int(len(sizes)),
-    }
-
-
-def relabel_by_at_grade(
-    labels: np.ndarray, at_grade_proportion: np.ndarray
-) -> tuple[np.ndarray, pd.DataFrame]:
-    """Presentation labels 1..k ordered by ascending mean At Grade Level share.
-
-    Cluster ids from K-Means/Ward are arbitrary. This ordering is for presentation only
-    and is NOT a ranking of school quality. The original-to-presented mapping is returned.
-    """
-    ids = np.unique(labels)
-    means = {c: float(at_grade_proportion[labels == c].mean()) for c in ids}
-    order = sorted(ids, key=lambda c: means[c])
-    mapping = {old: new for new, old in enumerate(order, start=1)}
-    relabeled = np.array([mapping[c] for c in labels], dtype=int)
-    table = pd.DataFrame({
-        "original_label": order,
-        "presented_label": [mapping[c] for c in order],
-        "mean_at_grade_level_pct": [means[c] * 100 for c in order],
-        "school_count": [int((labels == c).sum()) for c in order],
-        "ordering_note": "presentation order by ascending mean At Grade Level share; not a quality ranking",
-    })
-    return relabeled, table
-
-
-def matched_agreement(a: np.ndarray, b: np.ndarray) -> float:
-    """Share of schools that agree after optimally matching cluster labels."""
-    ct = pd.crosstab(pd.Series(a), pd.Series(b)).to_numpy()
-    r, c = linear_sum_assignment(-ct)
-    return float(ct[r, c].sum() / ct.sum())
-
-
-def summarise_ari(values: pd.Series, prefix: str) -> dict:
-    return {
-        f"{prefix}_n": int(len(values)),
-        f"{prefix}_mean": float(values.mean()),
-        f"{prefix}_sd": float(values.std(ddof=1)) if len(values) > 1 else float("nan"),
-        f"{prefix}_min": float(values.min()),
-    }
-
-
-# =============================================================================
-# 8. PROFILES (always computed from validated counts, never from a % column)
-# =============================================================================
-
-def compute_profiles(
-    counts_df: pd.DataFrame, n_test_takers: pd.Series, labels: np.ndarray
-) -> dict[str, pd.DataFrame]:
-    """Cluster x band tables in percent.
-
-    mean/median/sd: UNWEIGHTED across schools (primary; the school is the unit).
-    pooled: aggregate band counts / aggregate test takers within each cluster
-    (supplementary; student-weighted).
-    """
-    counts = counts_df.copy()
-    counts.columns = BANDS
-    lab = pd.Series(np.asarray(labels), index=counts.index, name="cluster")
-    props = counts.div(counts.sum(axis=1), axis=0) * 100.0
-
-    pooled_counts = counts.groupby(lab).sum()
-    pooled_n = n_test_takers.groupby(lab).sum()
-    if not np.array_equal(pooled_counts.sum(axis=1).to_numpy(), pooled_n.to_numpy()):
-        raise ValueError("Aggregate band counts do not equal aggregate test takers within clusters.")
-    sizes = lab.value_counts().sort_index()
-    return {
-        "mean": props.groupby(lab).mean(),
-        "median": props.groupby(lab).median(),
-        "sd": props.groupby(lab).std(ddof=1),
-        "pooled": pooled_counts.div(pooled_n, axis=0) * 100.0,
-        "sizes": pd.DataFrame({
-            "cluster": sizes.index,
-            "school_count": sizes.to_numpy(),
-            "school_pct_of_eligible": sizes.to_numpy() / len(lab) * 100.0,
-            "test_taker_count": pooled_n.to_numpy(),
-            "test_taker_pct": pooled_n.to_numpy() / pooled_n.sum() * 100.0,
-        }),
-    }
-
-
-def bands_by_cluster(table: pd.DataFrame) -> pd.DataFrame:
-    """Report layout: proficiency bands as rows, clusters as columns."""
-    wide = table.T.copy()
-    wide.index = [BAND_LABELS[b] for b in wide.index]
-    wide.columns = [f"Cluster {c}" for c in wide.columns]
-    wide.index.name = "Proficiency band"
-    return wide
-
-
-def write_profile_tables(profiles: dict[str, pd.DataFrame], directory: Path) -> None:
-    label = "Proficiency band"
-    save_table(bands_by_cluster(profiles["mean"]), directory / "profile_school_mean_pct_bands_by_cluster.csv",
-               index=True, index_label=label)
-    save_table(bands_by_cluster(profiles["median"]), directory / "profile_school_median_pct_bands_by_cluster.csv",
-               index=True, index_label=label)
-    save_table(bands_by_cluster(profiles["sd"]), directory / "profile_school_sd_pct_bands_by_cluster.csv",
-               index=True, index_label=label)
-    save_table(bands_by_cluster(profiles["pooled"]),
-               directory / "profile_SUPPLEMENTARY_pooled_student_weighted_pct_bands_by_cluster.csv",
-               index=True, index_label=label)
-    save_table(profiles["sizes"], directory / "cluster_sizes.csv")
-
-
-# =============================================================================
-# 9. STAGE A: DATA QUALITY, REGIONS
-# =============================================================================
 
 def data_quality_checks(df: pd.DataFrame) -> pd.DataFrame:
-    checks: list[dict] = []
+    """Comprehensive data-quality diagnostics on the full dataset."""
+    checks: list[dict[str, object]] = []
 
-    def add_check(name: str, value, notes: str = "") -> None:
+    def add_check(name: str, value: object, notes: str = "") -> None:
         checks.append({"check": name, "result": value, "notes": notes})
 
     add_check("rows", len(df))
     add_check("columns", len(df.columns))
     add_check("missing_cells", int(df.isna().sum().sum()))
     add_check("duplicate_school_ids", int(df["school_id"].duplicated().sum()))
-    add_check("schools_below_10_test_takers", int((df["n_test_takers"] < 10).sum()))
+    add_check("schools_below_12_test_takers", int((df["n_test_takers"] < 12).sum()))
     add_check("schools_below_20_test_takers", int((df["n_test_takers"] < 20).sum()))
     add_check("distinct_regions", int(df["region"].nunique()))
-
     add_check(
         "schoolwide_band_count_sum_mismatches",
-        int((df[SCHOOL_TOTAL_COLUMNS].sum(axis=1) != df["n_test_takers"]).sum()),
-        "Five school-wide band counts compared with n_test_takers.",
+        int((df[COUNT_COLUMNS].sum(axis=1) != df["n_test_takers"]).sum()),
+        "Five school-wide band counts compared against n_test_takers.",
     )
 
-    supplied = df[SCHOOL_PERCENT_COLUMNS].apply(pd.to_numeric, errors="coerce")
-    sums = supplied.sum(axis=1).to_numpy(dtype=float)
-    median_sum = float(np.nanmedian(sums))
-    expected_sum = 1.0 if abs(median_sum - 1.0) < abs(median_sum - 100.0) else 100.0
-    tol = 1e-5 if expected_sum == 1.0 else 1e-2
-    add_check(
-        "schoolwide_percentage_rows_outside_expected_sum",
-        int((~np.isclose(sums, expected_sum, atol=tol, rtol=0)).sum()),
-        f"Expected row sum approximately {expected_sum:g} before closure.",
-    )
+    if all(col in df.columns for col in SCHOOL_PERCENT_COLUMNS):
+        supplied = df[SCHOOL_PERCENT_COLUMNS].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float)
+        sums = np.nansum(supplied, axis=1)
+        scale = 1.0 if abs(float(np.nanmedian(sums)) - 1.0) < abs(float(np.nanmedian(sums)) - 100.0) else 100.0
+        closed = supplied / sums[:, None]
+        count_derived = df[COUNT_COLUMNS].to_numpy(dtype=float) / df["n_test_takers"].to_numpy(dtype=float)[:, None]
+        add_check(
+            "max_abs_diff_supplied_pct_vs_count_proportions",
+            float(np.nanmax(np.abs(closed - count_derived))),
+            f"Supplied percentages (raw median sum={scale:g}) vs exact count-derived proportions.",
+        )
 
-    closed = validate_and_close_compositions(df, SCHOOL_PERCENT_COLUMNS)
-    count_derived = df[SCHOOL_TOTAL_COLUMNS].div(df["n_test_takers"].replace(0, np.nan), axis=0)
-    count_derived.columns = SCHOOL_PERCENT_COLUMNS
-    add_check(
-        "max_abs_difference_supplied_vs_count_derived_proportions",
-        float(np.nanmax(np.abs(closed.to_numpy() - count_derived.to_numpy()))),
-        "Supplied school percentages (closed to proportions) vs band counts / n_test_takers.",
-    )
-
-    mt_sum = df["g1_mt_total"] + df["g2_mt_total"] + df["g3_mt_total"]
-    add_check(
-        "mother_tongue_sum_vs_n_test_takers_mismatches", int((mt_sum != df["n_test_takers"]).sum()),
-        "Diagnostic only; not used to filter schools.",
-    )
-
-    zero_flag_columns = []
     for block_name, (prefix, total_col) in ASSESSMENT_BLOCKS.items():
-        band_cols = [f"{prefix}_{band}" for band in BANDS]
-        block_sum = df[band_cols].sum(axis=1)
-        add_check(f"{block_name}_band_count_sum_mismatches", int((block_sum != df[total_col]).sum()))
-        zero_flag = df[total_col].eq(0)
-        add_check(f"{block_name}_zero_totals", int(zero_flag.sum()))
-        add_check(f"{block_name}_zero_total_with_positive_band_count", int((zero_flag & block_sum.gt(0)).sum()))
-        zero_flag_columns.append(zero_flag.rename(block_name))
+        if total_col in df.columns and all(f"{prefix}_{b}" in df.columns for b in BANDS):
+            band_cols = [f"{prefix}_{b}" for b in BANDS]
+            block_sum = df[band_cols].sum(axis=1)
+            add_check(f"{block_name}_band_count_sum_mismatches", int((block_sum != df[total_col]).sum()))
+            add_check(f"{block_name}_zero_totals", int(df[total_col].eq(0).sum()))
 
-    zero_flags = pd.concat(zero_flag_columns, axis=1)
-    add_check("unique_schools_with_at_least_one_zero_assessment_block", int(zero_flags.any(axis=1).sum()))
-    g3 = ["Grade 3 Mother Tongue", "Grade 3 Filipino", "Grade 3 English"]
-    add_check("schools_with_all_three_grade3_blocks_zero", int(zero_flags[g3].all(axis=1).sum()))
     return pd.DataFrame(checks)
 
 
 def validate_regions(df: pd.DataFrame, expected: tuple[str, ...]) -> pd.DataFrame:
-    """Report expected, missing and unexpected region categories (never assumes they are fine)."""
     observed = df["region"].fillna("Missing").astype(str).value_counts()
     rows = []
     for region in expected:
         schools = int(observed.get(region, 0))
-        rows.append({"region": region, "schools": schools,
-                     "status": "expected_present" if schools else "expected_MISSING"})
+        rows.append({
+            "region": region,
+            "schools": schools,
+            "status": "expected_present" if schools > 0 else "expected_MISSING",
+        })
     for region, schools in observed.items():
         if region not in expected:
-            rows.append({"region": region, "schools": int(schools), "status": "UNEXPECTED_category"})
+            rows.append({
+                "region": region,
+                "schools": int(schools),
+                "status": "UNEXPECTED_category",
+            })
     return pd.DataFrame(rows)
 
 
 def retention_table(df: pd.DataFrame, column: str, min_school_size: int) -> pd.DataFrame:
-    """Schools before filtering, eligible, and excluded under n >= min_school_size, per category."""
     d = df.copy()
     d[column] = d[column].fillna("Missing").astype(str)
     eligible = d["n_test_takers"] >= min_school_size
@@ -1007,1003 +574,1825 @@ def retention_table(df: pd.DataFrame, column: str, min_school_size: int) -> pd.D
     })
     table["excluded_schools"] = table["total_schools_before_filtering"] - table["eligible_schools"]
     table.loc["Total"] = table.sum()
-    table["pct_eligible"] = table["eligible_schools"] / table["total_schools_before_filtering"] * 100
-    table["pct_excluded"] = table["excluded_schools"] / table["total_schools_before_filtering"] * 100
+    table["pct_eligible"] = table["eligible_schools"] / table["total_schools_before_filtering"] * 100.0
+    table["pct_excluded"] = table["excluded_schools"] / table["total_schools_before_filtering"] * 100.0
     return table.rename_axis(column).reset_index()
 
 
 # =============================================================================
-# 10. STAGE B: GBM adjust=True vs adjust=False
+# 5. ANALYSIS DATA CONTAINER
 # =============================================================================
 
-def gbm_adjustment_sensitivity(data: AnalysisData, cfg: Settings, run_dir: Path) -> pd.DataFrame:
-    tables = run_dir / "tables"
-    runs: dict[bool, dict] = {}
-    need_ward = any(MODEL_SPECS[m].algorithm == "ward" for m in cfg.candidate_models)
-    for adjust in (True, False):
-        replaced, diag = bayesian_multiplicative_zero_replacement(
-            data.count_matrix, frac=cfg.gbm_frac, adjust=adjust
-        )
-        clr = clr_transform(replaced)
-        runs[adjust] = {
-            "diag": diag, "clr": clr,
-            "tree": linkage(clr, method="ward", metric="euclidean") if need_ward else None,
-        }
+@dataclass
+class HellingerAnalysisData:
+    """Validated school-level dataset and Hellinger-transformed feature matrix."""
 
-    # Uncapped posteriors are recorded for every zero component, so the adjust=True
-    # diagnostics describe both settings' replacement mass.
-    summary = summarise_replacement_diagnostics(runs[True]["diag"])
-    for name, frame in summary.items():
-        save_table(frame, tables / f"gbm_adjust_sensitivity_cap_summary_{name}.csv")
+    schools: pd.DataFrame       # Filtered eligible schools
+    counts_df: pd.DataFrame     # Validated integer count matrix
+    counts: np.ndarray          # Float64 copy of counts_df (N x 5)
+    P: np.ndarray               # Observed row-wise proportions (N x 5)
+    H: np.ndarray               # Square-root Hellinger features sqrt(P) (N x 5)
+    min_school_size: int
+    subset_label: str
 
-    zero_mask = data.count_matrix == 0
-    rows = []
-    for adjust, run in runs.items():
-        for j, band in enumerate(BANDS):
-            values = run["clr"][zero_mask[:, j], j]
-            if values.size:
-                rows.append({
-                    "gbm_adjust": adjust, "band": band, "replaced_components": int(values.size),
-                    "clr_min": values.min(), "clr_p05": np.quantile(values, 0.05),
-                    "clr_median": np.median(values), "clr_p95": np.quantile(values, 0.95),
-                    "clr_max": values.max(),
-                })
-        rows.append({
-            "gbm_adjust": adjust, "band": "ALL_PARTS_ALL_SCHOOLS",
-            "replaced_components": int(zero_mask.sum()),
-            "clr_min": run["clr"].min(), "clr_max": run["clr"].max(),
-        })
-    save_table(pd.DataFrame(rows), tables / "gbm_adjust_sensitivity_clr_distribution.csv")
+    @property
+    def school_ids(self) -> np.ndarray:
+        return self.schools["school_id"].astype(str).to_numpy()
 
-    has_zero = zero_mask.any(axis=1)
-    rows = []
-    for model_name in cfg.candidate_models:
-        for k in cfg.candidate_ks:
-            labels = {
-                adjust: fit_partition(model_name, k, data.X_raw, run["clr"], cfg, run["tree"]).labels
-                for adjust, run in runs.items()
-            }
-            a, b = labels[True], labels[False]
-            rows.append({
-                "model": model_name, "k": k,
-                "ari_adjust_true_vs_false": adjusted_rand_score(a, b),
-                "matched_agreement_all": matched_agreement(a, b),
-                "n_zero_containing_schools": int(has_zero.sum()),
-                "ari_zero_containing_schools": adjusted_rand_score(a[has_zero], b[has_zero]) if has_zero.sum() > 1 else np.nan,
-                "n_zero_free_schools": int((~has_zero).sum()),
-                "ari_zero_free_schools": adjusted_rand_score(a[~has_zero], b[~has_zero]) if (~has_zero).sum() > 1 else np.nan,
-                "silhouette_clr_exact_adjust_true": exact_silhouette(runs[True]["clr"], a),
-                "silhouette_clr_exact_adjust_false": exact_silhouette(runs[False]["clr"], b),
-                "cluster_sizes_adjust_true": "|".join(map(str, pd.Series(a).value_counts().sort_values(ascending=False))),
-                "cluster_sizes_adjust_false": "|".join(map(str, pd.Series(b).value_counts().sort_values(ascending=False))),
-            })
-    result = pd.DataFrame(rows)
-    save_table(result, tables / "gbm_adjust_sensitivity_clustering.csv")
-    return result
+    @property
+    def n_test_takers(self) -> pd.Series:
+        return self.schools["n_test_takers"]
 
 
-# =============================================================================
-# 11. STAGE C: PRELIMINARY COMPARISON (development / holdout)
-# =============================================================================
+def prepare_hellinger_data(
+    df_full: pd.DataFrame,
+    min_school_size: int,
+    subset_label: str = "primary",
+    zero_free_only: bool = False,
+) -> HellingerAnalysisData:
+    """Filter eligible schools and compute zero-preserving Hellinger features."""
+    eligible = df_full.loc[df_full["n_test_takers"] >= min_school_size].copy()
+    if eligible.empty:
+        raise ValueError(f"No schools remain with n_test_takers >= {min_school_size}.")
+    counts_df = validate_schoolwide_count_matrix(eligible)
+    if zero_free_only:
+        mask = (counts_df.to_numpy() > 0).all(axis=1)
+        eligible = eligible.loc[mask].copy()
+        counts_df = counts_df.loc[mask].copy()
+        if eligible.empty:
+            raise ValueError("No zero-free schools remain after filtering.")
 
-def run_preliminary_comparison(
-    data: AnalysisData, cfg: Settings
-) -> tuple[pd.DataFrame, dict[str, dict[int, np.ndarray]], np.ndarray, pd.DataFrame]:
-    """Fit on a development split; evaluate on holdout with internal AND transfer metrics.
-
-    GBM priors: development rows use leave-one-out priors from the development counts;
-    holdout rows use the development counts as the prior reference, so holdout counts never
-    influence their own replacement (no leakage).
-
-    Returns (comparison table, development labels per model/k, development Ward tree,
-    split table).
-    """
-    indices = np.arange(len(data.count_matrix))
-    train_idx, test_idx = train_test_split(indices, test_size=0.20, random_state=cfg.random_state)
-    X_raw_train, X_raw_test = data.X_raw[train_idx], data.X_raw[test_idx]
-    counts_train, counts_test = data.count_matrix[train_idx], data.count_matrix[test_idx]
-
-    P_train, _ = bayesian_multiplicative_zero_replacement(counts_train, frac=cfg.gbm_frac, adjust=cfg.gbm_adjust)
-    P_test, _ = bayesian_multiplicative_zero_replacement(
-        counts_test, reference_counts=counts_train, frac=cfg.gbm_frac, adjust=cfg.gbm_adjust
+    counts = counts_df.to_numpy(dtype=np.float64)
+    P, H = counts_to_proportions_and_hellinger(counts)
+    return HellingerAnalysisData(
+        schools=eligible,
+        counts_df=counts_df,
+        counts=counts,
+        P=P,
+        H=H,
+        min_school_size=min_school_size,
+        subset_label=subset_label,
     )
-    X_clr_train, X_clr_test = clr_transform(P_train), clr_transform(P_test)
 
-    split = pd.DataFrame({
-        "school_id": data.schools["school_id"].astype(str).to_numpy()[np.concatenate([train_idx, test_idx])],
-        "role": ["development"] * len(train_idx) + ["holdout"] * len(test_idx),
+
+# =============================================================================
+# 6. K-MEANS FITTING, LABEL ORDERING, AND METRICS
+# =============================================================================
+
+@dataclass(frozen=True)
+class KMeansFitResult:
+    k: int
+    labels_raw: np.ndarray
+    labels_presented: np.ndarray
+    label_mapping: pd.DataFrame
+    centroids_hellinger: np.ndarray  # Ordered to match labels_presented (1..k -> index 0..k-1)
+    inertia_hellinger: float
+    n_iter: int
+    converged: bool
+
+
+def build_kmeans(cfg: Settings, n_clusters: int, random_state: int | None = None, n_init: int | None = None) -> KMeans:
+    return KMeans(
+        n_clusters=n_clusters,
+        init=str(KMEANS_KWARGS["init"]),
+        n_init=cfg.n_init if n_init is None else n_init,
+        max_iter=cfg.max_iter,
+        algorithm=cfg.algorithm,
+        random_state=cfg.random_state if random_state is None else random_state,
+    )
+
+
+def relabel_clusters_deterministically(
+    labels_raw: np.ndarray,
+    at_grade_proportion: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, pd.DataFrame]:
+    """Order cluster IDs 1..k by ascending mean At Grade Level share for consistent reporting.
+
+    Note: This ordering is strictly a presentation convention so cluster numbers remain
+    comparable across tables and figures; it is NOT an evaluative ranking of school quality.
+    """
+    unique_ids = np.unique(labels_raw)
+    means = {int(c): float(at_grade_proportion[labels_raw == c].mean()) for c in unique_ids}
+    ordered_raw = sorted(unique_ids.tolist(), key=lambda c: (means[int(c)], int(c)))
+    mapping = {int(old): new_idx for new_idx, old in enumerate(ordered_raw, start=1)}
+    presented = np.array([mapping[int(c)] for c in labels_raw], dtype=np.int64)
+    mapping_df = pd.DataFrame({
+        "raw_kmeans_label": ordered_raw,
+        "presented_cluster": [mapping[int(c)] for c in ordered_raw],
+        "mean_at_grade_level_pct": [means[int(c)] * 100.0 for c in ordered_raw],
+        "school_count": [int((labels_raw == c).sum()) for c in ordered_raw],
+        "note": "ordered by ascending mean At Grade Level share for presentation only; not a quality ranking",
     })
-    print(f"\nUnsupervised development/holdout split: {len(train_idx):,} development, "
-          f"{len(test_idx):,} holdout schools (random_state={cfg.random_state})")
-    print("Ward holdout assignment = nearest development centroid (approximation; Ward has no predict).")
-    ward_tree_train = linkage(X_clr_train, method="ward", metric="euclidean")
-
-    labels_by_model: dict[str, dict[int, np.ndarray]] = {name: {} for name in MODEL_NAMES}
-    rows = []
-    for model_name in MODEL_NAMES:
-        spec = MODEL_SPECS[model_name]
-        print(f"\nTuning {model_name} ({spec.native_space_description})...")
-        Xn_train = native_space(model_name, X_raw_train, X_clr_train)
-        Xn_test = native_space(model_name, X_raw_test, X_clr_test)
-        for k in cfg.k_values:
-            if spec.algorithm == "kmeans":
-                model = make_kmeans(k, cfg)
-                train_labels = model.fit_predict(Xn_train)
-                holdout_labels = model.predict(Xn_test)
-                centroids_native = model.cluster_centers_
-                method = f"KMeans.predict on {spec.native_space_description}"
-            else:
-                train_labels = cut_tree(ward_tree_train, n_clusters=[k]).ravel().astype(int)
-                centroids_native = cluster_centroids(Xn_train, train_labels, k)
-                holdout_labels = assign_to_nearest_centroid(Xn_test, centroids_native)
-                method = "APPROXIMATE nearest-development-centroid assignment (Ward has no predict)"
-            centroids_clr = cluster_centroids(X_clr_train, train_labels, k)
-
-            labels_by_model[model_name][k] = train_labels
-            dev = partition_metrics(Xn_train, X_clr_train, train_labels, spec.native_is_clr, cfg)
-            hold = partition_metrics(Xn_test, X_clr_test, holdout_labels, spec.native_is_clr, cfg)
-
-            n_hold = len(holdout_labels)
-            t_native = transfer_wss(Xn_test, holdout_labels, centroids_native)
-            t_clr = transfer_wss(X_clr_test, holdout_labels, centroids_clr)
-            rows.append({
-                "model": model_name, "k": k,
-                "native_space": spec.native_space_description,
-                **{f"development_{key}": v for key, v in dev.items()},
-                **{f"holdout_{key}": v for key, v in hold.items()},
-                "holdout_wss_transfer_native": t_native,
-                "holdout_wss_transfer_clr": t_clr,
-                "holdout_wss_transfer_native_per_school": t_native / n_hold,
-                "holdout_wss_transfer_clr_per_school": t_clr / n_hold,
-                "holdout_assignment_method": method,
-            })
-            print(f"  k={k}: silhouette (native/CLR) dev={dev['silhouette_native']:.4f}/{dev['silhouette_clr']:.4f} "
-                  f"holdout={hold['silhouette_native']:.4f}/{hold['silhouette_clr']:.4f}")
-
-    return pd.DataFrame(rows), labels_by_model, ward_tree_train, split
+    return presented, np.array(ordered_raw, dtype=np.int64), mapping_df
 
 
-def compare_partitions(labels_by_model: dict[str, dict[int, np.ndarray]], ks) -> pd.DataFrame:
-    pairs = [("baseline_kmeans_at_grade", "kmeans_clr"),
-             ("baseline_kmeans_at_grade", "ward_clr"),
-             ("kmeans_clr", "ward_clr")]
-    rows = []
-    for k in ks:
-        for a, b in pairs:
-            rows.append({
-                "k": k, "model_a": a, "model_b": b,
-                "ari_development_set": adjusted_rand_score(labels_by_model[a][k], labels_by_model[b][k]),
-            })
-    return pd.DataFrame(rows)
-
-
-def plot_model_comparison(comparison: pd.DataFrame, ks, run_dir: Path) -> None:
-    specs = [
-        ("development_silhouette_native", "Development silhouette (each model's native space)"),
-        ("development_silhouette_clr", "Development silhouette (common CLR space)"),
-        ("holdout_silhouette_native", "Holdout silhouette (each model's native space)"),
-        ("holdout_silhouette_clr", "Holdout silhouette (common CLR space)"),
-        ("development_wss_internal_clr_per_school", "Development internal WSS per school (CLR space)"),
-        ("holdout_wss_internal_clr_per_school", "Holdout INTERNAL WSS per school (CLR space)"),
-        ("holdout_wss_transfer_clr_per_school", "Holdout TRANSFER WSS per school (CLR, development centroids)"),
-    ]
-    for column, title in specs:
-        plt.figure(figsize=(10, 6))
-        for model_name, group in comparison.groupby("model"):
-            plt.plot(group["k"], group[column], marker="o", label=model_name)
-        plt.xlabel("Number of clusters (k)")
-        plt.ylabel(title)
-        plt.title(title)
-        plt.xticks(list(ks))
-        plt.grid(alpha=0.3)
-        plt.legend()
-        save_plot(run_dir / "figures" / f"{column}.png")
-
-
-def save_ward_dendrogram(ward_tree: np.ndarray, path: Path, title: str) -> None:
-    plt.figure(figsize=(15, 7))
-    dendrogram(ward_tree, truncate_mode="lastp", p=30, show_leaf_counts=True)
-    plt.title(title)
-    plt.xlabel("Merged groups (leaf counts shown)")
-    plt.ylabel("Ward linkage distance")
-    save_plot(path)
-
-
-# =============================================================================
-# 12. STABILITY AND SENSITIVITY
-# =============================================================================
-
-def kmeans_single_init_sensitivity(
-    X_native: np.ndarray, reference_labels: np.ndarray, k: int,
-    primary_inertia: float, cfg: Settings,
-) -> pd.DataFrame:
-    """K-Means refits with n_init=1 and different seeds.
-
-    This deliberately tests sensitivity to a SINGLE random initialization. Each refit is
-    NOT equivalent to the primary fit, which keeps the best of cfg.n_init initializations.
-    """
-    rows = []
-    for seed in cfg.single_init_seeds:
-        model = make_kmeans(k, cfg, n_init=1, random_state=seed)
-        labels = model.fit_predict(X_native)
-        rows.append({
-            "seed": seed, "n_init": 1, "k": k,
-            "ari_vs_primary_fit": adjusted_rand_score(reference_labels, labels),
-            "inertia_native": float(model.inertia_),
-            "primary_fit_inertia_native": primary_inertia,
-            "inertia_ratio_to_primary": float(model.inertia_) / primary_inertia,
-        })
-    return pd.DataFrame(rows)
-
-
-def resampling_stability(
-    data: AnalysisData, references: dict[tuple[str, int], np.ndarray], cfg: Settings
-) -> pd.DataFrame:
-    """Repeated subsampling stability for every (model, k) in ``references``.
-
-    Each repeat draws one subsample (shared by all models), re-estimates the GBM prior
-    inside the subsample, and compares the subsample partition with the full-data partition
-    on the same schools.
-    """
-    rng = np.random.default_rng(cfg.random_state)
-    n = len(data.count_matrix)
-    sample_n = int(round(n * cfg.resampling_fraction))
-    need_ward = any(MODEL_SPECS[m].algorithm == "ward" for m, _ in references)
-    rows = []
-    for repeat in range(cfg.resampling_repeats):
-        idx = np.sort(rng.choice(n, size=sample_n, replace=False))
-        replaced, _ = bayesian_multiplicative_zero_replacement(
-            data.count_matrix[idx], frac=cfg.gbm_frac, adjust=cfg.gbm_adjust
-        )
-        sub_clr = clr_transform(replaced)
-        tree = linkage(sub_clr, method="ward", metric="euclidean") if need_ward else None
-        for (model_name, k), reference in references.items():
-            fit = fit_partition(model_name, k, data.X_raw[idx], sub_clr, cfg, tree)
-            rows.append({
-                "model": model_name, "k": k, "repeat": repeat + 1,
-                "sampled_school_count": sample_n,
-                "resampling_fraction": cfg.resampling_fraction,
-                "ari_vs_full_partition_on_same_schools": adjusted_rand_score(reference[idx], fit.labels),
-            })
-    return pd.DataFrame(rows)
-
-
-def threshold_sensitivity(
-    df_full: pd.DataFrame, primary: AnalysisData, primary_labels: np.ndarray,
-    model_name: str, k: int, cfg: Settings,
-) -> pd.DataFrame:
-    """Re-run the selected model at the alternative threshold; compare on shared schools."""
-    alt = prepare_analysis_data(df_full, cfg.alternative_min_school_size, cfg.gbm_frac, cfg.gbm_adjust)
-    if len(alt.schools) <= k:
-        raise ValueError("Too few schools under the alternative threshold for this k.")
-    alt_labels = fit_partition(model_name, k, alt.X_raw, alt.X_clr, cfg).labels
-    p = pd.Series(primary_labels, index=primary.schools["school_id"].astype(str))
-    a = pd.Series(alt_labels, index=alt.schools["school_id"].astype(str))
-    common = p.index.intersection(a.index)
-    return pd.DataFrame([{
-        "selected_model": model_name, "selected_k": k,
-        "primary_threshold": cfg.min_school_size,
-        "alternative_threshold": cfg.alternative_min_school_size,
-        "primary_school_count": len(primary.schools),
-        "alternative_school_count": len(alt.schools),
-        "shared_school_count": len(common),
-        "ari_on_shared_schools": adjusted_rand_score(p.loc[common], a.loc[common]),
-    }])
-
-
-# =============================================================================
-# 13. STAGE D: CANDIDATE EVALUATION
-# =============================================================================
-
-def cluster_diagnostics(X_clr: np.ndarray, labels: np.ndarray) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
-    """Exact silhouette and separation diagnostics in common CLR space.
-
-    Returns (per-cluster table, centroid-distance matrix, overall summary dict).
-    """
-    ids = np.unique(labels)
-    if len(ids) < 2:
-        raise ValueError("At least two clusters are required for cluster diagnostics.")
-    n = len(labels)
-    sil = silhouette_samples(X_clr, labels, metric="euclidean")
-    centroids = np.vstack([X_clr[labels == c].mean(axis=0) for c in ids])
-    dmat = cdist(centroids, centroids)
-
-    rows = []
-    for i, c in enumerate(ids):
-        points = X_clr[labels == c]
-        dist = np.linalg.norm(points - centroids[i], axis=1)
-        others = np.delete(np.arange(len(ids)), i)
-        j = others[np.argmin(dmat[i, others])]
-        radius = float(dist.mean())
-        rows.append({
-            "cluster": int(c),
-            "school_count": int(len(points)),
-            "school_pct": float(len(points) / n * 100),
-            "mean_silhouette": float(sil[labels == c].mean()),
-            "pct_negative_silhouette": float((sil[labels == c] < 0).mean() * 100),
-            "wss_clr": float((dist ** 2).sum()),
-            "mean_distance_to_centroid_clr": radius,
-            "nearest_centroid_cluster": int(ids[j]),
-            "nearest_centroid_distance_clr": float(dmat[i, j]),
-            "nearest_distance_over_mean_radius": float(dmat[i, j] / radius),
-        })
-    per_cluster = pd.DataFrame(rows)
-    matrix = pd.DataFrame(dmat, index=ids, columns=ids)
-    matrix.index.name = "cluster"
-    upper = dmat[np.triu_indices(len(ids), 1)]
-    overall = {
-        "silhouette_clr_exact": float(sil.mean()),
-        "pct_negative_silhouette_overall": float((sil < 0).mean() * 100),
-        "wss_clr_total": float(per_cluster["wss_clr"].sum()),
-        "smallest_cluster_n": int(per_cluster["school_count"].min()),
-        "smallest_cluster_pct": float(per_cluster["school_pct"].min()),
-        "largest_cluster_n": int(per_cluster["school_count"].max()),
-        "largest_cluster_pct": float(per_cluster["school_pct"].max()),
-        "min_pairwise_centroid_distance_clr": float(upper.min()),
-        "max_pairwise_centroid_distance_clr": float(upper.max()),
-        "lowest_cluster_mean_silhouette": float(per_cluster["mean_silhouette"].min()),
-        "min_nearest_distance_over_mean_radius": float(per_cluster["nearest_distance_over_mean_radius"].min()),
-    }
-    return per_cluster, matrix, overall
-
-
-def pairwise_profile_differences(mean_profile: pd.DataFrame, dmat: pd.DataFrame) -> pd.DataFrame:
-    rows = []
-    ids = list(mean_profile.index)
-    for ia, a in enumerate(ids):
-        for b in ids[ia + 1:]:
-            diff = (mean_profile.loc[a] - mean_profile.loc[b]).abs()
-            rows.append({
-                "cluster_a": a, "cluster_b": b,
-                "max_abs_band_difference_pp": float(diff.max()),
-                "band_with_max_difference": diff.idxmax(),
-                "centroid_distance_clr": float(dmat.loc[a, b]),
-            })
-    return pd.DataFrame(rows)
-
-
-def nesting_tables(
-    coarse: np.ndarray, fine: np.ndarray, coarse_k: int, fine_k: int
-) -> dict[str, pd.DataFrame]:
-    """How a finer partition relates to a coarser one (descriptive; not proof of redundancy)."""
-    ct = pd.crosstab(
-        pd.Series(coarse, name=f"k{coarse_k}_cluster"), pd.Series(fine, name=f"k{fine_k}_cluster")
+def fit_hellinger_kmeans(
+    H: np.ndarray,
+    P: np.ndarray,
+    k: int,
+    cfg: Settings,
+    random_state: int | None = None,
+    n_init: int | None = None,
+) -> KMeansFitResult:
+    """Fit Euclidean K-Means on Hellinger-transformed proportions H."""
+    if k < 2 or k >= H.shape[0]:
+        raise ValueError(f"k={k} is invalid for sample size n={H.shape[0]}.")
+    model = build_kmeans(cfg, n_clusters=k, random_state=random_state, n_init=n_init)
+    labels_raw = model.fit_predict(H).astype(np.int64)
+    presented, ordered_raw, mapping_df = relabel_clusters_deterministically(
+        labels_raw, P[:, AT_GRADE_IDX]
     )
-    row_pct = ct.div(ct.sum(axis=1), axis=0) * 100.0
-    parent_rows = []
-    for fine_cluster in ct.columns:
-        column = ct[fine_cluster]
-        parent = column.idxmax()
-        parent_rows.append({
-            f"k{fine_k}_cluster": int(fine_cluster),
-            f"k{fine_k}_cluster_school_count": int(column.sum()),
-            f"most_common_k{coarse_k}_parent_cluster": int(parent),
-            "schools_in_modal_parent": int(column.max()),
-            f"pct_of_k{fine_k}_cluster_in_modal_parent": float(column.max() / column.sum() * 100),
-            f"pct_of_k{coarse_k}_parent_in_this_k{fine_k}_cluster": float(column[parent] / ct.loc[parent].sum() * 100),
+    centroids_ordered = model.cluster_centers_[ordered_raw].copy()
+    n_iter = int(model.n_iter_)
+    converged = bool(n_iter < cfg.max_iter)
+
+    if int(presented.size) != H.shape[0]:
+        raise AssertionError("Cluster assignment count does not match fitted school count.")
+
+    return KMeansFitResult(
+        k=k,
+        labels_raw=labels_raw,
+        labels_presented=presented,
+        label_mapping=mapping_df,
+        centroids_hellinger=centroids_ordered,
+        inertia_hellinger=float(model.inertia_),
+        n_iter=n_iter,
+        converged=converged,
+    )
+
+
+def evaluate_k_grid(
+    data: HellingerAnalysisData,
+    cfg: Settings,
+    logger: logging.Logger,
+) -> tuple[dict[int, KMeansFitResult], pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Evaluate k = 1 (WSS baseline) and candidate k = 2..8 in Hellinger space."""
+    n = data.H.shape[0]
+    global_centroid = data.H.mean(axis=0, keepdims=True)
+    wss_k1 = float(((data.H - global_centroid) ** 2).sum())
+
+    wss_rows: list[dict[str, object]] = [{
+        "k": 1,
+        "wss_hellinger": wss_k1,
+        "wss_hellinger_per_school": wss_k1 / n,
+        "pct_wss_reduction_from_k1": 0.0,
+        "marginal_wss_drop_from_prev_k": np.nan,
+    }]
+
+    fits: dict[int, KMeansFitResult] = {}
+    metrics_rows: list[dict[str, object]] = []
+    size_rows: list[dict[str, object]] = []
+
+    prev_wss = wss_k1
+    for k in sorted(cfg.k_values):
+        logger.info("Fitting Hellinger K-Means for k=%d (n=%d, n_init=%d)...", k, n, cfg.n_init)
+        fit = fit_hellinger_kmeans(data.H, data.P, k, cfg)
+        fits[k] = fit
+
+        sil_exact = float(silhouette_score(data.H, fit.labels_presented, metric="euclidean"))
+        ch_score = float(calinski_harabasz_score(data.H, fit.labels_presented))
+        db_score = float(davies_bouldin_score(data.H, fit.labels_presented))
+
+        counts_by_cluster = pd.Series(fit.labels_presented).value_counts().sort_index()
+        if int(counts_by_cluster.sum()) != n:
+            raise AssertionError(f"Cluster sizes for k={k} do not sum to n={n}.")
+
+        smallest_n = int(counts_by_cluster.min())
+        largest_n = int(counts_by_cluster.max())
+
+        metrics_rows.append({
+            "k": k,
+            "n_schools": n,
+            "inertia_wss_hellinger": fit.inertia_hellinger,
+            "wss_hellinger_per_school": fit.inertia_hellinger / n,
+            "silhouette_exact_hellinger": sil_exact,
+            "silhouette_computation": "exact_full_sample",
+            "calinski_harabasz_hellinger": ch_score,
+            "davies_bouldin_hellinger": db_score,
+            "smallest_cluster_n": smallest_n,
+            "smallest_cluster_pct": smallest_n / n * 100.0,
+            "largest_cluster_n": largest_n,
+            "largest_cluster_pct": largest_n / n * 100.0,
+            "n_iter": fit.n_iter,
+            "converged": fit.converged,
         })
-    parent = pd.DataFrame(parent_rows)
-    share_col = f"pct_of_k{fine_k}_cluster_in_modal_parent"
-    count_col = f"k{fine_k}_cluster_school_count"
-    agreement = pd.DataFrame([{
-        "coarse_k": coarse_k, "fine_k": fine_k,
-        "ari_between_partitions": adjusted_rand_score(coarse, fine),
-        "school_weighted_mean_pct_in_modal_parent": float(
-            (parent[share_col] * parent[count_col]).sum() / parent[count_col].sum()
-        ),
-        "min_pct_in_modal_parent": float(parent[share_col].min()),
-    }])
-    return {"counts": ct, "row_pct": row_pct, "parent_summary": parent, "agreement": agreement}
+
+        wss_rows.append({
+            "k": k,
+            "wss_hellinger": fit.inertia_hellinger,
+            "wss_hellinger_per_school": fit.inertia_hellinger / n,
+            "pct_wss_reduction_from_k1": (wss_k1 - fit.inertia_hellinger) / wss_k1 * 100.0,
+            "marginal_wss_drop_from_prev_k": prev_wss - fit.inertia_hellinger,
+        })
+        prev_wss = fit.inertia_hellinger
+
+        for cluster_id, c_size in counts_by_cluster.items():
+            size_rows.append({
+                "k": k,
+                "cluster": int(cluster_id),
+                "school_count": int(c_size),
+                "school_pct": int(c_size) / n * 100.0,
+            })
+
+    return (
+        fits,
+        pd.DataFrame(metrics_rows),
+        pd.DataFrame(wss_rows),
+        pd.DataFrame(size_rows),
+    )
 
 
-def evaluate_candidate_partition(
-    model_name: str, k: int, fits: dict[tuple[str, int], PartitionFit],
-    resampling: pd.DataFrame | None, data: AnalysisData, cfg: Settings, kdir: Path,
-) -> tuple[dict, np.ndarray]:
-    """Write all diagnostics for one (model, k); return (summary row, presented labels)."""
-    fit = fits[(model_name, k)]
-    labels, mapping = relabel_by_at_grade(fit.labels, data.X_raw[:, AT_GRADE_IDX])
-    save_table(mapping, kdir / "label_mapping.csv")
+def matched_agreement(labels_a: np.ndarray, labels_b: np.ndarray) -> float:
+    """Optimal one-to-one cluster label alignment accuracy via Hungarian algorithm."""
+    ct = pd.crosstab(pd.Series(labels_a), pd.Series(labels_b)).to_numpy()
+    row_ind, col_ind = linear_sum_assignment(-ct)
+    return float(ct[row_ind, col_ind].sum() / ct.sum())
 
-    per_cluster, dmat, overall = cluster_diagnostics(data.X_clr, labels)
-    save_table(per_cluster, kdir / "per_cluster_diagnostics.csv")
-    save_table(dmat, kdir / "centroid_distances_clr.csv", index=True, index_label="cluster")
 
-    profiles = compute_profiles(data.counts_df, data.n_test_takers, labels)
-    write_profile_tables(profiles, kdir)
-    save_table(pairwise_profile_differences(profiles["mean"], dmat), kdir / "pairwise_profile_differences.csv")
-    save_table(pd.DataFrame({
-        "school_id": data.schools["school_id"].astype(str).to_numpy(),
-        "cluster_presented": labels, "cluster_original": fit.labels,
-    }), kdir / "school_assignments.csv")
+# =============================================================================
+# 7. STABILITY ANALYSES (INITIALIZATION & RESAMPLING)
+# =============================================================================
 
-    row = {"model": model_name, "k": k,
-           "native_space": MODEL_SPECS[model_name].native_space_description, **overall}
-    for other in MODEL_NAMES:
-        if other != model_name:
-            row[f"matched_k_ari_vs_{other}"] = adjusted_rand_score(fit.labels, fits[(other, k)].labels)
+def run_initialization_stability(
+    data: HellingerAnalysisData,
+    fits: dict[int, KMeansFitResult],
+    cfg: Settings,
+    logger: logging.Logger,
+    inertia_rtol: float = 1e-6,
+    inertia_atol: float = 1e-8,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """A. Repeated initialization stability across 30 distinct random seeds (each n_init=50)."""
+    seed_seq = np.random.SeedSequence(cfg.random_state + 10_000)
+    run_seeds = [int(s.generate_state(1)[0]) for s in seed_seq.spawn(cfg.init_stability_repeats)]
 
-    if cfg.run_single_init_sensitivity and MODEL_SPECS[model_name].algorithm == "kmeans":
-        single = kmeans_single_init_sensitivity(
-            native_space(model_name, data.X_raw, data.X_clr), fit.labels, k, fit.inertia_native, cfg
+    detail_rows: list[dict[str, object]] = []
+    summary_rows: list[dict[str, object]] = []
+
+    for k in sorted(cfg.k_values):
+        ref_fit = fits[k]
+        logger.info("Running initialization stability for k=%d (%d seeds, n_init=%d)...",
+                    k, cfg.init_stability_repeats, cfg.n_init)
+        aris: list[float] = []
+        matched_inertia_count = 0
+        for rep_idx, seed in enumerate(run_seeds, start=1):
+            model = build_kmeans(cfg, n_clusters=k, random_state=seed, n_init=cfg.n_init)
+            labels = model.fit_predict(data.H)
+            ari = float(adjusted_rand_score(ref_fit.labels_raw, labels))
+            inertia = float(model.inertia_)
+            reached_ref = bool(np.isclose(inertia, ref_fit.inertia_hellinger, rtol=inertia_rtol, atol=inertia_atol))
+            if reached_ref:
+                matched_inertia_count += 1
+            aris.append(ari)
+            detail_rows.append({
+                "k": k,
+                "repetition": rep_idx,
+                "seed": seed,
+                "n_init": cfg.n_init,
+                "reference_seed": cfg.random_state,
+                "ari_vs_reference": ari,
+                "inertia_hellinger": inertia,
+                "reference_inertia_hellinger": ref_fit.inertia_hellinger,
+                "inertia_diff": inertia - ref_fit.inertia_hellinger,
+                "reached_reference_inertia": reached_ref,
+                "n_iter": int(model.n_iter_),
+            })
+
+        ari_arr = np.asarray(aris, dtype=float)
+        summary_rows.append({
+            "k": k,
+            "n_repeats": cfg.init_stability_repeats,
+            "n_init_per_fit": cfg.n_init,
+            "reference_seed": cfg.random_state,
+            "mean_ari": float(ari_arr.mean()),
+            "sd_ari": float(ari_arr.std(ddof=1)) if len(ari_arr) > 1 else 0.0,
+            "min_ari": float(ari_arr.min()),
+            "max_ari": float(ari_arr.max()),
+            "runs_reaching_reference_inertia": matched_inertia_count,
+            "pct_runs_reaching_reference_inertia": matched_inertia_count / cfg.init_stability_repeats * 100.0,
+            "interpretation_note": "seed stability measures optimization consistency, not cluster validity",
+        })
+
+    return pd.DataFrame(detail_rows), pd.DataFrame(summary_rows)
+
+
+def run_resampling_stability(
+    data: HellingerAnalysisData,
+    fits: dict[int, KMeansFitResult],
+    cfg: Settings,
+    logger: logging.Logger,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """B. Subsampling stability across 30 repetitions at 80% without replacement."""
+    n = data.H.shape[0]
+    sample_n = int(round(n * cfg.resampling_fraction))
+    if sample_n <= max(cfg.k_values):
+        raise ValueError(f"Subsample size {sample_n} too small for candidate k values.")
+
+    seed_seq = np.random.SeedSequence(cfg.random_state + 20_000)
+    rep_seeds = [int(s.generate_state(1)[0]) for s in seed_seq.spawn(cfg.resampling_repeats)]
+
+    # Pre-draw deterministic subsamples so all k values are evaluated on identical subsamples
+    subsamples: list[tuple[int, int, np.ndarray]] = []
+    for rep_idx, seed in enumerate(rep_seeds, start=1):
+        rng = np.random.default_rng(seed)
+        idx = np.sort(rng.choice(n, size=sample_n, replace=False))
+        subsamples.append((rep_idx, seed, idx))
+
+    detail_rows: list[dict[str, object]] = []
+    summary_rows: list[dict[str, object]] = []
+
+    for k in sorted(cfg.k_values):
+        ref_labels = fits[k].labels_presented
+        ref_ids = data.school_ids
+        logger.info("Running resampling stability for k=%d (%d repeats, %.0f%% subsample)...",
+                    k, cfg.resampling_repeats, cfg.resampling_fraction * 100.0)
+        aris: list[float] = []
+        for rep_idx, seed, idx in subsamples:
+            sub_ids = ref_ids[idx]
+            if not np.array_equal(sub_ids, data.school_ids[idx]):
+                raise AssertionError("School ID alignment failed during resampling stability.")
+            model = build_kmeans(cfg, n_clusters=k, random_state=seed, n_init=cfg.n_init)
+            sub_labels = model.fit_predict(data.H[idx])
+            ari = float(adjusted_rand_score(ref_labels[idx], sub_labels))
+            aris.append(ari)
+            detail_rows.append({
+                "k": k,
+                "repetition": rep_idx,
+                "seed": seed,
+                "subsample_fraction": cfg.resampling_fraction,
+                "sampled_school_count": sample_n,
+                "ari_vs_reference_same_school_ids": ari,
+            })
+
+        ari_arr = np.asarray(aris, dtype=float)
+        summary_rows.append({
+            "k": k,
+            "n_repeats": cfg.resampling_repeats,
+            "subsample_fraction": cfg.resampling_fraction,
+            "sampled_school_count": sample_n,
+            "mean_ari": float(ari_arr.mean()),
+            "sd_ari": float(ari_arr.std(ddof=1)) if len(ari_arr) > 1 else 0.0,
+            "min_ari": float(ari_arr.min()),
+            "p05_ari": float(np.percentile(ari_arr, 5)),
+            "max_ari": float(ari_arr.max()),
+        })
+
+    return pd.DataFrame(detail_rows), pd.DataFrame(summary_rows)
+
+
+# =============================================================================
+# 8. ZERO-PATTERN DIAGNOSTICS & CRAMER'S V
+# =============================================================================
+
+def cramers_v_from_crosstab(ct: pd.DataFrame) -> tuple[float, float, int]:
+    """Compute Cramér's V, chi-square p-value, and degrees of freedom from a contingency table."""
+    obs = ct.to_numpy(dtype=float)
+    n = obs.sum()
+    if n <= 0 or obs.shape[0] < 2 or obs.shape[1] < 2:
+        return float("nan"), float("nan"), 0
+    chi2, p_val, dof, _ = chi2_contingency(obs, correction=False)
+    r, c = obs.shape
+    denom = n * min(r - 1, c - 1)
+    v = float(np.sqrt(chi2 / denom)) if denom > 0 else float("nan")
+    return v, float(p_val), int(dof)
+
+
+def encode_zero_bitmasks(counts: np.ndarray) -> np.ndarray:
+    """Encode 5-band zero indicators as a 5-character bitmask in order (LE, HE, D, T, AGL)."""
+    zero_int = (counts == 0).astype(int)
+    return np.array(["".join(map(str, row)) for row in zero_int], dtype=object)
+
+
+def compute_zero_pattern_diagnostics(
+    data: HellingerAnalysisData,
+    fits: dict[int, KMeansFitResult],
+    cfg: Settings,
+) -> dict[str, pd.DataFrame]:
+    """Compute zero-status, per-band zero, exact 5-bit pattern, and Cramér's V tables across k."""
+    zero_mask = data.counts == 0
+    has_any_zero = zero_mask.any(axis=1)
+    bitmasks = encode_zero_bitmasks(data.counts)
+    n_total = len(bitmasks)
+
+    status_rows: list[dict[str, object]] = []
+    band_zero_rows: list[dict[str, object]] = []
+    pattern_rows: list[dict[str, object]] = []
+    contingency_rows: list[dict[str, object]] = []
+    effect_rows: list[dict[str, object]] = []
+
+    for k in sorted(cfg.k_values):
+        labels = fits[k].labels_presented
+        clusters = sorted(np.unique(labels).tolist())
+
+        # A. Overall zero status by cluster + contingency table
+        for c in clusters:
+            in_c = labels == c
+            c_total = int(in_c.sum())
+            c_zero = int((in_c & has_any_zero).sum())
+            c_free = c_total - c_zero
+            status_rows.append({
+                "k": k,
+                "cluster": int(c),
+                "total_schools": c_total,
+                "zero_free_schools": c_free,
+                "zero_containing_schools": c_zero,
+                "pct_zero_free": c_free / c_total * 100.0,
+                "pct_with_at_least_one_zero": c_zero / c_total * 100.0,
+            })
+
+            # B. Individual proficiency-band zeros per cluster
+            for j, band in enumerate(BANDS):
+                b_zeros = int((in_c & zero_mask[:, j]).sum())
+                band_zero_rows.append({
+                    "k": k,
+                    "cluster": int(c),
+                    "band": band,
+                    "band_label": BAND_LABELS[band],
+                    "band_code": BAND_SHORT_LABELS[band],
+                    "cluster_schools": c_total,
+                    "schools_with_zero_in_band": b_zeros,
+                    "pct_with_zero_in_band": b_zeros / c_total * 100.0,
+                })
+
+        ct_any = pd.crosstab(
+            pd.Series(labels, name="cluster"),
+            pd.Series(np.where(has_any_zero, "has_zero", "zero_free"), name="zero_status"),
         )
-        save_table(single, kdir / "kmeans_single_init_sensitivity.csv")
-        row.update(summarise_ari(single["ari_vs_primary_fit"], "single_init_ari"))
-    if resampling is not None:
-        subset = resampling[(resampling["model"] == model_name) & (resampling["k"] == k)]
-        save_table(subset, kdir / "resampling_stability.csv")
-        row.update(summarise_ari(subset["ari_vs_full_partition_on_same_schools"], "resampling_ari"))
-    return row, labels
+        for col_name in ["zero_free", "has_zero"]:
+            if col_name not in ct_any.columns:
+                ct_any[col_name] = 0
+        ct_any = ct_any[["zero_free", "has_zero"]]
+        v_any, p_any, dof_any = cramers_v_from_crosstab(ct_any)
+        effect_rows.append({
+            "k": k,
+            "comparison": "cluster_vs_any_zero_status",
+            "cramers_v": v_any,
+            "chi2_p_value": p_any,
+            "dof": dof_any,
+            "n_schools": n_total,
+        })
 
+        for c in clusters:
+            row_ct = ct_any.loc[c]
+            row_sum = float(row_ct.sum())
+            contingency_rows.append({
+                "k": k,
+                "table_type": "cluster_vs_any_zero",
+                "cluster": int(c),
+                "zero_free_count": int(row_ct["zero_free"]),
+                "has_zero_count": int(row_ct["has_zero"]),
+                "row_total": int(row_sum),
+                "zero_free_row_pct": float(row_ct["zero_free"] / row_sum * 100.0),
+                "has_zero_row_pct": float(row_ct["has_zero"] / row_sum * 100.0),
+            })
 
-def candidate_evaluation(data: AnalysisData, cfg: Settings, run_dir: Path) -> dict[tuple[str, int], np.ndarray]:
-    """Stage D: independent evaluation of every candidate model at every candidate k."""
-    root = run_dir / "candidate_k_evaluation"
-    ks = sorted(cfg.candidate_ks)
-    print(f"\nCandidate evaluation: models={list(cfg.candidate_models)}, k={ks}")
+        # Individual band Cramér's V
+        for j, band in enumerate(BANDS):
+            ct_band = pd.crosstab(
+                pd.Series(labels, name="cluster"),
+                pd.Series(zero_mask[:, j].astype(int), name=f"{band}_is_zero"),
+            )
+            v_b, p_b, dof_b = cramers_v_from_crosstab(ct_band)
+            effect_rows.append({
+                "k": k,
+                "comparison": f"cluster_vs_zero_{band}",
+                "cramers_v": v_b,
+                "chi2_p_value": p_b,
+                "dof": dof_b,
+                "n_schools": n_total,
+            })
 
-    ward_tree = linkage(data.X_clr, method="ward", metric="euclidean")
-    fits = {
-        (m, k): fit_partition(m, k, data.X_raw, data.X_clr, cfg, ward_tree)
-        for m in MODEL_NAMES for k in ks
+        # C. Exact 5-character bitmask zero patterns (LE, HE, D, T, AGL)
+        ct_pat = pd.crosstab(
+            pd.Series(bitmasks, name="zero_pattern_bitmask"),
+            pd.Series(labels, name="cluster"),
+        )
+        for c in clusters:
+            if c not in ct_pat.columns:
+                ct_pat[c] = 0
+        ct_pat = ct_pat[clusters]
+        ct_pat["pattern_total"] = ct_pat.sum(axis=1)
+        ct_pat = ct_pat.sort_values(by=["pattern_total", "zero_pattern_bitmask"], ascending=[False, True])
+
+        for pattern, row in ct_pat.iterrows():
+            pat_total = int(row["pattern_total"])
+            cluster_counts = {int(c): int(row[c]) for c in clusters}
+            dom_cluster = max(clusters, key=lambda c: (cluster_counts[int(c)], -int(c)))
+            dom_count = cluster_counts[int(dom_cluster)]
+            zero_bands_list = [
+                BAND_SHORT_LABELS[BANDS[idx]] for idx, ch in enumerate(str(pattern)) if ch == "1"
+            ]
+            rec: dict[str, object] = {
+                "k": k,
+                "zero_pattern_bitmask": str(pattern),
+                "zero_bands_description": "None (zero-free)" if not zero_bands_list else "+".join(zero_bands_list),
+                "school_count": pat_total,
+                "pct_of_retained_population": pat_total / n_total * 100.0,
+                "sufficient_sample_support_n_ge_30": pat_total >= 30,
+                "dominant_cluster": int(dom_cluster),
+                "dominant_cluster_count": dom_count,
+                "dominant_cluster_pct": dom_count / pat_total * 100.0,
+            }
+            for c in clusters:
+                rec[f"cluster_{c}_count"] = cluster_counts[int(c)]
+                rec[f"cluster_{c}_pct_of_pattern"] = cluster_counts[int(c)] / pat_total * 100.0
+            pattern_rows.append(rec)
+
+    return {
+        "zero_status_by_cluster": pd.DataFrame(status_rows),
+        "individual_band_zeros_by_cluster": pd.DataFrame(band_zero_rows),
+        "exact_zero_patterns_by_cluster": pd.DataFrame(pattern_rows),
+        "cluster_zero_contingency": pd.DataFrame(contingency_rows),
+        "cluster_zero_effect_sizes": pd.DataFrame(effect_rows),
     }
 
-    resampling = None
-    if cfg.run_resampling_stability:
-        references = {(m, k): fits[(m, k)].labels for m in cfg.candidate_models for k in ks}
-        resampling = resampling_stability(data, references, cfg)
 
-    presented: dict[tuple[str, int], np.ndarray] = {}
-    all_rows = []
-    for model_name in cfg.candidate_models:
-        mdir = root / model_name
-        rows = []
-        for k in ks:
-            row, labels = evaluate_candidate_partition(
-                model_name, k, fits, resampling, data, cfg, mdir / f"k{k}"
+# =============================================================================
+# 9. SCHOOL-SIZE DIAGNOSTICS
+# =============================================================================
+
+def assign_size_category(n_series: pd.Series) -> pd.Series:
+    return pd.cut(
+        n_series,
+        bins=SIZE_BINS,
+        labels=SIZE_CATEGORIES,
+        right=True,
+    ).astype(str)
+
+
+def compute_school_size_diagnostics(
+    df_full: pd.DataFrame,
+    data: HellingerAnalysisData,
+    fits: dict[int, KMeansFitResult],
+    cfg: Settings,
+) -> dict[str, pd.DataFrame]:
+    """Compute school-size distributions, crosstabs, Cramér's V, and stratified zero checks."""
+    # Zero prevalence by school-size category across full dataset (includes <12) and primary sample
+    full_counts = validate_schoolwide_count_matrix(df_full).to_numpy()
+    full_has_zero = (full_counts == 0).any(axis=1)
+    full_size_cat = assign_size_category(df_full["n_test_takers"])
+
+    zero_by_size_rows: list[dict[str, object]] = []
+    for scope_name, size_cat_s, zero_arr, n_arr in [
+        ("full_dataset_all_schools", full_size_cat, full_has_zero, df_full["n_test_takers"].to_numpy()),
+        ("primary_sample_n_ge_12", assign_size_category(data.n_test_takers), (data.counts == 0).any(axis=1), data.n_test_takers.to_numpy()),
+    ]:
+        for cat in SIZE_CATEGORIES:
+            mask = (size_cat_s == cat).to_numpy()
+            cnt = int(mask.sum())
+            z_cnt = int((mask & zero_arr).sum())
+            zero_by_size_rows.append({
+                "sample_scope": scope_name,
+                "size_category": cat,
+                "school_count": cnt,
+                "pct_of_scope": cnt / len(size_cat_s) * 100.0,
+                "zero_containing_schools": z_cnt,
+                "zero_free_schools": cnt - z_cnt,
+                "zero_prevalence_pct": (z_cnt / cnt * 100.0) if cnt > 0 else np.nan,
+                "median_test_takers": float(np.median(n_arr[mask])) if cnt > 0 else np.nan,
+            })
+
+    prim_size_cat = assign_size_category(data.n_test_takers)
+    prim_has_zero = (data.counts == 0).any(axis=1)
+    n_vals = data.n_test_takers.to_numpy(dtype=float)
+
+    size_by_cluster_rows: list[dict[str, object]] = []
+    crosstab_rows: list[dict[str, object]] = []
+    strata_rows: list[dict[str, object]] = []
+
+    for k in sorted(cfg.k_values):
+        labels = fits[k].labels_presented
+        clusters = sorted(np.unique(labels).tolist())
+
+        ct_size = pd.crosstab(
+            pd.Series(labels, name="cluster"),
+            pd.Series(prim_size_cat.to_numpy(), name="size_category"),
+        )
+        for cat in SIZE_CATEGORIES:
+            if cat not in ct_size.columns:
+                ct_size[cat] = 0
+        ct_size = ct_size[SIZE_CATEGORIES]
+        # Exclude empty <12 column when computing Cramér's V on primary n >= 12 sample
+        nonempty_cols = [col for col in SIZE_CATEGORIES if ct_size[col].sum() > 0]
+        v_size, p_size, dof_size = cramers_v_from_crosstab(ct_size[nonempty_cols])
+
+        for c in clusters:
+            in_c = labels == c
+            c_n = n_vals[in_c]
+            c_total = len(c_n)
+            q25, q50, q75 = np.percentile(c_n, [25, 50, 75])
+            rec: dict[str, object] = {
+                "k": k,
+                "cluster": int(c),
+                "school_count": c_total,
+                "mean_test_takers": float(c_n.mean()),
+                "median_test_takers": float(q50),
+                "sd_test_takers": float(c_n.std(ddof=1)) if c_total > 1 else 0.0,
+                "p25_test_takers": float(q25),
+                "p75_test_takers": float(q75),
+                "min_test_takers": int(c_n.min()),
+                "max_test_takers": int(c_n.max()),
+            }
+            for cat in SIZE_CATEGORIES:
+                cat_cnt = int(ct_size.loc[c, cat])
+                rec[f"count_{cat}"] = cat_cnt
+                rec[f"pct_{cat}"] = cat_cnt / c_total * 100.0
+            size_by_cluster_rows.append(rec)
+
+            ct_rec: dict[str, object] = {
+                "k": k,
+                "cluster": int(c),
+                "cramers_v_cluster_vs_size_category": v_size,
+                "chi2_p_value": p_size,
+                "dof": dof_size,
+                "row_total": c_total,
+            }
+            for cat in SIZE_CATEGORIES:
+                ct_rec[f"count_{cat}"] = int(ct_size.loc[c, cat])
+                ct_rec[f"row_pct_{cat}"] = float(ct_size.loc[c, cat] / c_total * 100.0)
+            crosstab_rows.append(ct_rec)
+
+        # Within-size-stratum association between cluster and zero status
+        for cat in nonempty_cols:
+            in_stratum = (prim_size_cat == cat).to_numpy()
+            if int(in_stratum.sum()) < 10:
+                continue
+            ct_sub = pd.crosstab(
+                pd.Series(labels[in_stratum], name="cluster"),
+                pd.Series(prim_has_zero[in_stratum], name="has_zero"),
             )
-            rows.append(row)
-            presented[(model_name, k)] = labels
-        save_table(pd.DataFrame(rows), mdir / "summary.csv")
-        all_rows.extend(rows)
+            v_sub, p_sub, dof_sub = cramers_v_from_crosstab(ct_sub)
+            strata_rows.append({
+                "k": k,
+                "size_category": cat,
+                "stratum_schools": int(in_stratum.sum()),
+                "stratum_zero_prevalence_pct": float(prim_has_zero[in_stratum].mean() * 100.0),
+                "cramers_v_cluster_vs_zero_within_stratum": v_sub,
+                "chi2_p_value": p_sub,
+                "dof": dof_sub,
+            })
 
-        nesting_rows = []
-        for ia, ka in enumerate(ks):
-            for kb in ks[ia + 1:]:
-                tables = nesting_tables(presented[(model_name, ka)], presented[(model_name, kb)], ka, kb)
-                ndir = mdir / f"nesting_k{ka}_vs_k{kb}"
-                save_table(tables["counts"], ndir / "contingency_counts.csv", index=True,
-                           index_label=f"k{ka}_cluster")
-                save_table(tables["row_pct"], ndir / "contingency_row_pct.csv", index=True,
-                           index_label=f"k{ka}_cluster")
-                save_table(tables["parent_summary"], ndir / "parent_summary.csv")
-                save_table(tables["agreement"], ndir / "partition_agreement.csv")
-                nesting_rows.append(tables["agreement"])
-                plt.figure(figsize=(7, 4.5))
-                plt.imshow(tables["row_pct"].to_numpy(), aspect="auto")
-                plt.colorbar(label=f"% of k={ka} cluster")
-                plt.xticks(range(tables["row_pct"].shape[1]), tables["row_pct"].columns)
-                plt.yticks(range(tables["row_pct"].shape[0]), tables["row_pct"].index)
-                plt.xlabel(f"k={kb} cluster")
-                plt.ylabel(f"k={ka} cluster")
-                plt.title(f"{model_name}: how k={ka} clusters divide into k={kb}")
-                save_plot(ndir / "contingency_heatmap.png")
-        if nesting_rows:
-            save_table(pd.concat(nesting_rows, ignore_index=True), mdir / "nesting_summary.csv")
-
-        fig, axes = plt.subplots(1, len(ks), figsize=(6 * len(ks), 5), sharey=True)
-        axes = np.atleast_1d(axes)
-        for ax, k in zip(axes, ks):
-            profile = compute_profiles(data.counts_df, data.n_test_takers, presented[(model_name, k)])["mean"]
-            profile.columns = [BAND_LABELS[b] for b in profile.columns]
-            profile.T.plot(kind="bar", ax=ax)
-            ax.set_title(f"{model_name}, k = {k}")
-            ax.set_xlabel("Proficiency band")
-            ax.tick_params(axis="x", rotation=25)
-            ax.legend(title="Cluster")
-        axes[0].set_ylabel("Mean school-level share (%)")
-        save_plot(mdir / "profiles_by_k.png")
-
-    combined = pd.DataFrame(all_rows)
-    save_table(combined, root / "combined_summary.csv")
-    print(combined[["model", "k", "silhouette_clr_exact", "smallest_cluster_pct",
-                    "min_pairwise_centroid_distance_clr"]].round(4).to_string(index=False))
-    return presented
+    return {
+        "school_size_by_cluster": pd.DataFrame(size_by_cluster_rows),
+        "cluster_size_category_crosstab": pd.DataFrame(crosstab_rows),
+        "zero_prevalence_by_school_size": pd.DataFrame(zero_by_size_rows),
+        "cluster_zero_within_size_strata": pd.DataFrame(strata_rows),
+    }
 
 
 # =============================================================================
-# 14. STAGE E: FINAL CHARACTERIZATION (4.6 - 4.8)
+# 10. CLUSTER PROFILING, HELLINGER CENTROIDS, AND MEDOIDS
 # =============================================================================
 
-def block_validity(counts_raw: pd.DataFrame, totals_raw: pd.Series) -> pd.DataFrame:
-    """Row-level validity flags for one assessment block."""
-    counts = counts_raw.apply(pd.to_numeric, errors="coerce")
-    totals = pd.to_numeric(totals_raw, errors="coerce")
-    arr = counts.to_numpy(dtype=float)
-    missing_counts = counts.isna().any(axis=1).to_numpy()
-    with np.errstate(invalid="ignore"):
-        negative = (arr < 0).any(axis=1)
-        noninteger = ~np.isclose(arr, np.round(arr), atol=1e-8, rtol=0).all(axis=1)
-    invalid_counts = missing_counts | negative | noninteger
-    missing_total = totals.isna().to_numpy()
-    zero_total = (totals == 0).to_numpy()
-    negative_total = (totals < 0).to_numpy()
-    sum_mismatch = (~invalid_counts) & (~missing_total) & (counts.sum(axis=1).to_numpy() != totals.to_numpy())
-    valid = (~invalid_counts) & (~missing_total) & (~zero_total) & (~negative_total) & (~sum_mismatch)
-    return pd.DataFrame({
-        "invalid_count_values": invalid_counts, "missing_total": missing_total,
-        "zero_total": zero_total, "negative_total": negative_total,
-        "count_sum_mismatch": sum_mismatch, "valid": valid,
-    }, index=counts_raw.index)
+def compute_cluster_profiles_and_medoids(
+    data: HellingerAnalysisData,
+    fits: dict[int, KMeansFitResult],
+    cfg: Settings,
+) -> dict[str, pd.DataFrame]:
+    """Compute original-proportion profiles, Hellinger centroids, and exact cluster medoids."""
+    n_total = data.H.shape[0]
+    pct_matrix = data.P * 100.0
+    zero_mask = data.counts == 0
+    school_ids = data.school_ids
+    test_takers = data.n_test_takers.to_numpy()
+
+    arith_rows: list[dict[str, object]] = []
+    median_rows: list[dict[str, object]] = []
+    disp_rows: list[dict[str, object]] = []
+    centroid_rows: list[dict[str, object]] = []
+    medoid_rows: list[dict[str, object]] = []
+
+    for k in sorted(cfg.k_values):
+        fit = fits[k]
+        labels = fit.labels_presented
+        clusters = sorted(np.unique(labels).tolist())
+
+        # Exact within-cluster silhouette in Hellinger space
+        sil_samples = silhouette_samples(data.H, labels, metric="euclidean")
+
+        for c in clusters:
+            idx = np.flatnonzero(labels == c)
+            c_size = len(idx)
+            c_pct_pop = c_size / n_total * 100.0
+            c_props_pct = pct_matrix[idx]
+            c_counts = data.counts[idx]
+            c_zeros = zero_mask[idx]
+            c_n = test_takers[idx]
+            c_H = data.H[idx]
+
+            # Pooled student-weighted composition (explicitly labeled supplementary)
+            pooled_n = float(c_n.sum())
+            pooled_pct = c_counts.sum(axis=0) / pooled_n * 100.0
+
+            arith_rec: dict[str, object] = {
+                "k": k,
+                "cluster": int(c),
+                "school_count": c_size,
+                "pct_of_retained_schools": c_pct_pop,
+                "mean_silhouette_hellinger": float(sil_samples[idx].mean()),
+                "pooled_test_takers_supplementary": int(pooled_n),
+            }
+            med_rec: dict[str, object] = {
+                "k": k,
+                "cluster": int(c),
+                "school_count": c_size,
+                "pct_of_retained_schools": c_pct_pop,
+            }
+
+            for j, band in enumerate(BANDS):
+                col_vals = c_props_pct[:, j]
+                q25, q50, q75 = np.percentile(col_vals, [25, 50, 75])
+                z_count = int(c_zeros[:, j].sum())
+
+                arith_rec[f"mean_pct_{band}"] = float(col_vals.mean())
+                arith_rec[f"supplementary_pooled_pct_{band}"] = float(pooled_pct[j])
+                med_rec[f"median_pct_{band}"] = float(q50)
+
+                disp_rows.append({
+                    "k": k,
+                    "cluster": int(c),
+                    "band": band,
+                    "band_label": BAND_LABELS[band],
+                    "school_count": c_size,
+                    "mean_pct": float(col_vals.mean()),
+                    "median_pct": float(q50),
+                    "sd_pct": float(col_vals.std(ddof=1)) if c_size > 1 else 0.0,
+                    "p25_pct": float(q25),
+                    "p75_pct": float(q75),
+                    "iqr_pct": float(q75 - q25),
+                    "min_pct": float(col_vals.min()),
+                    "max_pct": float(col_vals.max()),
+                    "zero_count": z_count,
+                    "zero_pct": z_count / c_size * 100.0,
+                })
+
+            arith_rows.append(arith_rec)
+            median_rows.append(med_rec)
+
+            # Transformed Hellinger centroid (strictly labeled as square-root coordinates)
+            h_cent = fit.centroids_hellinger[c - 1]
+            cent_rec: dict[str, object] = {
+                "k": k,
+                "cluster": int(c),
+                "coordinate_space": "hellinger_sqrt_proportions_NOT_percentages",
+                "centroid_l2_norm": float(np.linalg.norm(h_cent)),
+            }
+            for j, band in enumerate(BANDS):
+                cent_rec[f"hellinger_centroid_{band}"] = float(h_cent[j])
+            centroid_rows.append(cent_rec)
+
+            # Exact cluster medoid in Hellinger space (computed within cluster c only)
+            if c_size == 1:
+                med_local_idx = 0
+                mean_h_dist = 0.0
+            else:
+                within_dists = cdist(c_H, c_H, metric="euclidean") / np.sqrt(2.0)
+                mean_dists = within_dists.sum(axis=1) / (c_size - 1)
+                med_local_idx = int(np.argmin(mean_dists))
+                mean_h_dist = float(mean_dists[med_local_idx])
+
+            global_med_idx = int(idx[med_local_idx])
+            medoid_rec: dict[str, object] = {
+                "k": k,
+                "cluster": int(c),
+                "medoid_school_id": str(school_ids[global_med_idx]),
+                "region": str(data.schools.iloc[global_med_idx]["region"]) if "region" in data.schools.columns else "",
+                "n_test_takers": int(test_takers[global_med_idx]),
+                "mean_within_cluster_hellinger_distance": mean_h_dist,
+                "note": "representative school minimizing mean Hellinger distance within cluster; not cluster average",
+            }
+            for j, band in enumerate(BANDS):
+                medoid_rec[f"count_{band}"] = int(round(data.counts[global_med_idx, j]))
+            for j, band in enumerate(BANDS):
+                medoid_rec[f"proportion_{band}"] = float(data.P[global_med_idx, j])
+            medoid_rows.append(medoid_rec)
+
+    return {
+        "cluster_profiles_arithmetic": pd.DataFrame(arith_rows),
+        "cluster_profiles_median": pd.DataFrame(median_rows),
+        "cluster_profile_dispersion": pd.DataFrame(disp_rows),
+        "hellinger_centroids": pd.DataFrame(centroid_rows),
+        "cluster_medoids": pd.DataFrame(medoid_rows),
+    }
 
 
-def characterize_blocks(analysis_df: pd.DataFrame, cfg: Settings) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """4.7: cluster x block profiles and denominator diagnostics.
+# =============================================================================
+# 11. SUPPLEMENTARY ANALYSES: ZERO-FREE SUBSET, THRESHOLD SENSITIVITY, BASELINE
+# =============================================================================
 
-    Primary analysis = any positive, internally consistent block denominator. Thresholds 5
-    and 10 are descriptive sensitivity analyses. The school-wide n >= 12 rule is NOT
-    applied to blocks.
-    """
+def run_zero_free_comparison(
+    df_full: pd.DataFrame,
+    primary_data: HellingerAnalysisData,
+    primary_fits: dict[int, KMeansFitResult],
+    cfg: Settings,
+    logger: logging.Logger,
+) -> tuple[HellingerAnalysisData, dict[int, KMeansFitResult], pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Independently fit Hellinger K-Means on the zero-free subset (n = 3,747) and compare on matched IDs."""
+    logger.info("Running supplementary zero-free Hellinger K-Means analysis...")
+    zf_data = prepare_hellinger_data(
+        df_full,
+        min_school_size=cfg.min_school_size,
+        subset_label="zero_free_subset",
+        zero_free_only=True,
+    )
+    zf_fits, zf_metrics, _, _ = evaluate_k_grid(zf_data, cfg, logger)
+    zf_profiles_bundle = compute_cluster_profiles_and_medoids(zf_data, zf_fits, cfg)
+    zf_profiles = zf_profiles_bundle["cluster_profiles_arithmetic"]
+
+    prim_series_map = {
+        k: pd.Series(primary_fits[k].labels_presented, index=primary_data.school_ids)
+        for k in sorted(cfg.k_values)
+    }
+
+    ari_rows: list[dict[str, object]] = []
+    for k in sorted(cfg.k_values):
+        zf_series = pd.Series(zf_fits[k].labels_presented, index=zf_data.school_ids)
+        common_ids = prim_series_map[k].index.intersection(zf_series.index)
+        if len(common_ids) != len(zf_data.school_ids):
+            raise AssertionError("Zero-free subset IDs are not a strict subset of primary school IDs.")
+        p_sub = prim_series_map[k].loc[common_ids].to_numpy()
+        z_sub = zf_series.loc[common_ids].to_numpy()
+        ari_rows.append({
+            "k": k,
+            "matched_zero_free_school_count": int(len(common_ids)),
+            "ari_full_vs_zero_free_hellinger": float(adjusted_rand_score(p_sub, z_sub)),
+            "matched_agreement_pct": matched_agreement(p_sub, z_sub) * 100.0,
+            "interpretation_note": (
+                "ARI measures partition agreement on identical zero-free school IDs; "
+                "neither partition is ground truth."
+            ),
+        })
+
+    return zf_data, zf_fits, zf_metrics, zf_profiles, pd.DataFrame(ari_rows)
+
+
+def run_threshold_sensitivity(
+    df_full: pd.DataFrame,
+    primary_data: HellingerAnalysisData,
+    primary_fits: dict[int, KMeansFitResult],
+    cfg: Settings,
+    logger: logging.Logger,
+) -> pd.DataFrame:
+    """Repeat Hellinger K-Means at n >= 20 (5,407 schools) and compare on matched school IDs."""
+    logger.info("Running school-size threshold sensitivity (n >= %d)...", cfg.alternative_min_school_size)
+    alt_data = prepare_hellinger_data(
+        df_full,
+        min_school_size=cfg.alternative_min_school_size,
+        subset_label=f"threshold_n_ge_{cfg.alternative_min_school_size}",
+        zero_free_only=False,
+    )
+    alt_fits, _, _, _ = evaluate_k_grid(alt_data, cfg, logger)
+    alt_profiles = compute_cluster_profiles_and_medoids(alt_data, alt_fits, cfg)["cluster_profiles_arithmetic"]
+    prim_profiles = compute_cluster_profiles_and_medoids(primary_data, primary_fits, cfg)["cluster_profiles_arithmetic"]
+
+    rows: list[dict[str, object]] = []
+    for k in sorted(cfg.k_values):
+        p_s = pd.Series(primary_fits[k].labels_presented, index=primary_data.school_ids)
+        a_s = pd.Series(alt_fits[k].labels_presented, index=alt_data.school_ids)
+        common_ids = p_s.index.intersection(a_s.index)
+        if len(common_ids) != len(alt_data.school_ids):
+            raise AssertionError("Threshold n >= 20 IDs are not a strict subset of primary n >= 12 IDs.")
+
+        p_matched = p_s.loc[common_ids].to_numpy()
+        a_matched = a_s.loc[common_ids].to_numpy()
+
+        p_sizes = "|".join(
+            f"C{c}:{int((primary_fits[k].labels_presented == c).sum())}" for c in range(1, k + 1)
+        )
+        a_sizes = "|".join(
+            f"C{c}:{int((alt_fits[k].labels_presented == c).sum())}" for c in range(1, k + 1)
+        )
+
+        # Profile differences across aligned presentation clusters 1..k
+        p_sub_prof = prim_profiles[prim_profiles["k"] == k].sort_values("cluster")
+        a_sub_prof = alt_profiles[alt_profiles["k"] == k].sort_values("cluster")
+        band_cols = [f"mean_pct_{b}" for b in BANDS]
+        abs_diffs = np.abs(p_sub_prof[band_cols].to_numpy() - a_sub_prof[band_cols].to_numpy())
+
+        rows.append({
+            "k": k,
+            "primary_threshold": cfg.min_school_size,
+            "alternative_threshold": cfg.alternative_min_school_size,
+            "primary_school_count": int(len(primary_data.school_ids)),
+            "alternative_school_count": int(len(alt_data.school_ids)),
+            "excluded_small_schools_12_to_19": int(len(primary_data.school_ids) - len(alt_data.school_ids)),
+            "matched_school_count": int(len(common_ids)),
+            "ari_on_matched_schools": float(adjusted_rand_score(p_matched, a_matched)),
+            "matched_agreement_pct": matched_agreement(p_matched, a_matched) * 100.0,
+            "max_abs_cluster_band_mean_diff_pp": float(abs_diffs.max()),
+            "mean_abs_cluster_band_mean_diff_pp": float(abs_diffs.mean()),
+            "primary_cluster_sizes": p_sizes,
+            "alternative_cluster_sizes": a_sizes,
+            "note": (
+                "Compared strictly on matched school IDs present in both samples; "
+                "excluded 12<=n<=19 schools are unverified by this comparison."
+            ),
+        })
+
+    return pd.DataFrame(rows)
+
+
+def compare_with_original_baseline(
+    primary_data: HellingerAnalysisData,
+    primary_fits: dict[int, KMeansFitResult],
+    zf_data: HellingerAnalysisData | None,
+    zf_fits: dict[int, KMeansFitResult] | None,
+    cfg: Settings,
+    logger: logging.Logger,
+) -> pd.DataFrame:
+    """Compare Hellinger partitions against a historical GBM-CLR assignments CSV if supplied."""
+    caveat = (
+        "ARI measures partition agreement only. The historical GBM-CLR result is NOT ground truth; "
+        "neither high nor low agreement validates or invalidates the Hellinger partition."
+    )
+    if cfg.baseline_assignments_path is None:
+        return pd.DataFrame([{
+            "status": "not_provided",
+            "baseline_path": "None",
+            "k": np.nan,
+            "matched_schools": 0,
+            "ari_original_vs_full_hellinger": np.nan,
+            "matched_agreement_pct": np.nan,
+            "ari_original_vs_zero_free_hellinger": np.nan,
+            "note": (
+                "No historical GBM-CLR assignments file was provided via --baseline-assignments-path. "
+                "Old assignments were not fabricated or recomputed. " + caveat
+            ),
+        }])
+
+    b_path = cfg.baseline_assignments_path.expanduser().resolve()
+    if not b_path.is_file():
+        raise FileNotFoundError(f"Baseline assignments file not found: {b_path}")
+
+    base_df = pd.read_csv(b_path, encoding="utf-8-sig")
+    if "school_id" not in base_df.columns:
+        raise ValueError("Baseline assignments CSV must contain a 'school_id' column.")
+    cluster_col = next(
+        (c for c in ["cluster_presented", "cluster", "cluster_original"] if c in base_df.columns),
+        None,
+    )
+    if cluster_col is None:
+        raise ValueError("Baseline assignments CSV must contain 'cluster_presented' or 'cluster'.")
+
+    base_df["school_id"] = base_df["school_id"].astype(str)
+    base_k = int(base_df[cluster_col].nunique())
+    if base_k not in primary_fits:
+        raise ValueError(f"Baseline file has k={base_k}, which is not in evaluated k_values={list(cfg.k_values)}.")
+
+    base_series = pd.Series(base_df[cluster_col].to_numpy(), index=base_df["school_id"])
+    prim_series = pd.Series(primary_fits[base_k].labels_presented, index=primary_data.school_ids)
+    common_all = prim_series.index.intersection(base_series.index)
+    if common_all.empty:
+        raise ValueError("No overlapping school_ids between baseline assignments and primary dataset.")
+
+    ari_full = float(adjusted_rand_score(base_series.loc[common_all], prim_series.loc[common_all]))
+    agree_full = matched_agreement(base_series.loc[common_all].to_numpy(), prim_series.loc[common_all].to_numpy()) * 100.0
+
+    ari_zf = float("nan")
+    matched_zf = 0
+    if zf_data is not None and zf_fits is not None and base_k in zf_fits:
+        zf_series = pd.Series(zf_fits[base_k].labels_presented, index=zf_data.school_ids)
+        common_zf = zf_series.index.intersection(base_series.index)
+        matched_zf = len(common_zf)
+        if matched_zf > 0:
+            ari_zf = float(adjusted_rand_score(base_series.loc[common_zf], zf_series.loc[common_zf]))
+
+    logger.info("Compared historical baseline (k=%d) on %d matched schools: ARI=%.4f",
+                base_k, len(common_all), ari_full)
+    return pd.DataFrame([{
+        "status": "compared",
+        "baseline_path": str(b_path),
+        "k": base_k,
+        "matched_schools": int(len(common_all)),
+        "ari_original_vs_full_hellinger": ari_full,
+        "matched_agreement_pct": agree_full,
+        "matched_zero_free_schools": int(matched_zf),
+        "ari_original_vs_zero_free_hellinger": ari_zf,
+        "note": caveat,
+    }])
+
+
+# =============================================================================
+# 12. VISUALIZATIONS (FIGURES 1 - 10)
+# =============================================================================
+
+def generate_all_figures(
+    wss_df: pd.DataFrame,
+    metrics_df: pd.DataFrame,
+    sizes_df: pd.DataFrame,
+    profiles_arith: pd.DataFrame,
+    zero_status_df: pd.DataFrame,
+    size_by_cluster_df: pd.DataFrame,
+    init_summary_df: pd.DataFrame,
+    resamp_detail_df: pd.DataFrame,
+    zf_profiles_df: pd.DataFrame | None,
+    focus_k: int,
+    figures_dir: Path,
+) -> list[str]:
+    """Generate all 10 high-resolution diagnostic and profile PNG figures."""
+    generated: list[str] = []
+
+    # 1. WSS elbow plot for k = 1..8
+    fig, ax = plt.subplots(figsize=(9, 5.5))
+    ax.plot(wss_df["k"], wss_df["wss_hellinger"], marker="o", linewidth=2, color="#1f4e78")
+    ax.set_title("Within-Cluster Sum of Squares (WSS) in Hellinger Space (k = 1 to 8)")
+    ax.set_xlabel("Number of clusters (k)")
+    ax.set_ylabel("Total WSS (Hellinger squared Euclidean units)")
+    ax.set_xticks(wss_df["k"].tolist())
+    ax.grid(alpha=0.3)
+    save_plot(figures_dir / "01_wss_elbow_k1_to_8.png", fig)
+    generated.append("01_wss_elbow_k1_to_8.png")
+
+    # 2. Silhouette comparison for k = 2..8
+    fig, ax = plt.subplots(figsize=(9, 5.5))
+    ax.plot(metrics_df["k"], metrics_df["silhouette_exact_hellinger"], marker="o", linewidth=2, color="#2e75b6")
+    ax.set_title("Exact Full-Sample Silhouette Score in Hellinger Space (k = 2 to 8)")
+    ax.set_xlabel("Number of clusters (k)")
+    ax.set_ylabel("Mean silhouette score (Euclidean distance in Hellinger space)")
+    ax.set_xticks(metrics_df["k"].tolist())
+    ax.grid(alpha=0.3)
+    save_plot(figures_dir / "02_silhouette_comparison_k2_to_8.png", fig)
+    generated.append("02_silhouette_comparison_k2_to_8.png")
+
+    # 3. Cluster-size comparison across candidate k
+    pivot_sizes = sizes_df.pivot(index="k", columns="cluster", values="school_pct").fillna(0.0)
+    fig, ax = plt.subplots(figsize=(10, 5.8))
+    pivot_sizes.plot(kind="bar", stacked=True, ax=ax, colormap="tab10")
+    ax.set_title("Cluster Size Proportions Across Candidate k (n = 5,841 schools)")
+    ax.set_xlabel("Number of clusters (k)")
+    ax.set_ylabel("Percentage of retained schools (%)")
+    ax.tick_params(axis="x", rotation=0)
+    ax.legend(title="Cluster", bbox_to_anchor=(1.02, 1), loc="upper left")
+    save_plot(figures_dir / "03_cluster_sizes_across_k.png", fig)
+    generated.append("03_cluster_sizes_across_k.png")
+
+    # 4. Five-band cluster profile charts (multi-panel across k = 2..8)
+    ks_sorted = sorted(profiles_arith["k"].unique().tolist())
+    ncols = 4
+    nrows = int(np.ceil(len(ks_sorted) / ncols))
+    fig, axes = plt.subplots(nrows, ncols, figsize=(4.8 * ncols, 4.3 * nrows), sharey=True)
+    axes_flat = np.atleast_1d(axes).ravel()
+    band_cols = [f"mean_pct_{b}" for b in BANDS]
+    x_pos = np.arange(len(BANDS))
+
+    for idx, k_val in enumerate(ks_sorted):
+        ax = axes_flat[idx]
+        sub = profiles_arith[profiles_arith["k"] == k_val].sort_values("cluster")
+        width = 0.8 / max(k_val, 1)
+        for c_idx, (_, row) in enumerate(sub.iterrows()):
+            offset = (c_idx - (k_val - 1) / 2.0) * width
+            vals = [float(row[col]) for col in band_cols]
+            ax.bar(x_pos + offset, vals, width=width, label=f"C{int(row['cluster'])} (n={int(row['school_count'])})")
+        ax.set_title(f"k = {k_val}")
+        ax.set_xticks(x_pos)
+        ax.set_xticklabels([BAND_SHORT_LABELS[b] for b in BANDS])
+        ax.grid(axis="y", alpha=0.25)
+        ax.legend(fontsize=7, loc="upper right")
+    for idx in range(len(ks_sorted), len(axes_flat)):
+        axes_flat[idx].axis("off")
+    fig.supylabel("Unweighted school mean share (%)")
+    fig.suptitle("School-Level Five-Band Proficiency Profiles Across Candidate k (Original Percentages)", y=1.01)
+    save_plot(figures_dir / "04_five_band_cluster_profiles.png", fig)
+    generated.append("04_five_band_cluster_profiles.png")
+
+    # 5. Heatmap of mean proficiency composition by cluster (focus_k)
+    sub_focus = profiles_arith[profiles_arith["k"] == focus_k].sort_values("cluster")
+    heat_mat = sub_focus[band_cols].to_numpy(dtype=float)
+    fig, ax = plt.subplots(figsize=(9, max(4.2, 0.9 * focus_k + 2.0)))
+    im = ax.imshow(heat_mat, aspect="auto", cmap="YlGnBu", vmin=0.0, vmax=max(50.0, float(heat_mat.max())))
+    cbar = fig.colorbar(im, ax=ax)
+    cbar.set_label("Mean school-level proficiency share (%)")
+    ax.set_xticks(range(len(BANDS)))
+    ax.set_xticklabels([BAND_LABELS[b] for b in BANDS], rotation=20, ha="right")
+    ax.set_yticks(range(len(sub_focus)))
+    ax.set_yticklabels([
+        f"Cluster {int(r['cluster'])} (n={int(r['school_count'])}, {r['pct_of_retained_schools']:.1f}%)"
+        for _, r in sub_focus.iterrows()
+    ])
+    for r_i in range(heat_mat.shape[0]):
+        for c_i in range(heat_mat.shape[1]):
+            ax.text(c_i, r_i, f"{heat_mat[r_i, c_i]:.1f}%", ha="center", va="center", color="black", fontsize=9)
+    ax.set_title(f"Mean School-Level Proficiency Composition by Cluster (k = {focus_k})")
+    save_plot(figures_dir / "05_proficiency_composition_heatmap.png", fig)
+    generated.append("05_proficiency_composition_heatmap.png")
+
+    # 6. Zero-pattern distribution by cluster (focus_k)
+    z_sub = zero_status_df[zero_status_df["k"] == focus_k].sort_values("cluster")
+    fig, ax = plt.subplots(figsize=(8.8, 5.2))
+    c_labels = [f"Cluster {int(c)}" for c in z_sub["cluster"]]
+    ax.bar(c_labels, z_sub["pct_zero_free"], label="Zero-free (all 5 bands > 0)", color="#4c78a8")
+    ax.bar(
+        c_labels,
+        z_sub["pct_with_at_least_one_zero"],
+        bottom=z_sub["pct_zero_free"],
+        label="At least one zero band",
+        color="#f58518",
+    )
+    for idx_c, (_, row) in enumerate(z_sub.iterrows()):
+        ax.text(
+            idx_c,
+            row["pct_zero_free"] + row["pct_with_at_least_one_zero"] / 2.0,
+            f"{row['pct_with_at_least_one_zero']:.1f}%",
+            ha="center",
+            va="center",
+            color="white",
+            fontweight="bold",
+        )
+    ax.set_title(f"Zero-Containing vs. Zero-Free School Share by Cluster (k = {focus_k})")
+    ax.set_ylabel("Percentage of schools in cluster (%)")
+    ax.set_ylim(0, 105)
+    ax.legend(loc="upper right")
+    save_plot(figures_dir / "06_zero_pattern_distribution_by_cluster.png", fig)
+    generated.append("06_zero_pattern_distribution_by_cluster.png")
+
+    # 7. School-size distribution by cluster (focus_k)
+    sz_sub = size_by_cluster_df[size_by_cluster_df["k"] == focus_k].sort_values("cluster")
+    active_cats = ["12-19", "20-49", "50-99", "100+"]
+    sz_mat = sz_sub[[f"pct_{cat}" for cat in active_cats]].to_numpy(dtype=float)
+    fig, ax = plt.subplots(figsize=(9.5, 5.4))
+    bottoms = np.zeros(len(sz_sub))
+    colors = ["#e45756", "#f58518", "#54a24b", "#4c78a8"]
+    for cat_i, cat in enumerate(active_cats):
+        ax.bar(
+            [f"Cluster {int(c)}" for c in sz_sub["cluster"]],
+            sz_mat[:, cat_i],
+            bottom=bottoms,
+            label=f"n = {cat}",
+            color=colors[cat_i],
+        )
+        bottoms += sz_mat[:, cat_i]
+    ax.set_title(f"School Size Category Composition by Cluster (k = {focus_k})")
+    ax.set_ylabel("Percentage of schools in cluster (%)")
+    ax.set_ylim(0, 105)
+    ax.legend(title="Test-taker count", bbox_to_anchor=(1.02, 1), loc="upper left")
+    save_plot(figures_dir / "07_school_size_distribution_by_cluster.png", fig)
+    generated.append("07_school_size_distribution_by_cluster.png")
+
+    # 8. Initialization stability plots
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+    ax1.errorbar(
+        init_summary_df["k"],
+        init_summary_df["mean_ari"],
+        yerr=init_summary_df["sd_ari"],
+        marker="o",
+        capsize=4,
+        color="#1f4e78",
+        label="Mean ARI ± 1 SD",
+    )
+    ax1.plot(
+        init_summary_df["k"],
+        init_summary_df["min_ari"],
+        marker="s",
+        linestyle="--",
+        color="#d95f02",
+        label="Minimum ARI",
+    )
+    ax1.set_title("Repeated Initialization Stability (30 Seeds, n_init=50)")
+    ax1.set_xlabel("Number of clusters (k)")
+    ax1.set_ylabel("ARI vs. seed-42 reference")
+    ax1.set_ylim(-0.05, 1.05)
+    ax1.set_xticks(init_summary_df["k"].tolist())
+    ax1.grid(alpha=0.3)
+    ax1.legend()
+
+    ax2.bar(
+        init_summary_df["k"],
+        init_summary_df["pct_runs_reaching_reference_inertia"],
+        color="#2e75b6",
+    )
+    ax2.set_title("Runs Matching Reference Inertia (%)")
+    ax2.set_xlabel("Number of clusters (k)")
+    ax2.set_ylabel("Percentage of 30 runs (%)")
+    ax2.set_ylim(0, 105)
+    ax2.set_xticks(init_summary_df["k"].tolist())
+    ax2.grid(axis="y", alpha=0.3)
+    save_plot(figures_dir / "08_initialization_stability.png", fig)
+    generated.append("08_initialization_stability.png")
+
+    # 9. Resampling stability plots (boxplots across k)
+    fig, ax = plt.subplots(figsize=(9.5, 5.5))
+    grouped_aris = [
+        resamp_detail_df.loc[resamp_detail_df["k"] == k_val, "ari_vs_reference_same_school_ids"].to_numpy()
+        for k_val in ks_sorted
+    ]
+    ax.boxplot(grouped_aris, tick_labels=[str(k_val) for k_val in ks_sorted], patch_artist=True)
+    ax.set_title("80% Subsampling Stability Across Candidate k (30 Repetitions)")
+    ax.set_xlabel("Number of clusters (k)")
+    ax.set_ylabel("ARI vs. full-sample reference on matched school IDs")
+    ax.set_ylim(-0.05, 1.05)
+    ax.grid(axis="y", alpha=0.3)
+    save_plot(figures_dir / "09_resampling_stability.png", fig)
+    generated.append("09_resampling_stability.png")
+
+    # 10. Comparison of full-sample vs zero-free Hellinger cluster profiles (focus_k)
+    if zf_profiles_df is not None and not zf_profiles_df.empty:
+        full_sub = profiles_arith[profiles_arith["k"] == focus_k].sort_values("cluster")
+        zf_sub = zf_profiles_df[zf_profiles_df["k"] == focus_k].sort_values("cluster")
+        fig, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(12.5, 5.2), sharey=True)
+        for idx_c, (_, row) in enumerate(full_sub.iterrows()):
+            vals = [float(row[col]) for col in band_cols]
+            ax_l.plot(
+                [BAND_SHORT_LABELS[b] for b in BANDS],
+                vals,
+                marker="o",
+                linewidth=2,
+                label=f"Cluster {int(row['cluster'])} (n={int(row['school_count'])})",
+            )
+        ax_l.set_title(f"Full Primary Sample (n = 5,841, k = {focus_k})")
+        ax_l.set_ylabel("Mean school-level proficiency share (%)")
+        ax_l.set_xlabel("Proficiency band")
+        ax_l.grid(alpha=0.3)
+        ax_l.legend(fontsize=8)
+
+        for idx_c, (_, row) in enumerate(zf_sub.iterrows()):
+            vals = [float(row[col]) for col in band_cols]
+            ax_r.plot(
+                [BAND_SHORT_LABELS[b] for b in BANDS],
+                vals,
+                marker="s",
+                linestyle="--",
+                linewidth=2,
+                label=f"Cluster {int(row['cluster'])} (n={int(row['school_count'])})",
+            )
+        ax_r.set_title(f"Zero-Free Subset Only (n = 3,747, k = {focus_k})")
+        ax_r.set_xlabel("Proficiency band")
+        ax_r.grid(alpha=0.3)
+        ax_r.legend(fontsize=8)
+        fig.suptitle("Full-Sample vs. Zero-Free Subset Hellinger Cluster Profiles (Original Percentages)")
+        save_plot(figures_dir / "10_full_vs_zero_free_profiles_comparison.png", fig)
+        generated.append("10_full_vs_zero_free_profiles_comparison.png")
+
+    return generated
+
+
+# =============================================================================
+# 13. SELECTED-K DETAILED / DESCRIPTIVE TABLES (REGIONS & GRADE-LANGUAGE BLOCKS)
+# =============================================================================
+
+def characterize_grade_language_blocks(analysis_df: pd.DataFrame, cfg: Settings) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Descriptive cluster x grade-language assessment block profiles."""
     clusters = sorted(analysis_df["cluster"].unique())
-    profile_rows, diag_rows = [], []
+    profile_rows: list[dict[str, object]] = []
+    diag_rows: list[dict[str, object]] = []
 
     for block_name, (prefix, total_col) in ASSESSMENT_BLOCKS.items():
-        count_cols = [f"{prefix}_{band}" for band in BANDS]
-        flags = block_validity(analysis_df[count_cols], analysis_df[total_col])
+        count_cols = [f"{prefix}_{b}" for b in BANDS]
+        if total_col not in analysis_df.columns or any(c not in analysis_df.columns for c in count_cols):
+            continue
         counts = analysis_df[count_cols].apply(pd.to_numeric, errors="coerce")
         totals = pd.to_numeric(analysis_df[total_col], errors="coerce")
-
-        scopes = [("All", pd.Series(True, index=analysis_df.index))] + [
-            (c, analysis_df["cluster"] == c) for c in clusters
-        ]
-        for scope, in_scope in scopes:
-            v = flags["valid"] & in_scope
-            t = totals[v]
-            q = t.quantile([0.10, 0.25, 0.5, 0.75, 0.90]) if len(t) else pd.Series(dtype=float)
-            row = {
-                "assessment_block": block_name, "cluster": scope,
-                "schools_in_scope": int(in_scope.sum()),
-                "invalid_count_values": int((flags["invalid_count_values"] & in_scope).sum()),
-                "missing_total": int((flags["missing_total"] & in_scope).sum()),
-                "zero_total": int((flags["zero_total"] & in_scope).sum()),
-                "negative_total": int((flags["negative_total"] & in_scope).sum()),
-                "count_sum_mismatch": int((flags["count_sum_mismatch"] & in_scope).sum()),
-                "valid_schools": int(v.sum()),
-                "valid_pct_of_scope": float(v.sum() / max(int(in_scope.sum()), 1) * 100),
-                "denominator_min": float(t.min()) if len(t) else np.nan,
-                "denominator_p10": float(q.get(0.10, np.nan)),
-                "denominator_p25": float(q.get(0.25, np.nan)),
-                "denominator_median": float(q.get(0.5, np.nan)),
-                "denominator_p75": float(q.get(0.75, np.nan)),
-                "denominator_p90": float(q.get(0.90, np.nan)),
-                "denominator_max": float(t.max()) if len(t) else np.nan,
-            }
-            for cut in cfg.block_report_cuts:
-                row[f"pct_valid_with_denominator_lt_{cut}"] = float((t < cut).mean() * 100) if len(t) else np.nan
-            diag_rows.append(row)
-
+        valid_mask = (
+            counts.notna().all(axis=1)
+            & totals.notna()
+            & (totals > 0)
+            & (counts >= 0).all(axis=1)
+            & np.isclose(counts.sum(axis=1), totals, atol=1e-8)
+        )
+        diag_rows.append({
+            "assessment_block": block_name,
+            "total_eligible_schools": int(len(analysis_df)),
+            "valid_positive_denominator_schools": int(valid_mask.sum()),
+            "zero_denominator_schools": int((totals == 0).sum()),
+            "median_block_denominator": float(totals[valid_mask].median()) if valid_mask.any() else np.nan,
+        })
         for threshold in cfg.block_min_denominators:
-            valid = flags["valid"] & totals.ge(threshold)
+            sub_valid = valid_mask & (totals >= threshold)
             for c in clusters:
-                m = valid & (analysis_df["cluster"] == c)
-                n = int(m.sum())
-                row = {
-                    "assessment_block": block_name, "min_block_n": threshold,
+                m = sub_valid & (analysis_df["cluster"] == c)
+                n_sub = int(m.sum())
+                rec: dict[str, object] = {
+                    "assessment_block": block_name,
+                    "min_block_n": threshold,
                     "analysis_role": "primary" if threshold == 1 else "sensitivity",
-                    "cluster": c, "valid_school_n": n,
-                    "pooled_student_n": int(totals[m].sum()) if n else 0,
+                    "cluster": int(c),
+                    "valid_school_n": n_sub,
+                    "pooled_student_n": int(totals[m].sum()) if n_sub > 0 else 0,
                 }
-                if n:
+                if n_sub > 0:
                     pct = counts.loc[m].div(totals[m], axis=0) * 100.0
-                    pooled = counts.loc[m].sum() / totals[m].sum() * 100.0
                     for b, col in zip(BANDS, count_cols):
-                        row[f"school_mean_pct_{b}"] = float(pct[col].mean())
-                        row[f"school_median_pct_{b}"] = float(pct[col].median())
-                        row[f"SUPPLEMENTARY_pooled_pct_{b}"] = float(pooled[col])
+                        rec[f"school_mean_pct_{b}"] = float(pct[col].mean())
+                        rec[f"school_median_pct_{b}"] = float(pct[col].median())
                 else:
                     for b in BANDS:
-                        row[f"school_mean_pct_{b}"] = np.nan
-                        row[f"school_median_pct_{b}"] = np.nan
-                        row[f"SUPPLEMENTARY_pooled_pct_{b}"] = np.nan
-                profile_rows.append(row)
+                        rec[f"school_mean_pct_{b}"] = np.nan
+                        rec[f"school_median_pct_{b}"] = np.nan
+                profile_rows.append(rec)
+
     return pd.DataFrame(profile_rows), pd.DataFrame(diag_rows)
 
 
-def regional_tables(
-    df_full: pd.DataFrame, analysis_df: pd.DataFrame, column: str, out_dir: Path, cfg: Settings
+def write_final_selected_k_bundle(
+    df_full: pd.DataFrame,
+    primary_data: HellingerAnalysisData,
+    fit: KMeansFitResult,
+    cfg: Settings,
+    final_dir: Path,
 ) -> None:
-    """4.8: counts, composition within cluster, cluster mix within category, retention."""
-    d = analysis_df.copy()
-    d[column] = d[column].fillna("Missing").astype(str)
-    counts = pd.crosstab(d["cluster"], d[column])
-    counts.index = [f"Cluster {c}" for c in counts.index]
-    counts.index.name = "cluster"
-    counts.columns.name = None
+    """Write detailed descriptive tables for the selected (or primary inspection) k."""
+    k = fit.k
+    labels = fit.labels_presented
+    save_table(fit.label_mapping, final_dir / f"cluster_label_mapping_k{k}.csv")
+    (final_dir / "INTERPRETATION_NOTES.txt").write_text(INTERPRETATION_NOTE, encoding="utf-8")
 
-    with_margins = counts.copy()
-    with_margins["Total"] = with_margins.sum(axis=1)
-    with_margins.loc["Total"] = with_margins.sum()
-    save_table(with_margins, out_dir / f"cluster_by_{column}_counts.csv", index=True, index_label="cluster")
-
-    within_cluster = counts.div(counts.sum(axis=1), axis=0) * 100
-    save_table(within_cluster, out_dir / f"cluster_by_{column}_pct_{column}_within_cluster.csv",
-               index=True, index_label="cluster")
-    within_category = counts.div(counts.sum(axis=0), axis=1) * 100
-    save_table(within_category, out_dir / f"cluster_by_{column}_pct_cluster_within_{column}.csv",
-               index=True, index_label="cluster")
-    save_table(retention_table(df_full, column, cfg.min_school_size),
-               out_dir / f"{column}_retention_under_min_school_size.csv")
-
-    if column == "region":
-        save_table(validate_regions(analysis_df, cfg.expected_regions),
-                   out_dir / "region_validation_eligible_schools.csv")
-
-    if counts.shape[1] <= 12:
-        ax = within_category.T.plot(kind="bar", stacked=True, figsize=(10, 6))
-        ax.set_ylabel(f"% of eligible schools in the {column}")
-        ax.set_xlabel(column.capitalize())
-        ax.set_title(f"Cluster composition within each {column} (descriptive; not causal)")
-        ax.legend(title="Cluster", bbox_to_anchor=(1.02, 1), loc="upper left")
-        ax.tick_params(axis="x", rotation=25)
-        save_plot(out_dir / f"cluster_mix_within_{column}.png")
-
-
-def final_characterization(
-    df_full: pd.DataFrame, data: AnalysisData, raw_labels: np.ndarray,
-    model_name: str, k: int, cfg: Settings, out_dir: Path,
-) -> np.ndarray:
-    labels, mapping = relabel_by_at_grade(raw_labels, data.X_raw[:, AT_GRADE_IDX])
-    save_table(mapping, out_dir / "cluster_label_mapping.csv")
-    (out_dir / "INTERPRETATION_NOTES.txt").write_text(INTERPRETATION_NOTE, encoding="utf-8")
-
-    analysis_df = data.schools.copy()
+    analysis_df = primary_data.schools.copy()
     analysis_df["cluster"] = labels
 
-    # 4.6 A: school-level (primary) and B: pooled (supplementary), from validated counts.
-    profiles = compute_profiles(data.counts_df, data.n_test_takers, labels)
-    write_profile_tables(profiles, out_dir)
+    for col in cfg.descriptor_columns:
+        if col in analysis_df.columns:
+            d = analysis_df.copy()
+            d[col] = d[col].fillna("Missing").astype(str)
+            ct = pd.crosstab(d["cluster"], d[col])
+            ct.index = [f"Cluster {c}" for c in ct.index]
+            ct.index.name = "cluster"
+            save_table(ct, final_dir / f"cluster_by_{col}_counts_k{k}.csv", index=True, index_label="cluster")
+            within_c = ct.div(ct.sum(axis=1), axis=0) * 100.0
+            save_table(
+                within_c,
+                final_dir / f"cluster_by_{col}_row_pct_k{k}.csv",
+                index=True,
+                index_label="cluster",
+            )
+            save_table(
+                retention_table(df_full, col, cfg.min_school_size),
+                final_dir / f"{col}_retention_under_n_ge_{cfg.min_school_size}.csv",
+            )
 
-    plot_df = profiles["mean"].copy()
-    plot_df.columns = [BAND_LABELS[b] for b in plot_df.columns]
-    ax = plot_df.T.plot(kind="bar", figsize=(12, 6))
-    ax.set_title(f"School-wide proficiency profiles (unweighted school means): {model_name}, k={k}")
-    ax.set_xlabel("Proficiency band")
-    ax.set_ylabel("Mean school-level share (%)")
-    ax.tick_params(axis="x", rotation=25)
-    ax.legend(title="Cluster")
-    save_plot(out_dir / "schoolwide_cluster_profiles.png")
-
-    # 4.7
-    block_profiles, block_diag = characterize_blocks(analysis_df, cfg)
-    primary = block_profiles[block_profiles["analysis_role"] == "primary"]
-    sensitivity = block_profiles[block_profiles["analysis_role"] == "sensitivity"]
-    save_table(primary, out_dir / "grade_language_profiles_primary_any_positive_denominator.csv")
-    save_table(sensitivity, out_dir / "grade_language_profiles_denominator_sensitivity.csv")
-    save_table(block_diag, out_dir / "grade_language_block_denominator_diagnostics.csv")
-
-    if not primary.empty:
-        heat = primary.copy()
-        heat["row_label"] = heat["assessment_block"] + " | Cluster " + heat["cluster"].astype(str)
-        matrix = heat.set_index("row_label")[[f"school_mean_pct_{b}" for b in BANDS]]
-        plt.figure(figsize=(11, max(6, 0.35 * len(matrix))))
-        image = plt.imshow(matrix.to_numpy(dtype=float), aspect="auto")
-        plt.colorbar(image, label="Mean school-level share (%)")
-        plt.xticks(range(len(BANDS)), [BAND_LABELS[b] for b in BANDS], rotation=25, ha="right")
-        plt.yticks(range(len(matrix)), matrix.index)
-        plt.title("Grade/language profiles by cluster (unweighted school means)")
-        save_plot(out_dir / "grade_language_profiles_heatmap.png")
-
-    # 4.8
-    for column in cfg.descriptor_columns:
-        if column in analysis_df.columns:
-            regional_tables(df_full, analysis_df, column, out_dir, cfg)
-
-    assignments = analysis_df[[c for c in ["school_id", "region", "division", "language", "n_test_takers"]
-                               if c in analysis_df.columns]].copy()
-    assignments["cluster_presented"] = labels
-    assignments["cluster_original"] = raw_labels
-    save_table(assignments, out_dir / "cluster_assignments.csv")
-
-    print("\nMean school-level composition (%), bands x clusters:")
-    print(bands_by_cluster(profiles["mean"]).round(2).to_string())
-    print("\nCluster sizes:")
-    print(profiles["sizes"].round(2).to_string(index=False))
-    return labels
+    block_prof, block_diag = characterize_grade_language_blocks(analysis_df, cfg)
+    if not block_prof.empty:
+        save_table(block_prof, final_dir / f"grade_language_block_profiles_k{k}.csv")
+        save_table(block_diag, final_dir / f"grade_language_block_diagnostics_k{k}.csv")
 
 
 # =============================================================================
-# 15. RUN RECORD (configuration saved BEFORE any early return)
+# 14. METHODOLOGY DOCUMENTATION AND EXPERIMENT MANIFEST
 # =============================================================================
 
-def write_run_record(run_dir: Path, record: dict) -> None:
-    (run_dir / "analysis_configuration.json").write_text(
-        json.dumps(record, indent=2, default=str), encoding="utf-8"
-    )
+def generate_methodology_document(
+    doc_path: Path,
+    cfg: Settings,
+    identity: dict[str, object],
+    n_total: int,
+    n_primary: int,
+    n_zero_schools: int,
+    n_zero_free: int,
+    n_zero_components: int,
+    n_sens_20: int,
+) -> None:
+    """Write comprehensive methodological documentation and explicit interpretive cautions."""
+    content = f"""# Methodological Documentation: Zero-Preserving Hellinger K-Means for DepEd CRLA 2025–2026 Data
+
+## 1. Why the Pipeline Uses Hellinger Transformation
+The DepEd CRLA 2025–2026 school-level dataset comprises {n_total:,} schools across five selected Philippine regions (CAR, Region I, Region III, Region VIII, Region IX), of which {n_primary:,} meet the primary inclusion criterion ($n_{{\\text{{test takers}}}} \\ge {cfg.min_school_size}$). Among these {n_primary:,} schools, {n_zero_schools:,} ({n_zero_schools / max(n_primary, 1) * 100:.2f}%) contain at least one observed zero count across the five proficiency bands (Low Emerging, High Emerging, Developing, Transitioning, At Grade Level), totaling {n_zero_components:,} zero components.
+
+In the prior Bayesian-multiplicative Geometric Bayesian-Multiplicative (GBM) + Centered Log-Ratio (CLR) pipeline, 97.92% of zero replacements hit the column-minimum cap, and clustering assignments varied substantially with the zero-replacement hyperparameter choice (`OUTCOME C — ZERO-TREATMENT-DOMINATED STRUCTURE`). Hellinger-transformed K-Means directly addresses this bottleneck by operating in a well-defined Euclidean geometry on the positive orthant of the unit hypersphere without replacing observed zeros.
+
+## 2. Mathematical Relationship Between Square-Root Proportions and Hellinger Distance
+For school $i$ with integer count vector $\\mathbf{{x}}_i = (x_{{i1}}, \\dots, x_{{i5}})$ and total $n_i = \\sum_{{j=1}}^5 x_{{ij}} \\ge {cfg.min_school_size}$, the observed proficiency proportion vector is:
+$$p_{{ij}} = \\frac{{x_{{ij}}}}{{n_i}}, \\qquad \\sum_{{j=1}}^5 p_{{ij}} = 1, \\quad p_{{ij}} \\ge 0.$$
+
+Applying the elementwise square-root transformation yields the Hellinger coordinate vector $\\mathbf{{h}}_i = (h_{{i1}}, \\dots, h_{{i5}})$ where $h_{{ij}} = \\sqrt{{p_{{ij}}}}$ and $\\|\\mathbf{{h}}_i\\|_2 = 1$. The Euclidean distance between two transformed schools $\\mathbf{{h}}_i$ and $\\mathbf{{h}}_l$ is:
+$$\\|\\mathbf{{h}}_i - \\mathbf{{h}}_l\\|_2 = \\sqrt{{\\sum_{{j=1}}^5 (\\sqrt{{p_{{ij}}}} - \\sqrt{{p_{{lj}}}})^2}} = \\sqrt{{2}} \\, d_H(\\mathbf{{p}}_i, \\mathbf{{p}}_l),$$
+where $d_H(\\mathbf{{p}}_i, \\mathbf{{p}}_l) = \\frac{{1}}{{\\sqrt{{2}}}} \\sqrt{{\\sum_{{j=1}}^5 (\\sqrt{{p_{{ij}}}} - \\sqrt{{p_{{lj}}}})^2}} \\in [0, 1]$ is the Hellinger distance. Because $\\sqrt{{2}}$ is a strictly positive constant scalar, minimizing Euclidean within-cluster sum of squares (WSS) on $H = \\sqrt{{P}}$ is mathematically identical to minimizing squared Hellinger distance WSS, and all relative pairwise distances and silhouette coefficients are invariant to this constant factor.
+
+## 3. Why Zero Replacement Is Unnecessary
+Unlike log-ratio transformations ($\\log p_{{ij}}$), which diverge to $-\\infty$ when $p_{{ij}} = 0$, the square-root function $\\sqrt{{0}} = 0$ is continuous, finite, and well-behaved on the boundary of the simplex. Observed zeros remain exact zeros in $H$ without requiring GBM imputation, additive pseudocounts, multiplicative smoothing, or arbitrary $\\epsilon$ offsets.
+
+## 4. Contrast with CLR / Aitchison Geometry
+- **Geometry:** CLR maps the open simplex $\\Delta^5$ onto a 4-dimensional hyperplane in $\\mathbb{{R}}^5$ defined by $\\sum_{{j=1}}^5 z_{{ij}} = 0$ (Aitchison geometry), which requires strictly positive components ($p_{{ij}} > 0$). Hellinger transformation maps the closed simplex $\\overline{{\\Delta}}^5$ onto the non-negative orthant of the unit sphere $S^4_+ = \\{{\\mathbf{{h}} \\in \\mathbb{{R}}^5_{{\\ge 0}} : \\sum_{{j=1}}^5 h_{{ij}}^2 = 1\\}}$.
+- **Incomparability of WSS:** Because CLR distances and Hellinger distances measure fundamentally different metrics on different manifolds, WSS values from Hellinger K-Means must never be numerically compared against historical CLR WSS values.
+
+## 5. Applying Euclidean K-Means to Square-Root Proportions
+Ordinary Lloyd K-Means (`init="k-means++"`, `n_init={cfg.n_init}`, `max_iter={cfg.max_iter}`, `random_state={cfg.random_state}`) partitions $H$ by minimizing $\\sum_{{c=1}}^k \\sum_{{i \\in C_c}} \\|\\mathbf{{h}}_i - \\boldsymbol{{\\mu}}_c\\|_2^2$. Note that arithmetic centroids $\\boldsymbol{{\\mu}}_c = \\frac{{1}}{{|C_c|}} \\sum_{{i \\in C_c}} \\mathbf{{h}}_i$ reside in Hellinger coordinate space (with $\\|\\boldsymbol{{\\mu}}_c\\|_2 \\le 1$) and are never interpreted or squared as school-level percentage profiles.
+
+## 6. Candidate $k$ Selection Strategy ($k = 2\\dots8$)
+Candidate partitions across $k \\in \\{{{', '.join(map(str, cfg.k_values))}\\}}$ are evaluated jointly using:
+1. Within-Cluster Sum of Squares (WSS) in Hellinger space (alongside the $k=1$ total sum of squares baseline).
+2. Exact full-sample Euclidean silhouette score in Hellinger space ($n = {n_primary:,}$).
+3. Calinski-Harabasz and Davies-Bouldin indices in Hellinger space.
+4. Cluster size balance (smallest and largest cluster counts and percentages) and convergence diagnostics.
+
+No value of $k$ (including the historical $k=3$) is pre-selected automatically.
+
+## 7. Stability Evaluation
+- **Repeated Initialization Stability:** K-Means is refit across {cfg.init_stability_repeats} independent random seeds (each using `n_init={cfg.n_init}`), comparing each resulting partition against the primary `seed={cfg.random_state}` partition via Adjusted Rand Index (ARI) and tracking how often the reference inertia is achieved.
+- **Subsampling Stability:** Across {cfg.resampling_repeats} repetitions, {cfg.resampling_fraction * 100:.0f}% of schools are drawn without replacement, K-Means is refit from scratch, and ARI is calculated against the full-sample reference partition restricted to the exact same `school_id`s.
+
+## 8. Zero-Pattern and School-Size Confounding Diagnostics
+To verify that Hellinger clusters capture substantive proficiency patterns rather than merely partitioning schools by zero indicators or small-sample noise:
+- Cluster-by-zero-status contingency tables, per-band zero rates, exact 5-character bitmasks (`LE, HE, D, T, AGL`), and Cramér's $V$ statistics are computed for every $k$.
+- School-size distributions across categories (`<12`, `12-19`, `20-49`, `50-99`, `100+`), Cramér's $V$ against size categories, and within-size-stratum cluster-vs-zero Cramér's $V$ are evaluated.
+- Supplementary analyses independently cluster the {n_zero_free:,} zero-free schools and test sensitivity at the stricter $n \\ge {cfg.alternative_min_school_size}$ threshold ({n_sens_20:,} schools).
+
+## 9. Cluster Profiling and Medoids
+Descriptive cluster profiles (`cluster_profiles_arithmetic.csv`, `cluster_profiles_median.csv`, `cluster_profile_dispersion.csv`) are computed strictly on the **original untransformed proficiency percentages** ($100 \\times p_{{ij}}$), treating each school with equal weight. Representative schools (`cluster_medoids.csv`) are identified as the observed schools within each cluster that minimize mean Hellinger distance to all other members of that cluster.
+
+## 10. Limitations and Explicit Interpretive Cautions
+1. **Unequal School Denominators:** School-level proportions weight a 12-learner school equally with a 500-learner school; small denominators exhibit higher discrete binomial/multinomial sampling granularity.
+2. **Sampling vs. Structural Zeros:** Preserving an observed zero in Hellinger space prevents artificial imputation bias, but does not establish whether a zero count reflects structural absence or small-sample fluctuation.
+3. **Sample-Size Uncertainty Remains:** Hellinger transformation does not stabilize variance across heterogeneous test-taker counts.
+4. **Separation $\\neq$ Educational Quality:** Geometric cluster separation or high silhouette values do not measure instructional effectiveness or school quality.
+5. **Partitioning Behavior of K-Means:** K-Means always produces $k$ clusters even when the underlying distribution is continuous without discrete natural boundaries.
+6. **Exploratory Typology Only:** Cluster assignments are exploratory descriptive summaries and must not be treated as official DepEd school classifications or performance rankings.
+
+---
+*Dataset SHA-256:* `{identity.get("sha256", "unknown")}`
+"""
+    doc_path.write_text(content, encoding="utf-8")
 
 
-def build_run_record(
-    cfg: Settings, run_dir: Path, project_root: Path, identity: dict, n_rows: int,
-    n_eligible: int | None, status: str, stages_completed: list[str], started: str,
-    region_validation: pd.DataFrame | None = None, error: str | None = None,
-) -> dict:
-    return {
+def write_manifest(
+    path: Path,
+    cfg: Settings,
+    run_dirs: dict[str, Path],
+    project_root: Path,
+    identity: dict[str, object],
+    n_total: int,
+    n_primary: int,
+    n_zero_schools: int,
+    n_zero_free: int,
+    n_zero_components: int,
+    n_sens_20: int,
+    status: str,
+    started_utc: str,
+    figures_generated: list[str],
+    error: str | None = None,
+) -> None:
+    manifest = {
         "status": status,
-        "stages_completed": list(stages_completed),
         "error": error,
-        "started_utc": started,
-        "written_utc": datetime.now(timezone.utc).isoformat(),
+        "started_utc": started_utc,
+        "completed_utc": datetime.now(timezone.utc).isoformat(),
         "command_line": sys.argv,
-        "run_directory": str(run_dir),
         "project_root": str(project_root),
+        "run_directory": str(run_dirs["root"]),
         "dataset": identity,
-        "dataset_row_count": n_rows,
-        "eligible_school_count": n_eligible,
-        "primary_min_school_size": cfg.min_school_size,
-        "alternative_min_school_size": cfg.alternative_min_school_size,
-        "gbm": {
-            "method": "GBM Bayesian-multiplicative replacement for count zeros "
-                      "(zCompositions::cmultRepl, method='GBM')",
-            "frac": cfg.gbm_frac, "adjust": cfg.gbm_adjust,
-            "z_warning_reporting_threshold": cfg.gbm_z_warning,
-            "prior": "leave-one-school-out pooled proportions in-sample; development schools as the "
-                     "reference for holdout schools",
+        "sample_counts": {
+            "total_schools": n_total,
+            "primary_eligible_n_ge_min": n_primary,
+            "excluded_n_lt_min": n_total - n_primary,
+            "primary_zero_containing_schools": n_zero_schools,
+            "primary_zero_free_schools": n_zero_free,
+            "primary_zero_components": n_zero_components,
+            "sensitivity_eligible_n_ge_alt": n_sens_20,
         },
-        "baseline_definition": "K-Means on the single At Grade Level proportion",
-        "development_holdout_split": {
-            "development_fraction": 0.80, "holdout_fraction": 0.20,
-            "purpose": "unsupervised transferability diagnostic, not supervised validation",
-            "ward_holdout_assignment": "nearest development-cluster centroid (approximation)",
+        "methodology": {
+            "primary_model": "Hellinger-transformed Euclidean K-Means",
+            "transformation": "h_ij = sqrt(x_ij / sum_m x_im)",
+            "zero_handling": "exact_zero_preservation_no_replacement",
+            "gbm_used": False,
+            "clr_used": False,
+            "pseudocounts_or_epsilon_used": False,
         },
-        "random_seed": cfg.random_state,
-        "k_values": list(cfg.k_values),
-        "candidate_models": list(cfg.candidate_models),
-        "candidate_ks": list(cfg.candidate_ks),
-        "kmeans": {"n_init": cfg.n_init, "max_iter": cfg.max_iter,
-                   "single_init_sensitivity_n_init": 1, "single_init_seeds": list(cfg.single_init_seeds)},
-        "silhouette": {"preliminary_sample_size": cfg.silhouette_sample_size,
-                       "candidate_and_final": "exact"},
-        "resampling": {"enabled": cfg.run_resampling_stability, "repeats": cfg.resampling_repeats,
-                       "fraction": cfg.resampling_fraction},
-        "block_min_denominators": list(cfg.block_min_denominators),
-        "expected_regions": list(cfg.expected_regions),
-        "region_validation": None if region_validation is None else region_validation.to_dict("records"),
-        "selected_model": cfg.selected_model,
-        "selected_k": cfg.selected_k,
-        "software": {
-            "python": platform.python_version(), "pandas": pd.__version__, "numpy": np.__version__,
-            "scipy": scipy.__version__, "scikit_learn": sklearn.__version__,
+        "configuration": {
+            "min_school_size": cfg.min_school_size,
+            "alternative_min_school_size": cfg.alternative_min_school_size,
+            "k_candidates": list(cfg.k_values),
+            "selected_k": cfg.selected_k,
+            "random_state": cfg.random_state,
+            "kmeans_kwargs": {
+                "init": str(KMEANS_KWARGS["init"]),
+                "n_init": cfg.n_init,
+                "max_iter": cfg.max_iter,
+                "algorithm": cfg.algorithm,
+                "random_state": cfg.random_state,
+            },
+            "init_stability_repeats": cfg.init_stability_repeats,
+            "resampling_repeats": cfg.resampling_repeats,
+            "resampling_fraction": cfg.resampling_fraction,
+            "quick_mode": cfg.quick_mode,
+        },
+        "figures_generated": figures_generated,
+        "software_versions": {
+            "python": platform.python_version(),
+            "numpy": np.__version__,
+            "pandas": pd.__version__,
+            "scikit_learn": sklearn.__version__,
+            "scipy": scipy.__version__,
             "matplotlib": matplotlib.__version__,
         },
     }
+    path.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
 
 
 # =============================================================================
-# 16. MAIN
+# 15. MAIN PIPELINE EXECUTION
 # =============================================================================
 
 def main(cfg: Settings | None = None) -> Path:
-    """Run the staged pipeline and return the run directory."""
+    """Execute the complete zero-preserving Hellinger K-Means pipeline."""
     cfg = cfg or build_settings()
+    if cfg.quick_mode:
+        cfg = replace(
+            cfg,
+            n_init=min(cfg.n_init, 10),
+            init_stability_repeats=min(cfg.init_stability_repeats, 5),
+            resampling_repeats=min(cfg.resampling_repeats, 5),
+        )
     validate_settings(cfg)
 
-    project_root, data_path = resolve_data_path(cfg.data_path)
+    project_root, data_path = resolve_data_path(cfg.data_path, cfg.project_root)
     output_root = cfg.output_root or (project_root / "outputs")
-    run_dir = create_run_directory(output_root, cfg.gbm_adjust)
-    tables = run_dir / "tables"
-    started = datetime.now(timezone.utc).isoformat()
-    print(f"Run directory: {run_dir}")
-    print(f"Python {platform.python_version()} / pandas {pd.__version__} / NumPy {np.__version__} / "
-          f"SciPy {scipy.__version__} / scikit-learn {sklearn.__version__} / matplotlib {matplotlib.__version__}")
-    print(f"GBM settings: adjust={cfg.gbm_adjust}, frac={cfg.gbm_frac}")
+    run_dirs = create_run_directory(output_root)
+    logger = configure_logger(run_dirs["validation"] / "pipeline.log")
+    started_utc = datetime.now(timezone.utc).isoformat()
+
+    logger.info("Hellinger K-Means Run Directory: %s", run_dirs["root"])
+    logger.info(
+        "Environment: Python %s | NumPy %s | pandas %s | scikit-learn %s | SciPy %s",
+        platform.python_version(),
+        np.__version__,
+        pd.__version__,
+        sklearn.__version__,
+        scipy.__version__,
+    )
+    if cfg.quick_mode:
+        logger.warning(
+            "QUICK MODE ACTIVE: n_init=%d, init_stability_repeats=%d, resampling_repeats=%d. "
+            "Use standard mode (without --quick-mode) for final publication outputs.",
+            cfg.n_init,
+            cfg.init_stability_repeats,
+            cfg.resampling_repeats,
+        )
 
     identity = file_identity(data_path)
-    stages: list[str] = []
-    n_rows, n_eligible, region_validation = 0, None, None
-
-    def record(status: str, error: str | None = None) -> None:
-        write_run_record(run_dir, build_run_record(
-            cfg, run_dir, project_root, identity, n_rows, n_eligible, status, stages, started,
-            region_validation, error,
-        ))
+    n_total = n_primary = n_zero_schools = n_zero_free = n_zero_components = n_sens_20 = 0
+    figures_generated: list[str] = []
 
     try:
-        print(f"\nLoading {data_path}")
+        logger.info("Loading dataset from %s", data_path)
         df = pd.read_csv(data_path, encoding="utf-8-sig")
-        n_rows = len(df)
+        n_total = len(df)
 
-        required = ["school_id", "region", "division", "language", "n_test_takers",
-                    *SCHOOL_PERCENT_COLUMNS, *SCHOOL_TOTAL_COLUMNS]
-        for prefix, total_col in ASSESSMENT_BLOCKS.values():
-            required.append(total_col)
-            required.extend(f"{prefix}_{band}" for band in BANDS)
-        require_columns(df, required)
+        require_columns(df, ["school_id", "region", "n_test_takers", *COUNT_COLUMNS])
         if df["school_id"].isna().any():
             raise ValueError("school_id contains missing values.")
         if df["school_id"].duplicated().any():
-            raise ValueError("school_id contains duplicates.")
+            raise ValueError("school_id contains duplicate identifiers.")
         df["n_test_takers"] = pd.to_numeric(df["n_test_takers"], errors="coerce")
         if df["n_test_takers"].isna().any() or (df["n_test_takers"] <= 0).any():
-            raise ValueError("n_test_takers must be positive and numeric.")
+            raise ValueError("n_test_takers must be strictly positive and numeric.")
 
-        # ---- Stage A
-        print(f"Dataset shape: {df.shape}\n\nStage A: data quality and GBM diagnostics")
-        quality = data_quality_checks(df)
-        save_table(quality, tables / "data_quality_checks.csv")
-        print(quality.to_string(index=False))
+        # Validate full dataset counts & prepare primary (n >= 12) and sensitivity (n >= 20)
+        _ = validate_schoolwide_count_matrix(df)
+        primary_data = prepare_hellinger_data(df, cfg.min_school_size, subset_label="primary_n_ge_12")
+        sens20_data = prepare_hellinger_data(
+            df, cfg.alternative_min_school_size, subset_label="sensitivity_n_ge_20"
+        )
 
-        region_validation = validate_regions(df, cfg.expected_regions)
-        save_table(region_validation, tables / "region_validation_all_schools.csv")
-        flagged = region_validation[region_validation["status"] != "expected_present"]
-        if not flagged.empty:
-            warnings.warn("Region validation found problems:\n" + flagged.to_string(index=False))
-        else:
-            print("Region validation: all expected regions present, none unexpected.")
+        n_primary = len(primary_data.schools)
+        n_sens_20 = len(sens20_data.schools)
+        zero_mask = primary_data.counts == 0
+        n_zero_schools = int(zero_mask.any(axis=1).sum())
+        n_zero_free = int((~zero_mask.any(axis=1)).sum())
+        n_zero_components = int(zero_mask.sum())
 
-        for column in cfg.descriptor_columns:
-            if column in df.columns:
-                save_table(retention_table(df, column, cfg.min_school_size),
-                           tables / f"{column}_retention_under_min_school_size.csv")
-        print(f"\nRetention by region under n >= {cfg.min_school_size}:")
-        print(retention_table(df, "region", cfg.min_school_size).round(2).to_string(index=False))
-
-        data = prepare_analysis_data(df, cfg.min_school_size, cfg.gbm_frac, cfg.gbm_adjust)
-        n_eligible = len(data.schools)
-        if n_eligible <= max(cfg.k_values):
-            raise ValueError("Too few schools remain for the requested k range.")
-        print(f"\nEligible sample: {n_eligible:,} schools; excluded: {n_rows - n_eligible:,}")
-
-        print("Zero-valued school-wide band counts (eligible sample):")
-        print((data.counts_df == 0).sum().to_string())
-
-        z_dist, z_summary = zero_proportion_diagnostic(data.count_matrix, cfg.gbm_z_warning)
-        save_table(z_dist, tables / "gbm_zero_proportion_distribution.csv")
-        save_table(z_summary, tables / "gbm_zero_proportion_summary.csv")
-        print("\nZero-proportion diagnostic (reported only):")
-        print(z_summary.to_string(index=False))
-
-        save_table(data.gbm_diagnostics, tables / "gbm_zero_replacement_component_diagnostics.csv")
-        cap = summarise_replacement_diagnostics(data.gbm_diagnostics)
-        for name, frame in cap.items():
-            save_table(frame, tables / f"gbm_cap_summary_{name}.csv")
-        if not data.gbm_diagnostics.empty:
-            print(cap["overall"].round(3).to_string(index=False))
-        print("Max |CLR row sum| (should be ~0):", float(np.abs(data.X_clr.sum(axis=1)).max()))
-        stages.append("A")
-
-        # Save the configuration NOW, before any later stage or early return.
-        record("running")
-
-        # ---- Stage B
-        if cfg.run_gbm_adjust_sensitivity:
-            print("\nStage B: GBM adjust=True vs adjust=False")
-            print(gbm_adjustment_sensitivity(data, cfg, run_dir).round(4).to_string(index=False))
-            stages.append("B")
-
-        # ---- Stage C
-        print("\nStage C: preliminary comparison")
-        comparison, dev_labels, ward_tree_dev, split = run_preliminary_comparison(data, cfg)
-        save_table(comparison, tables / "model_comparison.csv")
-        save_table(split, tables / "development_holdout_split.csv")
-        ari_table = compare_partitions(dev_labels, cfg.k_values)
-        save_table(ari_table, tables / "matched_k_ari_development.csv")
-        print("\nMatched-k ARI (development set only):")
-        print(ari_table.round(4).to_string(index=False))
-        plot_model_comparison(comparison, cfg.k_values, run_dir)
-        save_ward_dendrogram(ward_tree_dev, run_dir / "figures" / "ward_dendrogram_development.png",
-                             "Truncated Ward dendrogram (development schools)")
-        stages.append("C")
-        record("running")
-
-        # ---- Stage D
-        if cfg.run_candidate_evaluation:
-            print("\nStage D: candidate evaluation")
-            candidate_evaluation(data, cfg, run_dir)
-            stages.append("D")
-
-        # ---- Stage E (only on an explicit researcher decision)
-        if cfg.selected_k is None or cfg.selected_model is None:
-            record("completed_preliminary")
-            print("\nPRELIMINARY STAGES COMPLETE. No final model or k has been selected.")
-            print(f"Review tables in {tables} and {run_dir / 'candidate_k_evaluation'}.")
-            print("To run Stage E, set SELECTED_K and SELECTED_MODEL explicitly and rerun.")
-            return run_dir
-
-        print(f"\nStage E: final characterization ({cfg.selected_model}, k={cfg.selected_k})")
-        final_dir = run_dir / "final"
-        final_dir.mkdir()
-        ward_tree_full = linkage(data.X_clr, method="ward", metric="euclidean")
-        full_fits = {m: fit_partition(m, cfg.selected_k, data.X_raw, data.X_clr, cfg, ward_tree_full)
-                     for m in MODEL_NAMES}
-        pairs = [("baseline_kmeans_at_grade", "kmeans_clr"), ("baseline_kmeans_at_grade", "ward_clr"),
-                 ("kmeans_clr", "ward_clr")]
-        save_table(pd.DataFrame([
-            {"k": cfg.selected_k, "model_a": a, "model_b": b,
-             "ari_full_data": adjusted_rand_score(full_fits[a].labels, full_fits[b].labels)}
-            for a, b in pairs
-        ]), final_dir / "matched_k_ari_full_data.csv")
-        save_ward_dendrogram(ward_tree_full, final_dir / "ward_dendrogram_full_data.png",
-                             "Truncated Ward dendrogram (all eligible schools)")
-
-        selected = full_fits[cfg.selected_model]
-        stability: dict = {}
-        if cfg.run_single_init_sensitivity and MODEL_SPECS[cfg.selected_model].algorithm == "kmeans":
-            single = kmeans_single_init_sensitivity(
-                native_space(cfg.selected_model, data.X_raw, data.X_clr), selected.labels,
-                cfg.selected_k, selected.inertia_native, cfg,
+        if cfg.strict_dataset_checks:
+            strict_df = validate_strict_dataset_expectations(
+                df, primary_data.schools, primary_data.counts, sens20_data.schools
             )
-            save_table(single, final_dir / "kmeans_single_init_sensitivity.csv")
-            stability.update(summarise_ari(single["ari_vs_primary_fit"], "single_init_ari"))
-        if cfg.run_resampling_stability:
-            resampled = resampling_stability(
-                data, {(cfg.selected_model, cfg.selected_k): selected.labels}, cfg
+            save_table(strict_df, run_dirs["validation"] / "strict_dataset_assertions.csv")
+            logger.info("All strict CRLA 2025-2026 dataset assertions passed (%d/%d).",
+                        len(strict_df), len(strict_df))
+
+        # Data quality & regional retention diagnostics
+        dq_df = data_quality_checks(df)
+        save_table(dq_df, run_dirs["validation"] / "data_quality_checks.csv")
+        reg_val = validate_regions(df, cfg.expected_regions)
+        save_table(reg_val, run_dirs["validation"] / "region_validation.csv")
+        if (reg_val["status"] != "expected_present").any():
+            warnings.warn("Region validation detected missing or unexpected region labels.")
+        save_table(
+            retention_table(df, "region", cfg.min_school_size),
+            run_dirs["validation"] / "region_retention_under_min_school_size.csv",
+        )
+
+        # Stage 1: Candidate k = 2..8 Hellinger K-Means evaluation
+        fits, metrics_df, wss_df, sizes_df = evaluate_k_grid(primary_data, cfg, logger)
+        save_table(metrics_df, run_dirs["tables"] / "k_selection_metrics.csv")
+        save_table(wss_df, run_dirs["tables"] / "wss_by_k.csv")
+        save_table(sizes_df, run_dirs["tables"] / "cluster_sizes_by_k.csv")
+        logger.info("\nCandidate k summary metrics:\n%s", metrics_df.round(4).to_string(index=False))
+
+        # Stage 2: Stability analyses (Initialization + Resampling)
+        init_detail, init_summary = run_initialization_stability(primary_data, fits, cfg, logger)
+        save_table(init_detail, run_dirs["tables"] / "initialization_stability.csv")
+        save_table(init_summary, run_dirs["tables"] / "initialization_stability_summary.csv")
+
+        resamp_detail, resamp_summary = run_resampling_stability(primary_data, fits, cfg, logger)
+        save_table(resamp_detail, run_dirs["tables"] / "resampling_stability.csv")
+        save_table(resamp_summary, run_dirs["tables"] / "resampling_stability_summary.csv")
+
+        # Stage 3: Cluster profiling, Hellinger centroids, and medoids
+        prof_bundle = compute_cluster_profiles_and_medoids(primary_data, fits, cfg)
+        for tbl_name, tbl_df in prof_bundle.items():
+            save_table(tbl_df, run_dirs["tables"] / f"{tbl_name}.csv")
+
+        # Stage 4: Zero-pattern diagnostics
+        zero_bundle = compute_zero_pattern_diagnostics(primary_data, fits, cfg)
+        for tbl_name, tbl_df in zero_bundle.items():
+            save_table(
+                tbl_df,
+                run_dirs["tables"] / f"{tbl_name}.csv",
+                mirror_paths=[run_dirs["diagnostics"] / f"{tbl_name}.csv"],
             )
-            save_table(resampled, final_dir / "resampling_stability.csv")
-            stability.update(summarise_ari(resampled["ari_vs_full_partition_on_same_schools"], "resampling_ari"))
-        if stability:
-            save_table(pd.DataFrame([stability]), final_dir / "stability_summary.csv")
-            print("Stability:", {key: round(v, 4) for key, v in stability.items()})
 
-        threshold = threshold_sensitivity(df, data, selected.labels, cfg.selected_model, cfg.selected_k, cfg)
-        save_table(threshold, final_dir / "school_size_threshold_sensitivity.csv")
-        print(threshold.round(4).to_string(index=False))
+        # Stage 5: School-size diagnostics
+        size_bundle = compute_school_size_diagnostics(df, primary_data, fits, cfg)
+        for tbl_name, tbl_df in size_bundle.items():
+            save_table(
+                tbl_df,
+                run_dirs["tables"] / f"{tbl_name}.csv",
+                mirror_paths=[run_dirs["diagnostics"] / f"{tbl_name}.csv"],
+            )
 
-        final_characterization(df, data, selected.labels, cfg.selected_model, cfg.selected_k, cfg, final_dir)
-        stages.append("E")
-        record("completed_final")
-        print(f"\nDONE. Outputs saved in: {run_dir}")
-        return run_dir
+        # Stage 6: Zero-free subset analysis (n = 3,747)
+        zf_data = None
+        zf_fits = None
+        zf_profiles_df = None
+        if cfg.run_zero_free_analysis:
+            zf_data, zf_fits, zf_metrics, zf_profiles_df, zf_ari = run_zero_free_comparison(
+                df, primary_data, fits, cfg, logger
+            )
+            save_table(zf_metrics, run_dirs["tables"] / "zero_free_k_selection_metrics.csv")
+            save_table(zf_profiles_df, run_dirs["tables"] / "zero_free_cluster_profiles.csv")
+            save_table(zf_ari, run_dirs["tables"] / "full_vs_zero_free_ari.csv")
 
-    except Exception as exc:  # record the failure, then re-raise unchanged
-        record("failed", error=f"{type(exc).__name__}: {exc}")
+        # Stage 7: School-size threshold sensitivity (n >= 20, n = 5,407)
+        if cfg.run_threshold_sensitivity:
+            thresh_df = run_threshold_sensitivity(df, primary_data, fits, cfg, logger)
+            save_table(thresh_df, run_dirs["tables"] / "threshold_sensitivity.csv")
+
+        # Stage 8: Optional comparison with historical GBM-CLR baseline assignments
+        orig_comp_df = compare_with_original_baseline(
+            primary_data, fits, zf_data, zf_fits, cfg, logger
+        )
+        save_table(orig_comp_df, run_dirs["tables"] / "original_model_comparison.csv")
+
+        # Stage 9: Cluster assignments table (all candidate k columns + primary/selected cluster)
+        focus_k = cfg.selected_k if cfg.selected_k is not None else (
+            PRIMARY_INSPECTION_K if PRIMARY_INSPECTION_K in fits else sorted(fits.keys())[0]
+        )
+        meta_cols = [c for c in ["school_id", "region", "division", "language", "n_test_takers"] if c in primary_data.schools.columns]
+        assignments_df = primary_data.schools[meta_cols].copy()
+        assignments_df["has_zero_band"] = zero_mask.any(axis=1)
+        assignments_df["zero_pattern_bitmask"] = encode_zero_bitmasks(primary_data.counts)
+        for k_val in sorted(fits.keys()):
+            assignments_df[f"cluster_k{k_val}"] = fits[k_val].labels_presented
+        if cfg.selected_k is not None:
+            assignments_df["selected_k"] = cfg.selected_k
+            assignments_df["selected_cluster"] = fits[cfg.selected_k].labels_presented
+        save_table(
+            assignments_df,
+            run_dirs["tables"] / "cluster_assignments.csv",
+            mirror_paths=[run_dirs["final"] / "cluster_assignments.csv"],
+        )
+
+        # Write detailed final bundle for selected_k (or focus_k)
+        write_final_selected_k_bundle(df, primary_data, fits[focus_k], cfg, run_dirs["final"])
+
+        # Stage 10: Generate all 10 high-resolution figures
+        logger.info("Generating high-resolution diagnostic and profile figures (focus_k=%d)...", focus_k)
+        figures_generated = generate_all_figures(
+            wss_df=wss_df,
+            metrics_df=metrics_df,
+            sizes_df=sizes_df,
+            profiles_arith=prof_bundle["cluster_profiles_arithmetic"],
+            zero_status_df=zero_bundle["zero_status_by_cluster"],
+            size_by_cluster_df=size_bundle["school_size_by_cluster"],
+            init_summary_df=init_summary,
+            resamp_detail_df=resamp_detail,
+            zf_profiles_df=zf_profiles_df,
+            focus_k=focus_k,
+            figures_dir=run_dirs["figures"],
+        )
+
+        # Stage 11: Methodology documentation & reproducible manifest
+        generate_methodology_document(
+            doc_path=run_dirs["documentation"] / "hellinger_kmeans_methodology.md",
+            cfg=cfg,
+            identity=identity,
+            n_total=n_total,
+            n_primary=n_primary,
+            n_zero_schools=n_zero_schools,
+            n_zero_free=n_zero_free,
+            n_zero_components=n_zero_components,
+            n_sens_20=n_sens_20,
+        )
+        write_manifest(
+            path=run_dirs["validation"] / "experiment_manifest.json",
+            cfg=cfg,
+            run_dirs=run_dirs,
+            project_root=project_root,
+            identity=identity,
+            n_total=n_total,
+            n_primary=n_primary,
+            n_zero_schools=n_zero_schools,
+            n_zero_free=n_zero_free,
+            n_zero_components=n_zero_components,
+            n_sens_20=n_sens_20,
+            status="completed",
+            started_utc=started_utc,
+            figures_generated=figures_generated,
+        )
+
+        logger.info("Pipeline completed successfully. Outputs saved to: %s", run_dirs["root"])
+        return run_dirs["root"]
+
+    except Exception as exc:
+        logger.exception("Pipeline failed: %s", exc)
+        write_manifest(
+            path=run_dirs["validation"] / "experiment_manifest.json",
+            cfg=cfg,
+            run_dirs=run_dirs,
+            project_root=project_root,
+            identity=identity,
+            n_total=n_total,
+            n_primary=n_primary,
+            n_zero_schools=n_zero_schools,
+            n_zero_free=n_zero_free,
+            n_zero_components=n_zero_components,
+            n_sens_20=n_sens_20,
+            status="failed",
+            started_utc=started_utc,
+            figures_generated=figures_generated,
+            error=f"{type(exc).__name__}: {exc}",
+        )
         raise
 
 
 # =============================================================================
-# 17. COMMAND LINE
+# 16. COMMAND-LINE INTERFACE
 # =============================================================================
 
-def _bool_arg(text: str) -> bool:
-    if text.lower() in ("true", "1", "yes"):
-        return True
-    if text.lower() in ("false", "0", "no"):
-        return False
-    raise argparse.ArgumentTypeError("expected true or false")
-
-
 def settings_from_args(argv: list[str] | None = None) -> Settings:
-    parser = argparse.ArgumentParser(description="CRLA school-level clustering pipeline.")
-    parser.add_argument("--gbm-adjust", type=_bool_arg, default=None,
-                        help="true|false (default: BAYESIAN_REPLACEMENT_ADJUST)")
-    parser.add_argument("--data-path", type=Path, default=None)
-    parser.add_argument("--output-root", type=Path, default=None)
-    parser.add_argument("--selected-k", type=int, default=None, help="Stage E only; requires --selected-model")
-    parser.add_argument("--selected-model", choices=MODEL_NAMES, default=None)
-    parser.add_argument("--candidate-models", nargs="+", choices=MODEL_NAMES, default=None)
-    parser.add_argument("--candidate-ks", nargs="+", type=int, default=None)
-    parser.add_argument("--resampling-repeats", type=int, default=None)
-    parser.add_argument("--no-resampling", action="store_true")
+    parser = argparse.ArgumentParser(
+        description="Zero-Preserving Hellinger K-Means Clustering Pipeline for DepEd CRLA 2025-2026."
+    )
+    parser.add_argument("--project-root", type=Path, default=None, help="Root directory of the project.")
+    parser.add_argument("--data-path", type=Path, default=None, help="Explicit path to CRLA_2025_2026.csv.")
+    parser.add_argument("--output-root", type=Path, default=None, help="Base output directory.")
+    parser.add_argument(
+        "--baseline-assignments-path",
+        type=Path,
+        default=None,
+        help="Optional CSV path to historical GBM-CLR school_assignments.csv for ARI comparison.",
+    )
+    parser.add_argument("--min-school-size", type=int, default=MIN_SCHOOL_SIZE, help="Primary threshold (default: 12).")
+    parser.add_argument(
+        "--alternative-min-school-size",
+        type=int,
+        default=ALTERNATIVE_MIN_SCHOOL_SIZE,
+        help="Sensitivity threshold (default: 20).",
+    )
+    parser.add_argument(
+        "--k-values",
+        nargs="+",
+        type=int,
+        default=K_CANDIDATES,
+        help="Candidate k values to evaluate (default: 2 3 4 5 6 7 8).",
+    )
+    parser.add_argument(
+        "--selected-k",
+        type=int,
+        default=None,
+        help="Optional selected k for final descriptive bundle and focus figures.",
+    )
+    parser.add_argument("--seed", type=int, default=RANDOM_STATE, help="Primary random seed (default: 42).")
+    parser.add_argument("--n-init", type=int, default=int(KMEANS_KWARGS["n_init"]), help="K-Means n_init (default: 50).")
+    parser.add_argument(
+        "--stability-repeats",
+        type=int,
+        default=INIT_STABILITY_REPEATS,
+        help="Number of repetitions for initialization and resampling stability (default: 30).",
+    )
+    parser.add_argument("--quick-mode", action="store_true", help="Fast verification mode with reduced repeats/n_init.")
+    parser.add_argument("--skip-zero-free", action="store_true", help="Skip zero-free subset analysis.")
+    parser.add_argument("--skip-threshold-sensitivity", action="store_true", help="Skip n >= 20 sensitivity analysis.")
+    parser.add_argument(
+        "--allow-custom-dataset",
+        action="store_true",
+        help="Disable exact 6,121/5,841 CRLA count assertions when testing on custom datasets.",
+    )
     args = parser.parse_args(argv)
 
-    changes: dict = {}
-    if args.gbm_adjust is not None:
-        changes["gbm_adjust"] = args.gbm_adjust
-    if args.data_path is not None:
-        changes["data_path"] = args.data_path
-    if args.output_root is not None:
-        changes["output_root"] = args.output_root
-    if args.selected_k is not None:
-        changes["selected_k"] = args.selected_k
-    if args.selected_model is not None:
-        changes["selected_model"] = args.selected_model
-    if args.candidate_models is not None:
-        changes["candidate_models"] = tuple(args.candidate_models)
-    if args.candidate_ks is not None:
-        changes["candidate_ks"] = tuple(args.candidate_ks)
-    if args.resampling_repeats is not None:
-        changes["resampling_repeats"] = args.resampling_repeats
-    if args.no_resampling:
-        changes["run_resampling_stability"] = False
-    return replace(build_settings(), **changes)
+    return Settings(
+        project_root=args.project_root,
+        data_path=args.data_path,
+        output_root=args.output_root,
+        baseline_assignments_path=args.baseline_assignments_path,
+        min_school_size=args.min_school_size,
+        alternative_min_school_size=args.alternative_min_school_size,
+        k_values=tuple(args.k_values),
+        selected_k=args.selected_k,
+        random_state=args.seed,
+        n_init=args.n_init,
+        init_stability_repeats=args.stability_repeats,
+        resampling_repeats=args.stability_repeats,
+        run_zero_free_analysis=not args.skip_zero_free,
+        run_threshold_sensitivity=not args.skip_threshold_sensitivity,
+        quick_mode=args.quick_mode,
+        strict_dataset_checks=not args.allow_custom_dataset,
+    )
 
 
 if __name__ == "__main__":

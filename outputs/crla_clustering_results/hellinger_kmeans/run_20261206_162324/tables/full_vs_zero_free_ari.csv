@@ -1,0 +1,8 @@
+k,matched_zero_free_school_count,ari_full_vs_zero_free_hellinger,matched_agreement_pct,interpretation_note
+2,3747,0.6499375315457063,90.31224979983988,ARI measures partition agreement on identical zero-free school IDs; neither partition is ground truth.
+3,3747,0.17878570812874486,61.64931945556445,ARI measures partition agreement on identical zero-free school IDs; neither partition is ground truth.
+4,3747,0.12757594286208038,49.23939151321057,ARI measures partition agreement on identical zero-free school IDs; neither partition is ground truth.
+5,3747,0.16655092712549882,51.40112089671738,ARI measures partition agreement on identical zero-free school IDs; neither partition is ground truth.
+6,3747,0.14542467219632108,44.862556712036294,ARI measures partition agreement on identical zero-free school IDs; neither partition is ground truth.
+7,3747,0.18547201225620033,43.181211635975444,ARI measures partition agreement on identical zero-free school IDs; neither partition is ground truth.
+8,3747,0.2884052597912006,53.72297838270617,ARI measures partition agreement on identical zero-free school IDs; neither partition is ground truth.

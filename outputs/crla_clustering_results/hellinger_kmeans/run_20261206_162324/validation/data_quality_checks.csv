@@ -1,0 +1,22 @@
+check,result,notes
+rows,6121.0,
+columns,51.0,
+missing_cells,0.0,
+duplicate_school_ids,0.0,
+schools_below_12_test_takers,280.0,
+schools_below_20_test_takers,714.0,
+distinct_regions,5.0,
+schoolwide_band_count_sum_mismatches,0.0,Five school-wide band counts compared against n_test_takers.
+max_abs_diff_supplied_pct_vs_count_proportions,3.3306690738754696e-16,Supplied percentages (raw median sum=1) vs exact count-derived proportions.
+Grade 1 Mother Tongue_band_count_sum_mismatches,0.0,
+Grade 1 Mother Tongue_zero_totals,31.0,
+Grade 2 Mother Tongue_band_count_sum_mismatches,0.0,
+Grade 2 Mother Tongue_zero_totals,61.0,
+Grade 2 Filipino_band_count_sum_mismatches,0.0,
+Grade 2 Filipino_zero_totals,25.0,
+Grade 3 Mother Tongue_band_count_sum_mismatches,0.0,
+Grade 3 Mother Tongue_zero_totals,201.0,
+Grade 3 Filipino_band_count_sum_mismatches,0.0,
+Grade 3 Filipino_zero_totals,65.0,
+Grade 3 English_band_count_sum_mismatches,0.0,
+Grade 3 English_zero_totals,203.0,

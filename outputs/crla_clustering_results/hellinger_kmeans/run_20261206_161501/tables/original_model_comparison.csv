@@ -1,0 +1,2 @@
+status,baseline_path,k,matched_schools,ari_original_vs_full_hellinger,matched_agreement_pct,ari_original_vs_zero_free_hellinger,note
+not_provided,None,,0,,,,No historical GBM-CLR assignments file was provided via --baseline-assignments-path. Old assignments were not fabricated or recomputed. ARI measures partition agreement only. The historical GBM-CLR result is NOT ground truth; neither high nor low agreement validates or invalidates the Hellinger partition.
