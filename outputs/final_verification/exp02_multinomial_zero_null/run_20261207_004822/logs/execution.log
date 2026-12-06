@@ -1,0 +1,28 @@
+2026-12-07 00:48:22 | INFO     | Initialized Experiment 02 run directory: outputs\final_verification\exp02_multinomial_zero_null\run_20261207_004822
+2026-12-07 00:48:22 | INFO     | Environment versions: {"python_version": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]", "platform": "Windows-11-10.0.26200-SP0", "numpy": "2.5.4", "pandas": "3.1.0", "scipy": "1.18.1", "matplotlib": "3.11.2"}
+2026-12-07 00:48:22 | INFO     | Loading primary dataset from data\CRLA_2025_2026.csv
+2026-12-07 00:48:22 | INFO     | Primary dataset rows loaded: 6121
+2026-12-07 00:48:22 | INFO     | Loading Hellinger assignments from outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\final\cluster_assignments.csv
+2026-12-07 00:48:22 | INFO     | Assignment rows loaded: 5841
+2026-12-07 00:48:23 | INFO     | Cohort alignment: 5841 authoritative assignment schools matched 1-to-1; 280 unassigned schools in primary dataset excluded from cohort.
+2026-12-07 00:48:23 | INFO     | Composition column raw row-sum diagnostics: min=1.000000, median=1.000000, max=1.000000
+2026-12-07 00:48:23 | INFO     | Detected [0, 1] proportion scale in composition columns (median row sum = 1.000000); using values directly as proportions without dividing by 100.
+2026-12-07 00:48:23 | INFO     | Exclusion breakdown saved to outputs\final_verification\exp02_multinomial_zero_null\run_20261207_004822\logs\excluded_schools.csv: {'Not present in authoritative assignment cohort': 280}
+2026-12-07 00:48:23 | INFO     | Validated cohort: 5841 schools (0 excluded within cohort), 645545 total learners across 2 clusters: ['1', '2']
+2026-12-07 00:48:23 | INFO     | Cluster 1 (N=2717 schools, 269559 learners) pooled probabilities: {'low_emerging': 0.37359, 'high_emerging': 0.13763, 'developing': 0.15212, 'transitioning': 0.26751, 'at_grade_level': 0.06916}
+2026-12-07 00:48:23 | INFO     | Cluster 2 (N=3124 schools, 375986 learners) pooled probabilities: {'low_emerging': 0.25344, 'high_emerging': 0.07436, 'developing': 0.11345, 'transitioning': 0.33901, 'at_grade_level': 0.21973}
+2026-12-07 00:48:23 | INFO     | Starting incremental multinomial simulation: B=10000 replicates, N=5841 schools, seed=42
+2026-12-07 00:48:25 | INFO     | Completed 1000 / 10000 replicates (10%)
+2026-12-07 00:48:28 | INFO     | Completed 2000 / 10000 replicates (20%)
+2026-12-07 00:48:31 | INFO     | Completed 3000 / 10000 replicates (30%)
+2026-12-07 00:48:34 | INFO     | Completed 4000 / 10000 replicates (40%)
+2026-12-07 00:48:37 | INFO     | Completed 5000 / 10000 replicates (50%)
+2026-12-07 00:48:40 | INFO     | Completed 6000 / 10000 replicates (60%)
+2026-12-07 00:48:43 | INFO     | Completed 7000 / 10000 replicates (70%)
+2026-12-07 00:48:46 | INFO     | Completed 8000 / 10000 replicates (80%)
+2026-12-07 00:48:49 | INFO     | Completed 9000 / 10000 replicates (90%)
+2026-12-07 00:48:51 | INFO     | Completed 10000 / 10000 replicates (100%)
+2026-12-07 00:48:52 | INFO     | Saved all 6 CSV output tables to outputs\final_verification\exp02_multinomial_zero_null\run_20261207_004822\tables
+2026-12-07 00:48:52 | INFO     | Saved diagnostics JSON and interpretation summary to outputs\final_verification\exp02_multinomial_zero_null\run_20261207_004822\diagnostics
+2026-12-07 00:48:55 | INFO     | Saved 4 figures at 300 DPI to outputs\final_verification\exp02_multinomial_zero_null\run_20261207_004822\figures
+2026-12-07 00:48:55 | INFO     | Experiment 02 completed successfully. All artifacts saved under outputs\final_verification\exp02_multinomial_zero_null\run_20261207_004822

@@ -1,0 +1,47 @@
+{
+  "estimation_formula": "p_{cj} = sum_{i in c} (n_i * p_{ij}) / sum_{i in c} n_i",
+  "clusters": {
+    "1": {
+      "n_schools": 2717,
+      "pooled_learners": 269559,
+      "mean_school_size": 99.211998527788,
+      "median_school_size": 60.0,
+      "probabilities": {
+        "Low Emerging": 0.3735879714645032,
+        "High Emerging": 0.13762849691533205,
+        "Developing": 0.15211512136489597,
+        "Transitioning": 0.26751100872165284,
+        "At Grade Level": 0.069157401533616
+      },
+      "percentages": {
+        "Low Emerging": 37.358797146450314,
+        "High Emerging": 13.762849691533205,
+        "Developing": 15.211512136489597,
+        "Transitioning": 26.751100872165285,
+        "At Grade Level": 6.9157401533616
+      },
+      "probability_sum": 1.0
+    },
+    "2": {
+      "n_schools": 3124,
+      "pooled_learners": 375986,
+      "mean_school_size": 120.354033290653,
+      "median_school_size": 65.0,
+      "probabilities": {
+        "Low Emerging": 0.25344294734378414,
+        "High Emerging": 0.0743618113440394,
+        "Developing": 0.11344837307772096,
+        "Transitioning": 0.3390126228104238,
+        "At Grade Level": 0.21973424542403178
+      },
+      "percentages": {
+        "Low Emerging": 25.344294734378416,
+        "High Emerging": 7.436181134403939,
+        "Developing": 11.344837307772096,
+        "Transitioning": 33.901262281042385,
+        "At Grade Level": 21.973424542403176
+      },
+      "probability_sum": 1.0000000000000002
+    }
+  }
+}

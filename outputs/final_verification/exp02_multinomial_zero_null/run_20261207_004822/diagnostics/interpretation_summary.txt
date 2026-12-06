@@ -1,0 +1,48 @@
+====================================================================================
+EXPERIMENT 02 — MULTINOMIAL SAMPLING-ZERO NULL SIMULATION: INTERPRETATION SUMMARY
+====================================================================================
+
+1. COHORT OVERVIEW AND SAMPLING-ZERO MECHANISM
+- Validated cohort size: 5841 schools (645,545 pooled learners) across 2 Hellinger cluster(s): 1, 2.
+- Under ordinary multinomial sampling with cluster-level probability p_{cj} and school sample size n_i, the probability of observing zero learners in band j is P(X_{ij} = 0) = (1 - p_{cj})^{n_i}. For example, when p = 0.05 and n = 20, P(X = 0) = 0.95^20 ≈ 0.3585 (35.8%), so zero counts arise naturally in finite samples without implying missing data or reporting errors.
+
+2. ESTIMATED POOLED CLUSTER PROFICIENCY COMPOSITIONS (PART B)
+- Cluster 1 (N = 2717 schools, 269,559 learners, median n_i = 60.0): Low Emerging: 37.36%, High Emerging: 13.76%, Developing: 15.21%, Transitioning: 26.75%, At Grade Level: 6.92%.
+- Cluster 2 (N = 3124 schools, 375,986 learners, median n_i = 65.0): Low Emerging: 25.34%, High Emerging: 7.44%, Developing: 11.34%, Transitioning: 33.90%, At Grade Level: 21.97%.
+
+3. COMPONENT-SPECIFIC ZERO FREQUENCIES VS. MULTINOMIAL NULL (PARTS C–E)
+- Multiple-testing family: 10 upper-tail tests (all cluster-by-proficiency-band combinations), controlled via Holm-Bonferroni at alpha = 0.05.
+- Cluster-band cells exhibiting statistically significant excess zeros (p_Holm < 0.05):
+  * Cluster 1 — Low Emerging: Observed = 12 (0.44%), Expected = 0.2 (0.01%), Diff = +11.8 (+0.43 pp), 95% PI = [0, 2], p_upper = 9.999e-05, p_Holm = 0.0009999.
+  * Cluster 1 — High Emerging: Observed = 286 (10.53%), Expected = 34.8 (1.28%), Diff = +251.2 (+9.24 pp), 95% PI = [24, 46], p_upper = 9.999e-05, p_Holm = 0.0009999.
+  * Cluster 1 — Developing: Observed = 122 (4.49%), Expected = 25.6 (0.94%), Diff = +96.4 (+3.55 pp), 95% PI = [16, 36], p_upper = 9.999e-05, p_Holm = 0.0009999.
+  * Cluster 1 — Transitioning: Observed = 84 (3.09%), Expected = 2.4 (0.09%), Diff = +81.6 (+3.00 pp), 95% PI = [0, 6], p_upper = 9.999e-05, p_Holm = 0.0009999.
+  * Cluster 1 — At Grade Level: Observed = 806 (29.67%), Expected = 174.6 (6.43%), Diff = +631.4 (+23.24 pp), 95% PI = [152, 198], p_upper = 9.999e-05, p_Holm = 0.0009999.
+  * Cluster 2 — Low Emerging: Observed = 110 (3.52%), Expected = 3.0 (0.10%), Diff = +107.0 (+3.43 pp), 95% PI = [0, 7], p_upper = 9.999e-05, p_Holm = 0.0009999.
+  * Cluster 2 — High Emerging: Observed = 988 (31.63%), Expected = 153.0 (4.90%), Diff = +835.0 (+26.73 pp), 95% PI = [132, 175], p_upper = 9.999e-05, p_Holm = 0.0009999.
+  * Cluster 2 — Developing: Observed = 357 (11.43%), Expected = 58.2 (1.86%), Diff = +298.8 (+9.57 pp), 95% PI = [44, 73], p_upper = 9.999e-05, p_Holm = 0.0009999.
+  * Cluster 2 — Transitioning: Observed = 8 (0.26%), Expected = 0.5 (0.02%), Diff = +7.5 (+0.24 pp), 95% PI = [0, 2], p_upper = 9.999e-05, p_Holm = 0.0009999.
+  * Cluster 2 — At Grade Level: Observed = 16 (0.51%), Expected = 6.0 (0.19%), Diff = +10.0 (+0.32 pp), 95% PI = [2, 11], p_upper = 0.0004, p_Holm = 0.0009999.
+
+4. BETWEEN-CLUSTER PATTERNS AND ANY-ZERO AGGREGATION
+- Cluster 1 — Any-Zero (>=1 zero band): Observed = 949 (34.93%), Expected = 221.3 (8.15%), Diff = +727.7 (+26.78 pp), 95% PI = [197, 246], p_upper = 9.999e-05.
+- Cluster 2 — Any-Zero (>=1 zero band): Observed = 1145 (36.65%), Expected = 206.3 (6.61%), Diff = +938.7 (+30.05 pp), 95% PI = [183, 230], p_upper = 9.999e-05.
+- All Clusters Combined — Any-Zero (>=1 zero band): Observed = 2094 (35.85%), Expected = 427.7 (7.32%), Diff = +1666.3 (+28.53 pp), 95% PI = [395, 462], p_upper = 9.999e-05.
+- Cluster 1 — All Five Components Positive: Observed = 1768 (65.07%), Expected = 2495.7 (91.85%), Diff = -727.7 (-26.78 pp).
+- Cluster 2 — All Five Components Positive: Observed = 1979 (63.35%), Expected = 2917.7 (93.39%), Diff = -938.7 (-30.05 pp).
+- All Clusters Combined — All Five Components Positive: Observed = 3747 (64.15%), Expected = 5413.3 (92.68%), Diff = -1666.3 (-28.53 pp).
+- Observed cross-cluster association (Cramér's V) on binary zero indicators:
+  * Any Zero (>=1 band zero): Cramér's V = 0.0179 (chi2 = 1.88, p = 0.1707).
+  * All Five Components Positive: Cramér's V = 0.0179 (chi2 = 1.88, p = 0.1707).
+  * Low Emerging Zero: Cramér's V = 0.1074 (chi2 = 67.38, p = 2.234e-16).
+  * High Emerging Zero: Cramér's V = 0.2548 (chi2 = 379.35, p = 1.721e-84).
+  * Developing Zero: Cramér's V = 0.1261 (chi2 = 92.90, p = 5.498e-22).
+  * Transitioning Zero: Cramér's V = 0.1136 (chi2 = 75.37, p = 3.907e-18).
+  * At Grade Level Zero: Cramér's V = 0.4182 (chi2 = 1021.32, p = 4.166e-224).
+- Comparison of aggregate vs. component-specific Cramér's V: Any-zero V = 0.0179, whereas the largest component-specific V is At Grade Level Zero (V = 0.4182). Because different clusters have higher zero rates in opposite proficiency tails (e.g., low-proficiency vs. high-proficiency bands), collapsing all five bands into a single 'any-zero' indicator can mask opposing component-specific zero patterns.
+
+5. METHODOLOGICAL NOTES AND LIMITATIONS
+- Prediction Intervals vs. Confidence Intervals: The reported 95% intervals [2.5th, 97.5th simulation percentiles] are prediction intervals for finite-sample zero counts under the null model, NOT confidence intervals for an unknown population parameter.
+- Plug-in Parameter Limitation: The simulation treats the pooled cluster probabilities p_{cj} as fixed known constants and does not propagate estimation uncertainty in p_{cj}.
+- Single Common Cluster Composition Limitation: Modeling each cluster with a single pooled multinomial vector p_c assumes homogeneous proficiency probabilities across all schools within cluster c. Excess zeros relative to this null indicate departure from homogeneous multinomial sampling—which can arise from true between-school heterogeneity (Dirichlet-multinomial overdispersion), structural zeros in specific school contexts, model misspecification, or potential data-construction/reporting issues—and do NOT by themselves prove reporting errors. Conversely, nonsignificant upper-tail results indicate consistency with multinomial sampling expectations and do not prove statistical independence.
+====================================================================================

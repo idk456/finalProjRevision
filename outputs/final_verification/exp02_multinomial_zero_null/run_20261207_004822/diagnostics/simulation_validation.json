@@ -1,0 +1,80 @@
+{
+  "validation_summary": {
+    "primary_dataset_rows": 6121,
+    "assignment_cohort_rows": 5841,
+    "unassigned_primary_rows_excluded": 280,
+    "cohort_rows_excluded_validation": 0,
+    "validated_cohort_schools": 5841,
+    "total_pooled_learners": 645545,
+    "clusters_detected": [
+      "1",
+      "2"
+    ],
+    "detected_composition_scale": "proportion_0_to_1",
+    "scale_divisor_applied": 1.0,
+    "used_exact_count_columns": true,
+    "minimum_n_fallback_applied": false,
+    "observed_min_n_test_takers": 12,
+    "observed_median_n_test_takers": 63.0,
+    "observed_max_n_test_takers": 2333,
+    "max_abs_prop_row_sum_deviation": 4.440892098500626e-16
+  },
+  "simulation_parameters": {
+    "n_simulations": 10000,
+    "random_state": 42,
+    "sampling_method": "Exact vectorized sequential-binomial multinomial draw",
+    "monte_carlo_p_value_formula": "(1 + count(T_b >= T_obs)) / (B + 1)",
+    "multiple_testing_correction": "Holm-Bonferroni step-down across all cluster x component upper-tail tests",
+    "interval_type": "95% finite-sample prediction interval [2.5th, 97.5th simulation percentiles]"
+  },
+  "cross_cluster_association_diagnostics": {
+    "any_zero": {
+      "label": "Any Zero (>=1 band zero)",
+      "observed_cramers_v": 0.01792590762672563,
+      "observed_chi2": 1.8769362173369388,
+      "observed_chi2_p_value": 0.17068277557643177
+    },
+    "all_positive": {
+      "label": "All Five Components Positive",
+      "observed_cramers_v": 0.01792590762672563,
+      "observed_chi2": 1.876936217336939,
+      "observed_chi2_p_value": 0.17068277557643177
+    },
+    "zero_low_emerging": {
+      "label": "Low Emerging Zero",
+      "observed_cramers_v": 0.10740769121158388,
+      "observed_chi2": 67.38418325952465,
+      "observed_chi2_p_value": 2.2343427603921605e-16
+    },
+    "zero_high_emerging": {
+      "label": "High Emerging Zero",
+      "observed_cramers_v": 0.2548464244925219,
+      "observed_chi2": 379.35367514755296,
+      "observed_chi2_p_value": 1.720586976482776e-84
+    },
+    "zero_developing": {
+      "label": "Developing Zero",
+      "observed_cramers_v": 0.1261149430845944,
+      "observed_chi2": 92.90098157517528,
+      "observed_chi2_p_value": 5.49772304807116e-22
+    },
+    "zero_transitioning": {
+      "label": "Transitioning Zero",
+      "observed_cramers_v": 0.11359248566536546,
+      "observed_chi2": 75.36789960267538,
+      "observed_chi2_p_value": 3.9069042036617175e-18
+    },
+    "zero_at_grade_level": {
+      "label": "At Grade Level Zero",
+      "observed_cramers_v": 0.4181553960510255,
+      "observed_chi2": 1021.321835775332,
+      "observed_chi2_p_value": 4.1659667432374507e-224
+    }
+  },
+  "statistical_example_reference": {
+    "formula": "P(X = 0) = (1 - p)^n",
+    "example_p": 0.05,
+    "example_n": 20,
+    "example_zero_probability": 0.3584859224085419
+  }
+}

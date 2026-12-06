@@ -1,0 +1,80 @@
+{
+  "experiment": "Experiment 02 \u2014 Multinomial Sampling-Zero Null Simulation",
+  "timestamp_utc": "2026-12-06T16:48:55.575099+00:00",
+  "run_directory": "outputs\\final_verification\\exp02_multinomial_zero_null\\run_20261207_004822",
+  "command_line_args": {
+    "input": "data\\CRLA_2025_2026.csv",
+    "assignments": "outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+    "school_id_col": "school_id",
+    "assignment_id_col": "school_id",
+    "cluster_col": "cluster_k2",
+    "n_simulations": 10000,
+    "random_state": 42,
+    "minimum_n": 12,
+    "count_columns": [
+      "school_low_emerging_total",
+      "school_high_emerging_total",
+      "school_developing_total",
+      "school_transitioning_total",
+      "school_at_grade_level_total"
+    ],
+    "output_root": "outputs\\final_verification\\exp02_multinomial_zero_null"
+  },
+  "input_file_hashes_sha256": {
+    "input": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+    "assignments": "0f69ad5b684dc4bfc4a5e5908489cdd6ab353eb73d001982c840a38b63120c7a"
+  },
+  "environment": {
+    "python_version": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2"
+  },
+  "cohort_summary": {
+    "primary_dataset_rows": 6121,
+    "assignment_cohort_rows": 5841,
+    "unassigned_primary_rows_excluded": 280,
+    "cohort_rows_excluded_validation": 0,
+    "validated_cohort_schools": 5841,
+    "total_pooled_learners": 645545,
+    "clusters_detected": [
+      "1",
+      "2"
+    ],
+    "detected_composition_scale": "proportion_0_to_1",
+    "scale_divisor_applied": 1.0,
+    "used_exact_count_columns": true,
+    "minimum_n_fallback_applied": false,
+    "observed_min_n_test_takers": 12,
+    "observed_median_n_test_takers": 63.0,
+    "observed_max_n_test_takers": 2333,
+    "max_abs_prop_row_sum_deviation": 4.440892098500626e-16
+  },
+  "generated_artifacts": {
+    "tables": [
+      "tables/observed_zero_frequencies.csv",
+      "tables/expected_zero_frequencies.csv",
+      "tables/simulation_summary.csv",
+      "tables/component_cluster_results.csv",
+      "tables/any_zero_results.csv",
+      "tables/adjusted_p_values.csv"
+    ],
+    "diagnostics": [
+      "diagnostics/fitted_cluster_compositions.json",
+      "diagnostics/simulation_validation.json",
+      "diagnostics/interpretation_summary.txt"
+    ],
+    "figures": [
+      "figures/observed_expected_zero_rates.png",
+      "figures/simulation_distributions.png",
+      "figures/any_zero_simulation.png",
+      "figures/component_zero_heatmap.png"
+    ],
+    "logs": [
+      "logs/execution.log",
+      "logs/excluded_schools.csv"
+    ]
+  }
+}

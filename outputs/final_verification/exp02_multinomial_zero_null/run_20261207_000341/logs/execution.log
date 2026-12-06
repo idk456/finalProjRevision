@@ -1,6 +1,0 @@
-2026-12-07 00:03:41,658 | INFO    | Run directory: E:\Data Science\FinalProjRevision\outputs\final_verification\exp02_multinomial_zero_null\run_20261207_000341
-2026-12-07 00:03:41,658 | INFO    | Dependency versions: {'python': '3.14.5', 'numpy': '2.5.4', 'pandas': '3.1.0', 'scipy': '1.18.1', 'matplotlib': '3.11.2'}
-2026-12-07 00:03:41,692 | INFO    | Dataset rows: 6121 | assignment rows: 5841
-2026-12-07 00:03:41,704 | INFO    | Dataset schools outside the assignment cohort (not analysed): 280
-2026-12-07 00:03:41,720 | INFO    | Cohort after join: 5841 schools (0 assignment IDs not found in dataset)
-2026-12-07 00:03:41,898 | ERROR   | DATA VALIDATION ERROR: No schools remain after validation.
