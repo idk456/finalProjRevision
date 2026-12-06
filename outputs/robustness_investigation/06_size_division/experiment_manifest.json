@@ -1,0 +1,323 @@
+{
+  "experiment": "06_size_division",
+  "generated_utc": "2026-12-06T05:21:22.293468+00:00",
+  "runtime_seconds": 41.1,
+  "quick_mode": false,
+  "all_validation_checks_passed": true,
+  "repository_commit": "e512ff13f9aab2a991749579e7e061ca4738d850",
+  "git_status_before_run": [
+    "?? outputs/robustness_investigation/06_size_division/",
+    "?? scripts/experiment_6.py"
+  ],
+  "git_status_after_run": [
+    "?? outputs/robustness_investigation/06_size_division/",
+    "?? scripts/experiment_6.py"
+  ],
+  "dataset": {
+    "path": "data\\CRLA_2025_2026.csv",
+    "sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+    "rows": 6121
+  },
+  "original_assignments": "outputs\\robustness_investigation\\04_baseline_comparison\\intermediate\\school_assignments_all_models.csv",
+  "original_assignment_column": "saved_primary_k3",
+  "reproduced_labels_match_saved": true,
+  "project_code_imported": "scripts/crla_clustering_revised_v2.py: prepare_analysis_data, relabel_by_at_grade, matched_agreement, validate_schoolwide_count_matrix",
+  "primary_settings": {
+    "zero_replacement": "GBM Bayesian-multiplicative, leave-one-school-out pooled prior",
+    "adjust": true,
+    "frac": 0.65,
+    "transform": "closure + CLR",
+    "algorithm": "K-Means (lloyd, k-means++)",
+    "k": 3,
+    "n_init": 20,
+    "max_iter": 300,
+    "random_state": 42
+  },
+  "thresholds_E": [
+    12,
+    15,
+    20,
+    25,
+    30
+  ],
+  "alphas_D": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "threshold_candidate_range": [
+    1,
+    2333
+  ],
+  "normalisation": {
+    "I_min": 0.0004286326618088298,
+    "I_max": 1.0,
+    "E_min": 0.0,
+    "E_max": 0.9998366280019605,
+    "definition": "min-max over integer thresholds 1..max(n_test_takers); I=1/n; E=schools with n_test_takers<threshold / 6121"
+  },
+  "zero_definition": "a school-wide band count equal to 0 (five counts per school)",
+  "size_categories": [
+    "<12",
+    "12-19",
+    "20-49",
+    "50-99",
+    "100+"
+  ],
+  "master_seed": 20261206,
+  "mc_permutation_reps": 2000,
+  "random_controls_per_division": 10,
+  "seed_noise_floor": {
+    "seeds": [
+      7,
+      11,
+      13,
+      17,
+      19
+    ],
+    "ari_values": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.9988523376682884
+    ],
+    "min": 0.9988523376682884
+  },
+  "environment": {
+    "python": "3.14.5",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1"
+  },
+  "validation": [
+    {
+      "check": "D: alpha=0.50 optimal n",
+      "expected": "12",
+      "observed": "12",
+      "passed": true
+    },
+    {
+      "check": "D: alpha=0.50 min cost (5 d.p.)",
+      "expected": "0.06435",
+      "observed": "0.06435",
+      "passed": true
+    },
+    {
+      "check": "D: retained at optimum",
+      "expected": "5841",
+      "observed": "5841",
+      "passed": true
+    },
+    {
+      "check": "D: excluded at optimum",
+      "expected": "280",
+      "observed": "280",
+      "passed": true
+    },
+    {
+      "check": "D: curve matches outputs/threshold_optimization.csv (max abs diff < 1e-9)",
+      "expected": "<1e-9",
+      "observed": "0.00e+00",
+      "passed": true
+    },
+    {
+      "check": "E: n>=12 rebuilt reproduces saved labels (ARI)",
+      "expected": "1.0",
+      "observed": "1.0",
+      "passed": true
+    },
+    {
+      "check": "original dataset schools",
+      "expected": "6121",
+      "observed": "6121",
+      "passed": true
+    },
+    {
+      "check": "school_id unique",
+      "expected": "True",
+      "observed": "True",
+      "passed": true
+    },
+    {
+      "check": "primary sample n>=12",
+      "expected": "5841",
+      "observed": "5841",
+      "passed": true
+    },
+    {
+      "check": "n>=20 sample",
+      "expected": "5407",
+      "observed": "5407",
+      "passed": true
+    },
+    {
+      "check": "12-19 category",
+      "expected": "434",
+      "observed": "434",
+      "passed": true
+    },
+    {
+      "check": "schools excluded by n>=12",
+      "expected": "280",
+      "observed": "280",
+      "passed": true
+    },
+    {
+      "check": "size categories sum to 6121",
+      "expected": "6121",
+      "observed": "6121",
+      "passed": true
+    },
+    {
+      "check": "divisions accounted for",
+      "expected": "44",
+      "observed": "44",
+      "passed": true
+    },
+    {
+      "check": "division school counts sum to 6121",
+      "expected": "6121",
+      "observed": "6121",
+      "passed": true
+    },
+    {
+      "check": "every primary school has an original cluster",
+      "expected": "5841",
+      "observed": "5841",
+      "passed": true
+    },
+    {
+      "check": "reproduced labels == saved original labels (school_id match)",
+      "expected": "True",
+      "observed": "True",
+      "passed": true
+    },
+    {
+      "check": "original cluster sizes",
+      "expected": "[991, 3580, 1270]",
+      "observed": "[991, 3580, 1270]",
+      "passed": true
+    },
+    {
+      "check": "primary any-zero schools",
+      "expected": "2094",
+      "observed": "2094",
+      "passed": true
+    },
+    {
+      "check": "primary zero-free schools",
+      "expected": "3747",
+      "observed": "3747",
+      "passed": true
+    },
+    {
+      "check": "primary zero components replaced",
+      "expected": "2789",
+      "observed": "2789",
+      "passed": true
+    },
+    {
+      "check": "full-dataset schools with zero per band (spec table)",
+      "expected": "{'LE': 203, 'HE': 1458, 'D': 603, 'T': 145, 'AGL': 971}",
+      "observed": "{'LE': 203, 'HE': 1458, 'D': 603, 'T': 145, 'AGL': 971}",
+      "passed": true
+    },
+    {
+      "check": "size x cluster table reconciles (N=5841)",
+      "expected": "5841",
+      "observed": "5841",
+      "passed": true
+    },
+    {
+      "check": "size x cluster row totals == size group sizes",
+      "expected": "True",
+      "observed": "True",
+      "passed": true
+    },
+    {
+      "check": "division x cluster table reconciles (N=5841)",
+      "expected": "5841",
+      "observed": "5841",
+      "passed": true
+    },
+    {
+      "check": "division x any-zero reconciles (full 6121)",
+      "expected": "6121",
+      "observed": "6121",
+      "passed": true
+    },
+    {
+      "check": "division x pattern reconciles (primary)",
+      "expected": "5841",
+      "observed": "5841",
+      "passed": true
+    },
+    {
+      "check": "threshold cluster sizes sum to eligible",
+      "expected": "True",
+      "observed": "True",
+      "passed": true
+    },
+    {
+      "check": "threshold-specific prior documented for every threshold",
+      "expected": "5",
+      "observed": "5",
+      "passed": true
+    },
+    {
+      "check": "LODO fits completed",
+      "expected": "44",
+      "observed": "44",
+      "passed": true
+    },
+    {
+      "check": "LODO remaining + excluded == 5841",
+      "expected": "True",
+      "observed": "True",
+      "passed": true
+    },
+    {
+      "check": "git: only this experiment's directory is new/changed",
+      "expected": "[]",
+      "observed": "[]",
+      "passed": true
+    }
+  ],
+  "outputs": [
+    "division_association_stats.csv",
+    "division_cluster_cross_tabs.csv",
+    "division_stability_summary.csv",
+    "division_zero_pattern_summary.csv",
+    "division_zero_summary.csv",
+    "leave_one_division_out_results.csv",
+    "run_experiment_06.py",
+    "school_size_summary.csv",
+    "school_size_zero_patterns.csv",
+    "size_association_stats.csv",
+    "size_cluster_cross_tabs.csv",
+    "size_zero_logistic.csv",
+    "size_zero_summary.csv",
+    "small_school_12_19_summary.csv",
+    "threshold_assignment_crosstabs.csv",
+    "threshold_cluster_sensitivity.csv",
+    "threshold_cost_alpha_sweep.csv",
+    "threshold_cost_curves.csv",
+    "threshold_cost_sensitivity.csv",
+    "threshold_pairwise_ari.csv",
+    "threshold_prior_documentation.csv",
+    "validation_checks.csv"
+  ],
+  "figures": [
+    "fig1_school_size_distribution.png",
+    "fig2_zero_rate_by_size.png",
+    "fig3_band_zero_prevalence_by_size.png",
+    "fig4_zero_components_by_size.png",
+    "fig5_cluster_distribution_by_size.png",
+    "fig6_division_by_cluster_heatmap.png",
+    "fig7_division_by_zero_pattern_heatmap.png",
+    "fig8_threshold_cost_curves.png",
+    "fig9_leave_one_division_out_ari.png"
+  ]
+}

@@ -1,0 +1,8 @@
+experiment_id,experiment_name,manifest_present,execution_status,sample_size,random_seed,discovered_artifact_count,required_artifact_count,validation_passed
+EXP01,Zero-pattern diagnostics,True,UNKNOWN,,42.0,21,7,
+EXP02,Zero-replacement sensitivity,True,UNKNOWN,,,30,10,
+EXP03,Zero-free geometry and clustering,True,UNKNOWN,,,38,9,
+EXP04,Baseline representation comparison,True,UNKNOWN,,,26,8,
+EXP05,Model selection and stability,True,UNKNOWN,,,25,11,
+EXP06,School-size threshold and division sensitivity,True,UNKNOWN,,,34,10,
+EXP07,Compositional cluster profiles and Wilcoxon effect sizes,True,UNKNOWN,5841.0,42.0,26,12,True

@@ -1,0 +1,6 @@
+comparison_domain,directly_comparable,rule
+WSS across feature spaces (1D AGL vs 1D ILR vs 5D Raw vs 5D CLR),False,FORBIDDEN — Sum-of-squares scale depends on dimensionality and metric tensor (Euclidean vs Aitchison).
+Silhouette across native spaces,CONDITIONAL,Must be computed in each representation's native distance metric; interpret alongside cluster balance and stability.
+ARI between partitions,True,"Valid ONLY when evaluated on the exact same school_id set; measures partition agreement, NOT ground-truth accuracy."
+Full-sample zero-free subset vs Zero-free-only refitted model,False,"Must be separated: subset evaluation isolates direct replacement vs centroid shift; refitting tests intrinsic geometry of the n=3,747 stratum."
+Overlapping vs Non-overlapping grade-language blocks,False,"G1_MT, G2_FIL, G3_ENG sum directly into n_test_takers; G2_MT, G3_MT, G3_FIL are supplemental cross-sectional cohorts (never independent validation)."

@@ -1,0 +1,240 @@
+{
+  "experiment": "EXPERIMENT 7",
+  "timestamp_utc": "2026-12-06T06:05:57.988882+00:00",
+  "software_versions": {
+    "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0"
+  },
+  "configuration": {
+    "repo_root": "E:\\Data Science\\FinalProjRevision",
+    "output_directory": "outputs/experiment_07",
+    "school_file": "data/CRLA_2025_2026.csv",
+    "assignment_file": "outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\final\\cluster_assignments.csv",
+    "gbm_file": "outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\tables\\trigger_gbm_fallback.csv",
+    "gbm_file_format": "auto",
+    "assessment_file": "data/CRLA_2025_2026.csv",
+    "assessment_source_format": "wide",
+    "sample_threshold": 12,
+    "expected_sample_size": 5841,
+    "expected_cluster_sizes": {
+      "1": 991,
+      "2": 3580,
+      "3": 1270
+    },
+    "bootstrap_replicates": 2000,
+    "random_seed": 42,
+    "compute_hodges_lehmann": true,
+    "allow_gbm_reconstruction_fallback": true,
+    "gbm_fallback_params": {
+      "frac": 0.65,
+      "adjust": true
+    },
+    "smoothing_sensitivity_epsilon": 1e-05,
+    "column_mappings": {
+      "school_data": {
+        "le_count": "school_low_emerging_total",
+        "he_count": "school_high_emerging_total",
+        "developing_count": "school_developing_total",
+        "transitioning_count": "school_transitioning_total",
+        "agl_count": "school_at_grade_level_total",
+        "g1_mt_le": "g1_mt_low_emerging",
+        "g1_mt_he": "g1_mt_high_emerging",
+        "g1_mt_developing": "g1_mt_developing",
+        "g1_mt_transitioning": "g1_mt_transitioning",
+        "g1_mt_agl": "g1_mt_at_grade_level",
+        "g2_mt_le": "g2_mt_low_emerging",
+        "g2_mt_he": "g2_mt_high_emerging",
+        "g2_mt_developing": "g2_mt_developing",
+        "g2_mt_transitioning": "g2_mt_transitioning",
+        "g2_mt_agl": "g2_mt_at_grade_level",
+        "g2_fil_le": "g2_fil_low_emerging",
+        "g2_fil_he": "g2_fil_high_emerging",
+        "g2_fil_developing": "g2_fil_developing",
+        "g2_fil_transitioning": "g2_fil_transitioning",
+        "g2_fil_agl": "g2_fil_at_grade_level",
+        "g3_mt_le": "g3_mt_low_emerging",
+        "g3_mt_he": "g3_mt_high_emerging",
+        "g3_mt_developing": "g3_mt_developing",
+        "g3_mt_transitioning": "g3_mt_transitioning",
+        "g3_mt_agl": "g3_mt_at_grade_level",
+        "g3_fil_le": "g3_fil_low_emerging",
+        "g3_fil_he": "g3_fil_high_emerging",
+        "g3_fil_developing": "g3_fil_developing",
+        "g3_fil_transitioning": "g3_fil_transitioning",
+        "g3_fil_agl": "g3_fil_at_grade_level",
+        "g3_eng_le": "g3_eng_low_emerging",
+        "g3_eng_he": "g3_eng_high_emerging",
+        "g3_eng_developing": "g3_eng_developing",
+        "g3_eng_transitioning": "g3_eng_transitioning",
+        "g3_eng_agl": "g3_eng_at_grade_level"
+      },
+      "cluster_assignments": {
+        "school_id": "school_id",
+        "cluster": "cluster_presented"
+      },
+      "gbm_adjusted_compositions": {
+        "school_id": "school_id",
+        "le_gbm": "le_gbm",
+        "he_gbm": "he_gbm",
+        "developing_gbm": "developing_gbm",
+        "transitioning_gbm": "transitioning_gbm",
+        "agl_gbm": "agl_gbm"
+      },
+      "assessment_blocks": {
+        "school_id": "school_id",
+        "assessment_block": "assessment_block",
+        "le_count": "le_count",
+        "he_count": "he_count",
+        "developing_count": "developing_count",
+        "transitioning_count": "transitioning_count",
+        "agl_count": "agl_count",
+        "block_total": "block_total"
+      }
+    },
+    "wide_to_long_assessment_mapping": {
+      "school_id_col": "school_id",
+      "blocks": {
+        "G1_MT": {
+          "le_count": "g1_mt_low_emerging",
+          "he_count": "g1_mt_high_emerging",
+          "developing_count": "g1_mt_developing",
+          "transitioning_count": "g1_mt_transitioning",
+          "agl_count": "g1_mt_at_grade_level",
+          "block_total": "g1_mt_total"
+        },
+        "G2_MT": {
+          "le_count": "g2_mt_low_emerging",
+          "he_count": "g2_mt_high_emerging",
+          "developing_count": "g2_mt_developing",
+          "transitioning_count": "g2_mt_transitioning",
+          "agl_count": "g2_mt_at_grade_level",
+          "block_total": "g2_mt_total"
+        },
+        "G2_FIL": {
+          "le_count": "g2_fil_low_emerging",
+          "he_count": "g2_fil_high_emerging",
+          "developing_count": "g2_fil_developing",
+          "transitioning_count": "g2_fil_transitioning",
+          "agl_count": "g2_fil_at_grade_level",
+          "block_total": "g2_fil_total"
+        },
+        "G3_MT": {
+          "le_count": "g3_mt_low_emerging",
+          "he_count": "g3_mt_high_emerging",
+          "developing_count": "g3_mt_developing",
+          "transitioning_count": "g3_mt_transitioning",
+          "agl_count": "g3_mt_at_grade_level",
+          "block_total": "g3_mt_total"
+        },
+        "G3_FIL": {
+          "le_count": "g3_fil_low_emerging",
+          "he_count": "g3_fil_high_emerging",
+          "developing_count": "g3_fil_developing",
+          "transitioning_count": "g3_fil_transitioning",
+          "agl_count": "g3_fil_at_grade_level",
+          "block_total": "g3_fil_total"
+        },
+        "G3_ENG": {
+          "le_count": "g3_eng_low_emerging",
+          "he_count": "g3_eng_high_emerging",
+          "developing_count": "g3_eng_developing",
+          "transitioning_count": "g3_eng_transitioning",
+          "agl_count": "g3_eng_at_grade_level",
+          "block_total": "g3_eng_total"
+        }
+      }
+    }
+  },
+  "input_hashes_sha256": {
+    "E:\\Data Science\\FinalProjRevision\\data\\CRLA_2025_2026.csv": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\final\\cluster_assignments.csv": "2d3e689d0b648e5e8ec2d87995d95275779ce233e2e874c0938b6ab752abfb01",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\tables\\trigger_gbm_fallback.csv": "MISSING"
+  },
+  "output_hashes_sha256": {
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\arithmetic_cluster_profiles.csv": "468da2316703082e8497c040ee75fa4bc0f406c5b4ec19b860eb82b587d91450",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\geometric_cluster_centers.csv": "63c28e192d843e0e30ddd4ea16f4c1cef611e639d83fa4d7d6878aa06c1921d9",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\clr_centroids.csv": "d6cb89fa9ef1720c1e8f3a562daac0048d8a5a6568e80259a7185a0f2158de35",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\weighted_cluster_profiles.csv": "00953310c4e35ca7a4c1d4d99af1d05a3d5c31cf1e83ac6b25b4d4edf9698335",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\profile_comparison.csv": "96f5f62e8f35454700bbb70e481db6d4766db894c382da90df1c2c166e21c736",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\profile_difference_metrics.csv": "d4a21b2e0a074877bb856a3726a610d1ce933da2c1a86ea95ab749a1d2d98ca3",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\grade_language_profiles.csv": "f6883cb3cdd3e1c1f04a5a5633c1c4bebb03d409b4fe6886d64e742aafac8c6c",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\assessment_overlap_classification.csv": "44329ecf8f15af7fe53a69722868897ef2e1e50510d6736a552f7172b698c521",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\wilcoxon_reproduced_results.csv": "2ba71b7abf32d4d5d6edada20e653cfc4efe15ee12c0d40c9d6e4406c9c7ebdb",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\wilcoxon_effect_sizes.csv": "840b7e6e41c2ca0863485f0f78773363ac00277233fb4211dc94407f18c2c45a",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\wilcoxon_holm_adjustment.csv": "e1dc0622aa101c161080ab4d75b03ac8909c6940777d817273951c76c6f888a7",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\division_bootstrap_results.csv": "7264b132d5a29c513c8faa96ad9f0e7c9c6f9942dbfca12435942ccfa84af348",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\arithmetic_profiles.png": "b218c25d33396c0fe33d90b4bfc948e1ce41962bbeae3f8aa6e8768b356e37db",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\geometric_centers.png": "f0ebf4ad909199f6ca264b775ccc65c09547e9389de792c40b192316d1675450",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\weighted_profiles.png": "2b3574cb3eaf83f5b9c213f2415770f404558b5fa2c9252cd0b79786e1fb5125",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\combined_profile_comparison.png": "16558d47368889616b232da146b6a8c2580915f73722e3d01e9cd0d7239f2d16",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\geometric_center_distance.png": "550d008512530597dd941028d20317c4eedf6736e9423c83ff2332ba2f747fa2",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\grade_language_heatmap.png": "cb808b5fb93aec8702a9003798c384c98c883670533f09c48386767aca6fd8d0",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\wilcoxon_effect_sizes.png": "353e3596dbb249ac9b032031970bf656eb630c47a08a0909efa6e06e8ff0d309",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\paired_difference_summary.png": "0fe7973cc43fc7261e1d6330abff845517b1353459bc5cc1e70752c3417e5a61",
+    "E:\\Data Science\\FinalProjRevision\\outputs\\experiment_07\\final_report.md": "41992503169ffeed765f73998a844782e74930dabda9b93c84d0166f695c789b"
+  },
+  "validation_status": {
+    "is_valid": true,
+    "is_synthetic_fixture": false,
+    "has_region": true,
+    "has_division": true,
+    "gbm_source_mode": "reconstructed_approximation",
+    "total_raw_schools": 6121,
+    "retained_schools": 5841,
+    "excluded_low_n_schools": 280,
+    "cluster_size_discrepancies": {},
+    "warnings": [
+      "GBM file 'E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\tables\\trigger_gbm_fallback.csv' absent. Computing 'reconstructed GBM approximation' via documented leave-one-school-out GBM fallback."
+    ],
+    "errors": [],
+    "block_diagnostics": [
+      {
+        "assessment_block": "G1_MT",
+        "reported_records": 6121,
+        "positive_total_records": 6090,
+        "reported_zero_total_records": 31,
+        "missing_school_records": 0
+      },
+      {
+        "assessment_block": "G2_MT",
+        "reported_records": 6121,
+        "positive_total_records": 6060,
+        "reported_zero_total_records": 61,
+        "missing_school_records": 0
+      },
+      {
+        "assessment_block": "G2_FIL",
+        "reported_records": 6121,
+        "positive_total_records": 6096,
+        "reported_zero_total_records": 25,
+        "missing_school_records": 0
+      },
+      {
+        "assessment_block": "G3_MT",
+        "reported_records": 6121,
+        "positive_total_records": 5920,
+        "reported_zero_total_records": 201,
+        "missing_school_records": 0
+      },
+      {
+        "assessment_block": "G3_FIL",
+        "reported_records": 6121,
+        "positive_total_records": 6056,
+        "reported_zero_total_records": 65,
+        "missing_school_records": 0
+      },
+      {
+        "assessment_block": "G3_ENG",
+        "reported_records": 6121,
+        "positive_total_records": 5918,
+        "reported_zero_total_records": 203,
+        "missing_school_records": 0
+      }
+    ]
+  }
+}

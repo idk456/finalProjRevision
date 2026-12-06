@@ -1,0 +1,140 @@
+{
+  "repo_root": "E:\\Data Science\\FinalProjRevision",
+  "output_directory": "outputs/experiment_07",
+  "school_file": "data/CRLA_2025_2026.csv",
+  "assignment_file": "outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\final\\cluster_assignments.csv",
+  "gbm_file": "outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\tables\\trigger_gbm_fallback.csv",
+  "gbm_file_format": "auto",
+  "assessment_file": "data/CRLA_2025_2026.csv",
+  "assessment_source_format": "wide",
+  "sample_threshold": 12,
+  "expected_sample_size": 5841,
+  "expected_cluster_sizes": {
+    "1": 991,
+    "2": 3580,
+    "3": 1270
+  },
+  "bootstrap_replicates": 2000,
+  "random_seed": 42,
+  "compute_hodges_lehmann": true,
+  "allow_gbm_reconstruction_fallback": true,
+  "gbm_fallback_params": {
+    "frac": 0.65,
+    "adjust": true
+  },
+  "smoothing_sensitivity_epsilon": 1e-05,
+  "column_mappings": {
+    "school_data": {
+      "le_count": "school_low_emerging_total",
+      "he_count": "school_high_emerging_total",
+      "developing_count": "school_developing_total",
+      "transitioning_count": "school_transitioning_total",
+      "agl_count": "school_at_grade_level_total",
+      "g1_mt_le": "g1_mt_low_emerging",
+      "g1_mt_he": "g1_mt_high_emerging",
+      "g1_mt_developing": "g1_mt_developing",
+      "g1_mt_transitioning": "g1_mt_transitioning",
+      "g1_mt_agl": "g1_mt_at_grade_level",
+      "g2_mt_le": "g2_mt_low_emerging",
+      "g2_mt_he": "g2_mt_high_emerging",
+      "g2_mt_developing": "g2_mt_developing",
+      "g2_mt_transitioning": "g2_mt_transitioning",
+      "g2_mt_agl": "g2_mt_at_grade_level",
+      "g2_fil_le": "g2_fil_low_emerging",
+      "g2_fil_he": "g2_fil_high_emerging",
+      "g2_fil_developing": "g2_fil_developing",
+      "g2_fil_transitioning": "g2_fil_transitioning",
+      "g2_fil_agl": "g2_fil_at_grade_level",
+      "g3_mt_le": "g3_mt_low_emerging",
+      "g3_mt_he": "g3_mt_high_emerging",
+      "g3_mt_developing": "g3_mt_developing",
+      "g3_mt_transitioning": "g3_mt_transitioning",
+      "g3_mt_agl": "g3_mt_at_grade_level",
+      "g3_fil_le": "g3_fil_low_emerging",
+      "g3_fil_he": "g3_fil_high_emerging",
+      "g3_fil_developing": "g3_fil_developing",
+      "g3_fil_transitioning": "g3_fil_transitioning",
+      "g3_fil_agl": "g3_fil_at_grade_level",
+      "g3_eng_le": "g3_eng_low_emerging",
+      "g3_eng_he": "g3_eng_high_emerging",
+      "g3_eng_developing": "g3_eng_developing",
+      "g3_eng_transitioning": "g3_eng_transitioning",
+      "g3_eng_agl": "g3_eng_at_grade_level"
+    },
+    "cluster_assignments": {
+      "school_id": "school_id",
+      "cluster": "cluster_presented"
+    },
+    "gbm_adjusted_compositions": {
+      "school_id": "school_id",
+      "le_gbm": "le_gbm",
+      "he_gbm": "he_gbm",
+      "developing_gbm": "developing_gbm",
+      "transitioning_gbm": "transitioning_gbm",
+      "agl_gbm": "agl_gbm"
+    },
+    "assessment_blocks": {
+      "school_id": "school_id",
+      "assessment_block": "assessment_block",
+      "le_count": "le_count",
+      "he_count": "he_count",
+      "developing_count": "developing_count",
+      "transitioning_count": "transitioning_count",
+      "agl_count": "agl_count",
+      "block_total": "block_total"
+    }
+  },
+  "wide_to_long_assessment_mapping": {
+    "school_id_col": "school_id",
+    "blocks": {
+      "G1_MT": {
+        "le_count": "g1_mt_low_emerging",
+        "he_count": "g1_mt_high_emerging",
+        "developing_count": "g1_mt_developing",
+        "transitioning_count": "g1_mt_transitioning",
+        "agl_count": "g1_mt_at_grade_level",
+        "block_total": "g1_mt_total"
+      },
+      "G2_MT": {
+        "le_count": "g2_mt_low_emerging",
+        "he_count": "g2_mt_high_emerging",
+        "developing_count": "g2_mt_developing",
+        "transitioning_count": "g2_mt_transitioning",
+        "agl_count": "g2_mt_at_grade_level",
+        "block_total": "g2_mt_total"
+      },
+      "G2_FIL": {
+        "le_count": "g2_fil_low_emerging",
+        "he_count": "g2_fil_high_emerging",
+        "developing_count": "g2_fil_developing",
+        "transitioning_count": "g2_fil_transitioning",
+        "agl_count": "g2_fil_at_grade_level",
+        "block_total": "g2_fil_total"
+      },
+      "G3_MT": {
+        "le_count": "g3_mt_low_emerging",
+        "he_count": "g3_mt_high_emerging",
+        "developing_count": "g3_mt_developing",
+        "transitioning_count": "g3_mt_transitioning",
+        "agl_count": "g3_mt_at_grade_level",
+        "block_total": "g3_mt_total"
+      },
+      "G3_FIL": {
+        "le_count": "g3_fil_low_emerging",
+        "he_count": "g3_fil_high_emerging",
+        "developing_count": "g3_fil_developing",
+        "transitioning_count": "g3_fil_transitioning",
+        "agl_count": "g3_fil_at_grade_level",
+        "block_total": "g3_fil_total"
+      },
+      "G3_ENG": {
+        "le_count": "g3_eng_low_emerging",
+        "he_count": "g3_eng_high_emerging",
+        "developing_count": "g3_eng_developing",
+        "transitioning_count": "g3_eng_transitioning",
+        "agl_count": "g3_eng_at_grade_level",
+        "block_total": "g3_eng_total"
+      }
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "experiment_id": "EXP08",
+  "experiment_name": "Standalone CRLA Robustness Integration, Scientific Evidence Audit, and Manuscript Revision",
+  "timestamp_utc": "2026-12-06T06:07:05.007605+00:00",
+  "is_self_test_synthetic_fixture": false,
+  "evidence_root": "E:\\Data Science\\FinalProjRevision\\outputs",
+  "output_directory": "E:\\Data Science\\FinalProjRevision\\outputs\\robustness_integration\\run_20261206_060656",
+  "final_evidence_classification": "INSUFFICIENT EVIDENCE",
+  "outcome_rationale": "Crucial experimental artifacts are missing (5 required files absent across 0 missing experiment manifests). Cannot classify the study as robust until all Experiments 1\u20137 outputs are supplied and verified.",
+  "manuscript_audit": {
+    "supplied": false,
+    "path": null,
+    "disclosure": "No manuscript DOCX supplied; full textual audit has NOT been performed. Crosswalk uses the prompt chapter structure and baseline claims."
+  },
+  "software": {
+    "python": "3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0"
+  },
+  "discovered_input_count": 703,
+  "generated_outputs": [
+    {
+      "file": "documentation\\evidence_bundle_schema.md",
+      "sha256": "2dfcebfb1d264d31dc65ee66a1e9a59bfcae151aec9e8587987a0ae1566ee88f",
+      "size_bytes": 3759
+    },
+    {
+      "file": "documentation\\final_evidence_synthesis.md",
+      "sha256": "9c4b4f10e629eced850385705a02c65299a298a3ad8eeb3e94de019762d52312",
+      "size_bytes": 20771
+    },
+    {
+      "file": "documentation\\integration.log",
+      "sha256": "ccf74e55fdae6852f006a1e35c44534bc8a43b8fa55fa567264fba4bfa48c5ca",
+      "size_bytes": 113
+    },
+    {
+      "file": "documentation\\integration_config.json",
+      "sha256": "9e742edd0db96448b1b22237246bc8e25d7c11b3001e1b8b1aaf178f713a75c7",
+      "size_bytes": 3056
+    },
+    {
+      "file": "documentation\\README.md",
+      "sha256": "f9ea7556642f34f3793501c33968fc0124c99587404cac666a32a9aba53e556a",
+      "size_bytes": 1201
+    },
+    {
+      "file": "inventory\\experiment_inventory.csv",
+      "sha256": "1481e70070a8866e7822ac78acd41c75edc3552993c84faa771ee7080fc9bcf7",
+      "size_bytes": 632
+    },
+    {
+      "file": "inventory\\file_inventory.csv",
+      "sha256": "20418e314b872cf10ccc8e95d3efca816e7ce7cf1ec4afbaedfa478edba29eb8",
+      "size_bytes": 188364
+    },
+    {
+      "file": "inventory\\missing_outputs.csv",
+      "sha256": "65a88392895d6a89b1a8f7b5a12dfb7a327c96875cae656c520337166cc06706",
+      "size_bytes": 507
+    },
+    {
+      "file": "manuscript\\chapter3_revision_recommendations.md",
+      "sha256": "67b27bddcd9f5c0d8d371f8984c434e53db2c8ccd706fa2f2f15246d9d0cc490",
+      "size_bytes": 2142
+    },
+    {
+      "file": "manuscript\\chapter4_revised_content.md",
+      "sha256": "56e6095e4a1c941786c270330ccfedc63479bcf1ed585e0be0d94c20b92c04dc",
+      "size_bytes": 2368
+    },
+    {
+      "file": "manuscript\\chapter5_revision_recommendations.md",
+      "sha256": "646831ecaa632bbe93ce6f295cd584f9c7b16d1b7c282e0a3c9b6897c3a18db7",
+      "size_bytes": 874
+    },
+    {
+      "file": "manuscript\\manuscript_crosswalk.csv",
+      "sha256": "9c2566ddb8065c8bcac11d971a4d801ef73e1e27551eedce7cff47992a3682c0",
+      "size_bytes": 3080
+    },
+    {
+      "file": "manuscript\\manuscript_revision_roadmap.md",
+      "sha256": "ae89d8c87bd2d202fbae76b2263092337c1f53277aca33e406298b99c5c5a485",
+      "size_bytes": 1712
+    },
+    {
+      "file": "synthesis\\consolidated_cluster_profiles.csv",
+      "sha256": "96f5f62e8f35454700bbb70e481db6d4766db894c382da90df1c2c166e21c736",
+      "size_bytes": 2062
+    },
+    {
+      "file": "synthesis\\consolidated_model_comparison.csv",
+      "sha256": "5c883837547e3591823f26cc9bacbb5900f328b087a566f61efdf11b14d18ffb",
+      "size_bytes": 7862
+    },
+    {
+      "file": "synthesis\\consolidated_zero_sensitivity.csv",
+      "sha256": "5f437bb3e0f49621b352b604be4aae4db70504276f2fb2addb86bb450b8500b1",
+      "size_bytes": 60158
+    },
+    {
+      "file": "synthesis\\evidence_assessment.csv",
+      "sha256": "01554919b0ceb258f5981a2681ceea88f00e7a263f5945140e556e85bd5100e8",
+      "size_bytes": 2481
+    },
+    {
+      "file": "synthesis\\evidence_claims.csv",
+      "sha256": "f3f7cd58963fec6f55d0c09b86587bef253b5699ae1b8152bd61c616e6bf1469",
+      "size_bytes": 5291
+    },
+    {
+      "file": "synthesis\\research_question_assessment.csv",
+      "sha256": "da3413d20f3059abf33b5d25cd7d0a9622745955bd15fef8a7a440daa4056e16",
+      "size_bytes": 869
+    },
+    {
+      "file": "validation\\column_mapping_audit.csv",
+      "sha256": "807bf83243498dece2347101bc82fea5abdd0c3182522902d4fccbbab1a07c6a",
+      "size_bytes": 252
+    },
+    {
+      "file": "validation\\manifest_validation.csv",
+      "sha256": "07e4e351e5d73a0f98a3a654d7ef921228fe736194edb7482d4e6c262bc03d27",
+      "size_bytes": 4027
+    },
+    {
+      "file": "validation\\metric_comparability_audit.csv",
+      "sha256": "4d17afd77f7e358e79d13003453cebdbb3406703ca0b7b2bd891116403ebc606",
+      "size_bytes": 955
+    },
+    {
+      "file": "validation\\numerical_consistency_audit.csv",
+      "sha256": "238378803b4c7b8adfad729d3dd29935c8bd4ce2a365ab81522a1850b239998a",
+      "size_bytes": 3032
+    },
+    {
+      "file": "validation\\sample_alignment_audit.csv",
+      "sha256": "b3662e56e353c432e2bc2a19fc88249b21b1dc579fa64227859fde8ee72be560",
+      "size_bytes": 815
+    }
+  ]
+}

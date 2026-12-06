@@ -1,0 +1,4 @@
+experiment_id,experiment_name,missing_filename,severity,impact
+EXP02,Zero-replacement sensitivity,final_report.md|README.md,OPTIONAL_NARRATIVE_REPORT,Narrative summary absent; quantitative CSV tables present and audited.
+EXP03,Zero-free geometry and clustering,final_report.md|README.md,OPTIONAL_NARRATIVE_REPORT,Narrative summary absent; quantitative CSV tables present and audited.
+EXP05,Model selection and stability,final_report.md|README.md,OPTIONAL_NARRATIVE_REPORT,Narrative summary absent; quantitative CSV tables present and audited.

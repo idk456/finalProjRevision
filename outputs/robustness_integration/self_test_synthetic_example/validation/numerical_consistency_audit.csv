@@ -1,0 +1,17 @@
+check_id,check_name,expected_baseline,observed_value,validation_status,discrepancy_classification,source_file,audit_notes
+1,"Original raw population = 6,121",6121,6121,VERIFIED,None (Exact match),school_size_summary.csv,Independently verified against baseline.
+2,"Primary retained population (n>=12) = 5,841",5841,5841,VERIFIED,None (Exact match),school_size_summary.csv / manifest,Independently verified against baseline.
+3,Excluded low-n population (n<12) = 280,280,280,VERIFIED,None (Exact match),school_size_summary.csv,Independently verified against baseline.
+4,"Stricter sensitivity population (n>=20) = 5,407",5407,5407,VERIFIED,None (Exact match),school_size_summary.csv,Independently verified against baseline.
+5,Difference between n>=12 and n>=20 = 434,434,434,VERIFIED,None (Exact match),school_size_summary.csv,Independently verified against baseline.
+6,"Zero-containing + zero-free schools = 5,841","2,094 + 3,747 = 5,841",2094 + 3747 = 5841,VERIFIED,None (Exact match),zero_pattern_counts.csv,Partition of retained sample into zero-containing and zero-free strata.
+7,"Total zero components = 2,789",2789.0,2789,VERIFIED,None (Exact match),replacement_comparison.csv,Matches original GBM replacement behavior.
+8,"Capped replacements = 2,731",2731.0,2731,VERIFIED,None (Exact match),replacement_comparison.csv,Matches original GBM replacement behavior.
+9,Cap-hit rate ≈ 97.92%,97.92,97.9200,VERIFIED,None (Exact match),replacement_comparison.csv,Matches original GBM replacement behavior.
+10,"Original cluster sizes sum to 5,841","5,841",5841,VERIFIED,None (Exact match),arithmetic_cluster_profiles.csv,"Cluster sizes observed: {'1': 991, '2': 3580, '3': 1270}"
+11,"Original cluster sizes are 991, 3,580, and 1,270","{'1': 991, '2': 3580, '3': 1270}","{'1': 991, '2': 3580, '3': 1270}",VERIFIED,None (Exact match),arithmetic_cluster_profiles.csv,Reconciles cluster cardinalities against published k=3 solution.
+12,Geometric compositions strictly positive and sum to 1.0,all > 0 and row sum == 1.0,"strictly_positive=True, max_sum_err=0.00e+00",VERIFIED,None (Exact match),geometric_cluster_centers.csv,Simplex closure and strict positivity check.
+13,Weighted and arithmetic profiles use distinct intended estimands,Unweighted school mean vs pooled test-taker ratio,total_test_takers_present=True,VERIFIED,None (Exact match),weighted_cluster_profiles.csv,Verifies presence of cluster test-taker denominators for pooled estimand.
+14,ARI comparisons use identical school populations,Single shared population per ARI matrix,n_values=[5841],VERIFIED,None (Exact match),baseline_ari_matrix.csv,ARI requires identical sample sets.
+15,WSS comparisons use compatible feature spaces,Single geometry per WSS curve,distinct_spaces=1,VERIFIED,None (Exact match),k_selection_metrics.csv,"Euclidean WSS is non-comparable across raw, 1D-ILR, and 5D-CLR spaces."
+16,Holm adjustment covers the intended 20 Wilcoxon tests,20 tests (4 block pairs x 5 bands),20 tests,VERIFIED,None (Exact match),wilcoxon_holm_adjustment.csv,Family-wise error rate control across all 20 paired block-band tests.

@@ -1,0 +1,5 @@
+experiment_id,experiment_name,missing_filename,impact
+EXP01,Zero-pattern diagnostics,school_size_zero_summary.csv|school_size_summary.csv,Blocks full verification of RQ1
+EXP02,Zero-replacement sensitivity,final_report.md|README.md,"Blocks full verification of RQ1, RQ3"
+EXP03,Zero-free geometry and clustering,final_report.md|README.md,"Blocks full verification of RQ1, RQ3"
+EXP05,Model selection and stability,final_report.md|README.md,"Blocks full verification of RQ2, RQ3"

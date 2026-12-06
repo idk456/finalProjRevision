@@ -1,0 +1,7 @@
+source_table,model_family,synthetic_placeholder,k,silhouette,wss,feature_space
+agl_baseline_metrics.csv,AGL_Only_Baseline,1.0,,,,
+raw_five_band_metrics.csv,Raw_Five_Band_Baseline,1.0,,,,
+ilr_balance_baseline_metrics.csv,ILR_Balance_Baseline,1.0,,,,
+primary_clr_metrics.csv,Primary_CLR_KMeans,1.0,,,,
+k_selection_metrics.csv,Model_Selection_Grid,,3.0,0.40067,20323.71,5D_CLR
+k_selection_metrics.csv,Model_Selection_Grid,,4.0,0.4046,17962.42,5D_CLR

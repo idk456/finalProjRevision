@@ -1,0 +1,5 @@
+research_question,question_text,total_mapped_claims,verified_claims,missing_claims,assessment_status
+RQ1,"Pre-clustering data quality, school size, count zeros, all-zero grade blocks, and n_test_takers aggregation rule",3,3,0,EVIDENCED (3/3 claims verified under INSUFFICIENT EVIDENCE)
+RQ2,Groupings from AGL-only baseline vs five-band CLR K-Means and Ward clustering for k=2–8,1,1,0,EVIDENCED (1/1 claims verified under INSUFFICIENT EVIDENCE)
+RQ3,"Internal validity, cluster balance, agreement at matched k, and sensitivity to initialization, zero treatment, school-size threshold, and division",3,3,0,EVIDENCED (3/3 claims verified under INSUFFICIENT EVIDENCE)
+RQ4,"Differences across proficiency bands and grade-language blocks, and insights beyond AGL alone",2,1,1,PARTIALLY EVIDENCED (1/2 claims verified; 1 missing)

@@ -1,0 +1,33 @@
+check,expected,observed,passed
+D: alpha=0.50 optimal n,12,12,True
+D: alpha=0.50 min cost (5 d.p.),0.06435,0.06435,True
+D: retained at optimum,5841,5841,True
+D: excluded at optimum,280,280,True
+D: curve matches outputs/threshold_optimization.csv (max abs diff < 1e-9),<1e-9,0.00e+00,True
+E: n>=12 rebuilt reproduces saved labels (ARI),1.0,1.0,True
+original dataset schools,6121,6121,True
+school_id unique,True,True,True
+primary sample n>=12,5841,5841,True
+n>=20 sample,5407,5407,True
+12-19 category,434,434,True
+schools excluded by n>=12,280,280,True
+size categories sum to 6121,6121,6121,True
+divisions accounted for,44,44,True
+division school counts sum to 6121,6121,6121,True
+every primary school has an original cluster,5841,5841,True
+reproduced labels == saved original labels (school_id match),True,True,True
+original cluster sizes,"[991, 3580, 1270]","[991, 3580, 1270]",True
+primary any-zero schools,2094,2094,True
+primary zero-free schools,3747,3747,True
+primary zero components replaced,2789,2789,True
+full-dataset schools with zero per band (spec table),"{'LE': 203, 'HE': 1458, 'D': 603, 'T': 145, 'AGL': 971}","{'LE': 203, 'HE': 1458, 'D': 603, 'T': 145, 'AGL': 971}",True
+size x cluster table reconciles (N=5841),5841,5841,True
+size x cluster row totals == size group sizes,True,True,True
+division x cluster table reconciles (N=5841),5841,5841,True
+division x any-zero reconciles (full 6121),6121,6121,True
+division x pattern reconciles (primary),5841,5841,True
+threshold cluster sizes sum to eligible,True,True,True
+threshold-specific prior documented for every threshold,5,5,True
+LODO fits completed,44,44,True
+LODO remaining + excluded == 5841,True,True,True
+git: only this experiment's directory is new/changed,[],[],True

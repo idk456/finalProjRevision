@@ -1,0 +1,2 @@
+experiment_id,filename,canonical_field,competing_columns,resolution
+EXP01,school_level_zero_diagnostics.csv,cluster,"cluster_id, cluster_label",NOT_MAPPED_AMBIGUOUS — specify explicit mapping in integration_config.json under manual_column_mappings

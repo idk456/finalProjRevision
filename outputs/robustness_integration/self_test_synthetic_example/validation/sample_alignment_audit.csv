@@ -1,0 +1,8 @@
+experiment_id,experiment_name,manifest_present,reported_sample_size,matches_primary_5841,alignment_note
+EXP01,Zero-pattern diagnostics,True,5841,True,"Aligned with primary 5,841 retained sample"
+EXP02,Zero-replacement sensitivity,True,5841,True,"Aligned with primary 5,841 retained sample"
+EXP03,Zero-free geometry and clustering,True,3747,False,Subsample / sensitivity sample (n=3747)
+EXP04,Baseline representation comparison,True,5841,True,"Aligned with primary 5,841 retained sample"
+EXP05,Model selection and stability,True,5841,True,"Aligned with primary 5,841 retained sample"
+EXP06,School-size threshold and division sensitivity,True,5841,True,"Aligned with primary 5,841 retained sample"
+EXP07,Compositional cluster profiles and Wilcoxon effect sizes,True,5841,True,"Aligned with primary 5,841 retained sample"

@@ -1,0 +1,5 @@
+source_table,total_zero_components,capped_replacements,cap_hit_pct,synthetic_placeholder,zero_free_ari,zero_containing_ari,ari_vs_original,note
+replacement_comparison.csv,2789.0,2731.0,97.92,,,,,
+replacement_parameter_sensitivity.csv,,,,1.0,,,,
+zero_group_ari_comparison.csv,,,,,0.1564,0.8182,,
+zero_free_ari_comparisons.csv,,,,,,,0.51,SYNTHETIC_VALUE
