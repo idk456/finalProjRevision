@@ -1,0 +1,51 @@
+13:08:40 | INFO    | Starting Experiment 5: Model Selection & Clustering Stability
+13:08:41 | INFO    | Running Experiment A: Repeat model selection on primary 5D GBM-CLR matrix...
+13:08:43 | INFO    | Running Experiment B: Full-data repeated initialization (n_init=20 x 30 seeds + n_init=1 diagnostics)...
+13:10:51 | INFO    | Running Experiment C: 30 repeated 80%% subsamples without replacement...
+13:10:53 | INFO    | wrote resampling_subsample_manifest.csv (30 rows)
+13:11:38 | INFO    | Running Experiment E: Ward hierarchical clustering on primary 5D GBM-CLR matrix...
+13:11:41 | INFO    | Running Experiment D: Alternative zero-treatment model selection (k=2..5)...
+13:11:41 | INFO    |   Evaluating treatment: gbm_adj_true_f0.65 (n=5841, geom=5D GBM-CLR)
+13:12:01 | INFO    |   Evaluating treatment: gbm_adj_false (n=5841, geom=5D GBM-CLR (unadjusted))
+13:12:24 | INFO    |   Evaluating treatment: pseudocount_0.5 (n=5841, geom=5D CLR (+0.5 pseudocount))
+13:12:46 | INFO    |   Evaluating treatment: pseudocount_1.0 (n=5841, geom=5D CLR (+1.0 pseudocount))
+13:13:09 | INFO    |   Evaluating treatment: zero_free_ilr (n=3747, geom=4D Helmert ILR)
+13:13:26 | INFO    |   Evaluating treatment: n_ge_20_gbm_adj_true (n=5407, geom=5D GBM-CLR (n>=20))
+13:13:47 | INFO    | Running small-cluster, zero-pattern, division, and nesting diagnostics...
+13:13:47 | INFO    | wrote k_selection_metrics.csv (4 rows)
+13:13:47 | INFO    | wrote wss_elbow_values.csv (8 rows)
+13:13:47 | INFO    | wrote repeated_initialization_results.csv (280 rows)
+13:13:47 | INFO    | wrote initialization_stability_summary.csv (12 rows)
+13:13:47 | INFO    | wrote resampling_results.csv (120 rows)
+13:13:47 | INFO    | wrote resampling_stability_summary.csv (4 rows)
+13:13:47 | INFO    | wrote ward_comparison.csv (4 rows)
+13:13:47 | INFO    | wrote candidate_cluster_sizes.csv (98 rows)
+13:13:47 | INFO    | wrote candidate_geometric_centers.csv (98 rows)
+13:13:47 | INFO    | wrote replacement_k_sensitivity.csv (24 rows)
+13:13:47 | INFO    | wrote candidate_ari_matrix.csv (28 rows)
+13:13:47 | INFO    | wrote candidate_ari_pairwise_long.csv (196 rows)
+13:13:47 | INFO    | wrote treatment_wss_curves_own_geometry.csv (48 rows)
+13:13:47 | INFO    | wrote small_cluster_diagnostics.csv (12 rows)
+13:13:47 | INFO    | wrote nesting_transitions.csv (14 rows)
+13:13:47 | INFO    | Generating 7 diagnostic figures...
+13:13:48 | INFO    | wrote figures\fig1_wss_elbow.png
+13:13:48 | INFO    | wrote figures\fig2_silhouette_by_k.png
+13:13:48 | INFO    | Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+13:13:48 | INFO    | Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+13:13:48 | INFO    | Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+13:13:48 | INFO    | Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+13:13:48 | INFO    | Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+13:13:48 | INFO    | Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+13:13:48 | INFO    | Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+13:13:48 | INFO    | Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+13:13:48 | INFO    | Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+13:13:48 | INFO    | Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+13:13:48 | INFO    | Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+13:13:49 | INFO    | Using categorical units to plot a list of strings that are all parsable as floats or dates. If these strings should be plotted as numbers, cast to the appropriate data type before plotting.
+13:13:49 | INFO    | wrote figures\fig3_cluster_sizes_by_k.png
+13:13:49 | INFO    | wrote figures\fig4_initialization_ari_distributions.png
+13:13:50 | INFO    | wrote figures\fig5_resampling_ari_distributions.png
+13:13:50 | INFO    | wrote figures\fig6_pairwise_ari_heatmap.png
+13:13:51 | INFO    | wrote figures\fig7_geometric_center_comparison.png
+13:13:51 | INFO    | wrote validation_checks.csv (158 rows)
+13:13:51 | INFO    | Done in 310.89 s (158/158 validation checks passed).

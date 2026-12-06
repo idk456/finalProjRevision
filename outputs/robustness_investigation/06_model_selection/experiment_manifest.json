@@ -1,0 +1,104 @@
+{
+  "experiment": "06_model_selection",
+  "title": "Experiment 5 \u2014 Model Selection and Clustering Stability for CRLA Compositional Profiles",
+  "generated_utc": "2026-12-06T05:13:51.708468+00:00",
+  "runtime_seconds": 310.89,
+  "git_commit": "e8aa1c42a6cca5a6d39509713f562667ee791ea9",
+  "software": {
+    "python": "3.14.5",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "inputs": {
+    "dataset": {
+      "path": "data\\CRLA_2025_2026.csv",
+      "sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+      "rows": 6121
+    },
+    "original_assignments": {
+      "path": "outputs\\crla_clustering_results\\gbm_adjusted\\run_20261205_185110\\final\\cluster_assignments.csv",
+      "sha256": "2d3e689d0b648e5e8ec2d87995d95275779ce233e2e874c0938b6ab752abfb01"
+    },
+    "original_implementation": "scripts\\crla_clustering_revised_v2.py",
+    "exp03_assignments": "outputs\\robustness_investigation\\03_zero_replacement\\school_assignments_all_treatments.csv",
+    "exp04_zero_free_sample": "outputs\\robustness_investigation\\04_zero_free_geometry\\zero_free_sample.csv"
+  },
+  "configuration": {
+    "primary_min_school_size": 12,
+    "sensitivity_min_school_size": 20,
+    "primary_seed": 42,
+    "kmeans_n_init_full": 20,
+    "kmeans_max_iter": 300,
+    "elbow_ks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "candidate_ks": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "init_seeds_30": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129
+    ],
+    "original_single_init_seeds": [
+      11,
+      21,
+      31,
+      41,
+      51,
+      61,
+      71,
+      81,
+      91,
+      101
+    ],
+    "resampling_repeats": 30,
+    "resampling_fraction": 0.8,
+    "resampling_rng_seed": 42,
+    "resampling_sample_n": 4673
+  },
+  "validation": {
+    "total_checks": 158,
+    "all_passed": true
+  }
+}
