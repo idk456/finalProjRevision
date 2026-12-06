@@ -1,0 +1,176 @@
+k,cluster,band,band_label,band_code,cluster_schools,schools_with_zero_in_band,pct_with_zero_in_band
+2,1,low_emerging,Low Emerging,LE,2717,12,0.44166359955833645
+2,1,high_emerging,High Emerging,HE,2717,286,10.526315789473683
+2,1,developing,Developing,D,2717,122,4.4902465955097535
+2,1,transitioning,Transitioning,T,2717,84,3.0916451969083547
+2,1,at_grade_level,At Grade Level,AGL,2717,806,29.665071770334926
+2,2,low_emerging,Low Emerging,LE,3124,110,3.5211267605633805
+2,2,high_emerging,High Emerging,HE,3124,988,31.626120358514726
+2,2,developing,Developing,D,3124,357,11.427656850192061
+2,2,transitioning,Transitioning,T,3124,8,0.2560819462227913
+2,2,at_grade_level,At Grade Level,AGL,3124,16,0.5121638924455826
+3,1,low_emerging,Low Emerging,LE,1587,0,0.0
+3,1,high_emerging,High Emerging,HE,1587,278,17.51732829237555
+3,1,developing,Developing,D,1587,98,6.175173282923756
+3,1,transitioning,Transitioning,T,1587,82,5.16698172652804
+3,1,at_grade_level,At Grade Level,AGL,1587,725,45.683679899180845
+3,2,low_emerging,Low Emerging,LE,2485,48,1.93158953722334
+3,2,high_emerging,High Emerging,HE,2485,2,0.08048289738430583
+3,2,developing,Developing,D,2485,76,3.058350100603622
+3,2,transitioning,Transitioning,T,2485,4,0.16096579476861167
+3,2,at_grade_level,At Grade Level,AGL,2485,77,3.0985915492957745
+3,3,low_emerging,Low Emerging,LE,1769,74,4.183154324477106
+3,3,high_emerging,High Emerging,HE,1769,994,56.18993781797626
+3,3,developing,Developing,D,1769,305,17.24137931034483
+3,3,transitioning,Transitioning,T,1769,6,0.3391746749576032
+3,3,at_grade_level,At Grade Level,AGL,1769,20,1.1305822498586773
+4,1,low_emerging,Low Emerging,LE,1194,1,0.08375209380234507
+4,1,high_emerging,High Emerging,HE,1194,5,0.41876046901172526
+4,1,developing,Developing,D,1194,47,3.936348408710218
+4,1,transitioning,Transitioning,T,1194,70,5.8626465661641545
+4,1,at_grade_level,At Grade Level,AGL,1194,551,46.14740368509212
+4,2,low_emerging,Low Emerging,LE,1246,0,0.0
+4,2,high_emerging,High Emerging,HE,1246,653,52.40770465489567
+4,2,developing,Developing,D,1246,155,12.439807383627608
+4,2,transitioning,Transitioning,T,1246,17,1.3643659711075442
+4,2,at_grade_level,At Grade Level,AGL,1246,241,19.341894060995184
+4,3,low_emerging,Low Emerging,LE,2319,37,1.5955153083225526
+4,3,high_emerging,High Emerging,HE,2319,1,0.043122035360069
+4,3,developing,Developing,D,2319,66,2.846054333764554
+4,3,transitioning,Transitioning,T,2319,1,0.043122035360069
+4,3,at_grade_level,At Grade Level,AGL,2319,26,1.1211729193617939
+4,4,low_emerging,Low Emerging,LE,1082,84,7.763401109057301
+4,4,high_emerging,High Emerging,HE,1082,615,56.839186691312385
+4,4,developing,Developing,D,1082,211,19.500924214417743
+4,4,transitioning,Transitioning,T,1082,4,0.36968576709796674
+4,4,at_grade_level,At Grade Level,AGL,1082,4,0.36968576709796674
+5,1,low_emerging,Low Emerging,LE,760,0,0.0
+5,1,high_emerging,High Emerging,HE,760,50,6.578947368421052
+5,1,developing,Developing,D,760,55,7.236842105263158
+5,1,transitioning,Transitioning,T,760,83,10.921052631578949
+5,1,at_grade_level,At Grade Level,AGL,760,381,50.13157894736842
+5,2,low_emerging,Low Emerging,LE,1189,33,2.775441547518924
+5,2,high_emerging,High Emerging,HE,1189,11,0.9251471825063078
+5,2,developing,Developing,D,1189,9,0.7569386038687973
+5,2,transitioning,Transitioning,T,1189,1,0.08410428931875526
+5,2,at_grade_level,At Grade Level,AGL,1189,250,21.026072329688812
+5,3,low_emerging,Low Emerging,LE,1104,0,0.0
+5,3,high_emerging,High Emerging,HE,1104,637,57.699275362318836
+5,3,developing,Developing,D,1104,135,12.228260869565217
+5,3,transitioning,Transitioning,T,1104,1,0.09057971014492754
+5,3,at_grade_level,At Grade Level,AGL,1104,189,17.119565217391305
+5,4,low_emerging,Low Emerging,LE,1836,2,0.10893246187363835
+5,4,high_emerging,High Emerging,HE,1836,1,0.054466230936819175
+5,4,developing,Developing,D,1836,87,4.738562091503268
+5,4,transitioning,Transitioning,T,1836,5,0.27233115468409586
+5,4,at_grade_level,At Grade Level,AGL,1836,0,0.0
+5,5,low_emerging,Low Emerging,LE,952,87,9.138655462184873
+5,5,high_emerging,High Emerging,HE,952,575,60.39915966386554
+5,5,developing,Developing,D,952,193,20.27310924369748
+5,5,transitioning,Transitioning,T,952,2,0.21008403361344538
+5,5,at_grade_level,At Grade Level,AGL,952,2,0.21008403361344538
+6,1,low_emerging,Low Emerging,LE,543,0,0.0
+6,1,high_emerging,High Emerging,HE,543,57,10.497237569060774
+6,1,developing,Developing,D,543,53,9.760589318600369
+6,1,transitioning,Transitioning,T,543,85,15.65377532228361
+6,1,at_grade_level,At Grade Level,AGL,543,301,55.432780847145494
+6,2,low_emerging,Low Emerging,LE,1073,6,0.5591798695246971
+6,2,high_emerging,High Emerging,HE,1073,0,0.0
+6,2,developing,Developing,D,1073,14,1.30475302889096
+6,2,transitioning,Transitioning,T,1073,1,0.09319664492078285
+6,2,at_grade_level,At Grade Level,AGL,1073,307,28.611369990680334
+6,3,low_emerging,Low Emerging,LE,997,0,0.0
+6,3,high_emerging,High Emerging,HE,997,553,55.46639919759278
+6,3,developing,Developing,D,997,95,9.528585757271815
+6,3,transitioning,Transitioning,T,997,0,0.0
+6,3,at_grade_level,At Grade Level,AGL,997,198,19.859578736208626
+6,4,low_emerging,Low Emerging,LE,802,86,10.723192019950124
+6,4,high_emerging,High Emerging,HE,802,126,15.710723192019952
+6,4,developing,Developing,D,802,13,1.6209476309226933
+6,4,transitioning,Transitioning,T,802,0,0.0
+6,4,at_grade_level,At Grade Level,AGL,802,16,1.99501246882793
+6,5,low_emerging,Low Emerging,LE,1646,0,0.0
+6,5,high_emerging,High Emerging,HE,1646,0,0.0
+6,5,developing,Developing,D,1646,75,4.5565006075334145
+6,5,transitioning,Transitioning,T,1646,3,0.18226002430133656
+6,5,at_grade_level,At Grade Level,AGL,1646,0,0.0
+6,6,low_emerging,Low Emerging,LE,780,30,3.8461538461538463
+6,6,high_emerging,High Emerging,HE,780,538,68.97435897435898
+6,6,developing,Developing,D,780,229,29.35897435897436
+6,6,transitioning,Transitioning,T,780,3,0.38461538461538464
+6,6,at_grade_level,At Grade Level,AGL,780,0,0.0
+7,1,low_emerging,Low Emerging,LE,550,0,0.0
+7,1,high_emerging,High Emerging,HE,550,78,14.181818181818182
+7,1,developing,Developing,D,550,51,9.272727272727273
+7,1,transitioning,Transitioning,T,550,81,14.727272727272728
+7,1,at_grade_level,At Grade Level,AGL,550,312,56.72727272727273
+7,2,low_emerging,Low Emerging,LE,1003,5,0.4985044865403789
+7,2,high_emerging,High Emerging,HE,1003,0,0.0
+7,2,developing,Developing,D,1003,2,0.19940179461615154
+7,2,transitioning,Transitioning,T,1003,2,0.19940179461615154
+7,2,at_grade_level,At Grade Level,AGL,1003,286,28.51445663010967
+7,3,low_emerging,Low Emerging,LE,568,2,0.35211267605633806
+7,3,high_emerging,High Emerging,HE,568,264,46.478873239436616
+7,3,developing,Developing,D,568,131,23.06338028169014
+7,3,transitioning,Transitioning,T,568,0,0.0
+7,3,at_grade_level,At Grade Level,AGL,568,193,33.978873239436616
+7,4,low_emerging,Low Emerging,LE,907,0,0.0
+7,4,high_emerging,High Emerging,HE,907,440,48.511576626240355
+7,4,developing,Developing,D,907,3,0.33076074972436603
+7,4,transitioning,Transitioning,T,907,3,0.33076074972436603
+7,4,at_grade_level,At Grade Level,AGL,907,20,2.2050716648291067
+7,5,low_emerging,Low Emerging,LE,704,83,11.789772727272728
+7,5,high_emerging,High Emerging,HE,704,65,9.232954545454545
+7,5,developing,Developing,D,704,10,1.4204545454545454
+7,5,transitioning,Transitioning,T,704,0,0.0
+7,5,at_grade_level,At Grade Level,AGL,704,11,1.5625
+7,6,low_emerging,Low Emerging,LE,1479,0,0.0
+7,6,high_emerging,High Emerging,HE,1479,0,0.0
+7,6,developing,Developing,D,1479,67,4.530087897227856
+7,6,transitioning,Transitioning,T,1479,3,0.2028397565922921
+7,6,at_grade_level,At Grade Level,AGL,1479,0,0.0
+7,7,low_emerging,Low Emerging,LE,630,32,5.079365079365079
+7,7,high_emerging,High Emerging,HE,630,427,67.77777777777779
+7,7,developing,Developing,D,630,215,34.12698412698413
+7,7,transitioning,Transitioning,T,630,3,0.4761904761904762
+7,7,at_grade_level,At Grade Level,AGL,630,0,0.0
+8,1,low_emerging,Low Emerging,LE,508,0,0.0
+8,1,high_emerging,High Emerging,HE,508,50,9.84251968503937
+8,1,developing,Developing,D,508,49,9.645669291338582
+8,1,transitioning,Transitioning,T,508,80,15.748031496062993
+8,1,at_grade_level,At Grade Level,AGL,508,278,54.7244094488189
+8,2,low_emerging,Low Emerging,LE,499,0,0.0
+8,2,high_emerging,High Emerging,HE,499,307,61.523046092184366
+8,2,developing,Developing,D,499,85,17.034068136272545
+8,2,transitioning,Transitioning,T,499,0,0.0
+8,2,at_grade_level,At Grade Level,AGL,499,235,47.09418837675351
+8,3,low_emerging,Low Emerging,LE,868,6,0.6912442396313364
+8,3,high_emerging,High Emerging,HE,868,0,0.0
+8,3,developing,Developing,D,868,1,0.1152073732718894
+8,3,transitioning,Transitioning,T,868,2,0.2304147465437788
+8,3,at_grade_level,At Grade Level,AGL,868,276,31.797235023041477
+8,4,low_emerging,Low Emerging,LE,1016,0,0.0
+8,4,high_emerging,High Emerging,HE,1016,0,0.0
+8,4,developing,Developing,D,1016,97,9.547244094488189
+8,4,transitioning,Transitioning,T,1016,0,0.0
+8,4,at_grade_level,At Grade Level,AGL,1016,15,1.4763779527559056
+8,5,low_emerging,Low Emerging,LE,529,80,15.122873345935728
+8,5,high_emerging,High Emerging,HE,529,148,27.977315689981097
+8,5,developing,Developing,D,529,5,0.945179584120983
+8,5,transitioning,Transitioning,T,529,0,0.0
+8,5,at_grade_level,At Grade Level,AGL,529,18,3.402646502835539
+8,6,low_emerging,Low Emerging,LE,847,0,0.0
+8,6,high_emerging,High Emerging,HE,847,373,44.03778040141677
+8,6,developing,Developing,D,847,16,1.8890200708382525
+8,6,transitioning,Transitioning,T,847,5,0.5903187721369539
+8,6,at_grade_level,At Grade Level,AGL,847,0,0.0
+8,7,low_emerging,Low Emerging,LE,1013,4,0.3948667324777887
+8,7,high_emerging,High Emerging,HE,1013,0,0.0
+8,7,developing,Developing,D,1013,8,0.7897334649555774
+8,7,transitioning,Transitioning,T,1013,3,0.29615004935834155
+8,7,at_grade_level,At Grade Level,AGL,1013,0,0.0
+8,8,low_emerging,Low Emerging,LE,561,32,5.704099821746881
+8,8,high_emerging,High Emerging,HE,561,396,70.58823529411765
+8,8,developing,Developing,D,561,218,38.859180035650624
+8,8,transitioning,Transitioning,T,561,2,0.35650623885918004
+8,8,at_grade_level,At Grade Level,AGL,561,0,0.0
