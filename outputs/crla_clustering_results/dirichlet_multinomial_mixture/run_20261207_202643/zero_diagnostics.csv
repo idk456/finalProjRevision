@@ -1,0 +1,31 @@
+G,scope,band_key,band_label,zero_schools,total_schools,zero_prevalence_pct,chi2_stat,chi2_dof,chi2_pvalue,cramers_v,component_zero_prevalence_breakdown
+0,cohort_overall,low_emerging,Low Emerging,122,5841,2.088683444615648,,0,,,All eligible schools
+0,cohort_overall,high_emerging,High Emerging,1274,5841,21.811333675740453,,0,,,All eligible schools
+0,cohort_overall,developing,Developing,479,5841,8.200650573531929,,0,,,All eligible schools
+0,cohort_overall,transitioning,Transitioning,92,5841,1.5750727615134394,,0,,,All eligible schools
+0,cohort_overall,at_grade_level,At Grade Level,822,5841,14.072932717000514,,0,,,All eligible schools
+0,cohort_overall,any_zero,At Least One Zero Category,2094,5841,35.85002568053415,,0,,,All eligible schools
+2,mixture_G2,low_emerging,Low Emerging,122,5841,2.088683444615648,181.78790179118275,1,1.9726918003159053e-41,0.17641637151795803,Component 1: 0.71% (32/4513); Component 2: 6.78% (90/1328)
+2,mixture_G2,high_emerging,High Emerging,1274,5841,21.811333675740453,2656.8663814167357,1,0.0,0.674436791471408,Component 1: 6.69% (302/4513); Component 2: 73.19% (972/1328)
+2,mixture_G2,developing,Developing,479,5841,8.200650573531929,940.9373651022765,1,1.2380740718589667e-206,0.4013624641337605,Component 1: 2.22% (100/4513); Component 2: 28.54% (379/1328)
+2,mixture_G2,transitioning,Transitioning,92,5841,1.5750727615134394,194.22385418091602,1,3.805456311879208e-44,0.18235080332571796,Component 1: 0.33% (15/4513); Component 2: 5.80% (77/1328)
+2,mixture_G2,at_grade_level,At Grade Level,822,5841,14.072932717000514,127.16502446049618,1,1.709509364410857e-29,0.14755034742968753,Component 1: 11.28% (509/4513); Component 2: 23.57% (313/1328)
+2,mixture_G2,any_zero,At Least One Zero Category,2094,5841,35.85002568053415,2205.4852283216264,1,0.0,0.6144810207782665,Component 1: 19.85% (896/4513); Component 2: 90.21% (1198/1328)
+3,mixture_G3,low_emerging,Low Emerging,122,5841,2.088683444615648,193.8856255804574,2,7.911727944187133e-43,0.1821919579254051,Component 1: 0.24% (2/832); Component 2: 0.93% (36/3866); Component 3: 7.35% (84/1143)
+3,mixture_G3,high_emerging,High Emerging,1274,5841,21.811333675740453,3147.2267686022615,2,0.0,0.7340411638092612,Component 1: 18.51% (154/832); Component 2: 4.58% (177/3866); Component 3: 82.50% (943/1143)
+3,mixture_G3,developing,Developing,479,5841,8.200650573531929,686.2989055585782,2,9.37748093409726e-150,0.3427780864720106,Component 1: 9.25% (77/832); Component 2: 2.51% (97/3866); Component 3: 26.68% (305/1143)
+3,mixture_G3,transitioning,Transitioning,92,5841,1.5750727615134394,383.2098914943719,2,6.123917856389943e-84,0.25613843531831737,Component 1: 9.38% (78/832); Component 2: 0.13% (5/3866); Component 3: 0.79% (9/1143)
+3,mixture_G3,at_grade_level,At Grade Level,822,5841,14.072932717000514,3341.6466059233258,2,0.0,0.756374112890893,Component 1: 78.61% (654/832); Component 2: 3.18% (123/3866); Component 3: 3.94% (45/1143)
+3,mixture_G3,any_zero,At Least One Zero Category,2094,5841,35.85002568053415,3213.539120818027,2,0.0,0.741734009606098,Component 1: 82.45% (686/832); Component 2: 10.45% (404/3866); Component 3: 87.84% (1004/1143)
+4,mixture_G4,low_emerging,Low Emerging,122,5841,2.088683444615648,879.2378887782398,3,2.8210103194858897e-190,0.3879802283041132,Component 1: 0.00% (0/882); Component 2: 1.05% (36/3442); Component 3: 0.00% (0/1150); Component 4: 23.43% (86/367)
+4,mixture_G4,high_emerging,High Emerging,1274,5841,21.811333675740453,2730.8834221214493,3,0.0,0.6837667487060907,Component 1: 21.09% (186/882); Component 2: 1.66% (57/3442); Component 3: 65.57% (754/1150); Component 4: 75.48% (277/367)
+4,mixture_G4,developing,Developing,479,5841,8.200650573531929,943.5196039721159,3,3.2143732236100735e-204,0.4019128215241226,Component 1: 9.52% (84/882); Component 2: 2.56% (88/3442); Component 3: 11.30% (130/1150); Component 4: 48.23% (177/367)
+4,mixture_G4,transitioning,Transitioning,92,5841,1.5750727615134394,343.8856263148727,3,3.1447748452367742e-74,0.24264056506185755,Component 1: 8.62% (76/882); Component 2: 0.15% (5/3442); Component 3: 0.17% (2/1150); Component 4: 2.45% (9/367)
+4,mixture_G4,at_grade_level,At Grade Level,822,5841,14.072932717000514,3208.939672472195,3,0.0,0.7412030080016813,Component 1: 75.06% (662/882); Component 2: 3.69% (127/3442); Component 3: 0.43% (5/1150); Component 4: 7.63% (28/367)
+4,mixture_G4,any_zero,At Least One Zero Category,2094,5841,35.85002568053415,2822.9100993210504,3,0.0,0.6951922478586788,Component 1: 80.16% (707/882); Component 2: 8.31% (286/3442); Component 3: 67.91% (781/1150); Component 4: 87.19% (320/367)
+5,mixture_G5,low_emerging,Low Emerging,122,5841,2.088683444615648,766.7013174449869,4,1.2521371835297148e-164,0.36230097404795136,Component 1: 0.44% (2/453); Component 2: 0.39% (6/1546); Component 3: 0.00% (0/1075); Component 4: 1.23% (29/2362); Component 5: 20.99% (85/405)
+5,mixture_G5,high_emerging,High Emerging,1274,5841,21.811333675740453,3207.935172031782,4,0.0,0.7410869888334847,Component 1: 31.57% (143/453); Component 2: 1.36% (21/1546); Component 3: 70.88% (762/1075); Component 4: 1.57% (37/2362); Component 5: 76.79% (311/405)
+5,mixture_G5,developing,Developing,479,5841,8.200650573531929,859.2000792980848,4,1.1511910923710152e-184,0.3835337184871586,Component 1: 18.76% (85/453); Component 2: 1.10% (17/1546); Component 3: 12.37% (133/1075); Component 4: 3.26% (77/2362); Component 5: 41.23% (167/405)
+5,mixture_G5,transitioning,Transitioning,92,5841,1.5750727615134394,822.7832102528595,4,8.916733939911962e-177,0.3753177527833357,Component 1: 17.66% (80/453); Component 2: 0.19% (3/1546); Component 3: 0.28% (3/1075); Component 4: 0.04% (1/2362); Component 5: 1.23% (5/405)
+5,mixture_G5,at_grade_level,At Grade Level,822,5841,14.072932717000514,2625.6678629381045,4,0.0,0.670465277421373,Component 1: 86.75% (393/453); Component 2: 24.19% (374/1546); Component 3: 3.44% (37/1075); Component 4: 0.17% (4/2362); Component 5: 3.46% (14/405)
+5,mixture_G5,any_zero,At Least One Zero Category,2094,5841,35.85002568053415,2742.2290977263156,4,0.0,0.6851856585641505,Component 1: 93.60% (424/453); Component 2: 25.29% (391/1546); Component 3: 72.65% (781/1075); Component 4: 6.10% (144/2362); Component 5: 87.41% (354/405)

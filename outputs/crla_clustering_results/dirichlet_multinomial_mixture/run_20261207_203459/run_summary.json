@@ -1,0 +1,86 @@
+{
+  "timestamp_utc": "2026-12-07T12:41:03.906862+00:00",
+  "elapsed_seconds": 364.42,
+  "output_directory": "outputs\\crla_clustering_results\\dirichlet_multinomial_mixture\\run_20261207_203459",
+  "configuration": {
+    "seed": 42,
+    "g_values": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "n_init_full": 30,
+    "cv_folds": 5,
+    "cv_n_init": 10,
+    "max_iter": 350,
+    "tol": 1e-06,
+    "n_jobs": 8,
+    "min_denom": 12,
+    "sum_tol": 0,
+    "allow_reconstructed_counts": false
+  },
+  "data_metadata": {
+    "dataset_path": "data\\CRLA_2025_2026.csv",
+    "total_rows_raw": 6121,
+    "denom_col": "n_test_takers",
+    "min_denom": 12,
+    "school_id_col": "school_id",
+    "region_col": "region",
+    "sum_tolerance": 0,
+    "count_source_mode": "exact_original_counts",
+    "count_columns_used": [
+      "school_low_emerging_total",
+      "school_high_emerging_total",
+      "school_developing_total",
+      "school_transitioning_total",
+      "school_at_grade_level_total"
+    ],
+    "is_reconstructed_counts": false,
+    "n_eligible_schools": 5841,
+    "n_excluded_schools": 280,
+    "cohort_notes": [
+      "Cohort filter n >= 12 matched reference counts: 5841 retained, 280 excluded out of 6121."
+    ],
+    "cv_stratification_mode": "region_stratified (region)"
+  },
+  "zero_summary": {
+    "total_cells": 29205,
+    "total_zero_cells": 2789,
+    "total_zero_cell_pct": 9.549734634480398,
+    "schools_with_any_zero": 2094,
+    "schools_with_any_zero_pct": 35.85002568053415,
+    "band_zero_counts": {
+      "Low Emerging": 122,
+      "High Emerging": 1274,
+      "Developing": 479,
+      "Transitioning": 92,
+      "At Grade Level": 822
+    },
+    "band_zero_pcts": {
+      "Low Emerging": 2.088683444615648,
+      "High Emerging": 21.811333675740453,
+      "Developing": 8.200650573531929,
+      "Transitioning": 1.5750727615134394,
+      "At Grade Level": 14.072932717000514
+    }
+  },
+  "decision_framework": {
+    "outcome_code": "Outcome B",
+    "outcome_title": "BIC Prefers Multiple Components, but ICL or Posterior Certainty Does Not",
+    "best_bic_G": 5,
+    "best_icl_G": 1,
+    "best_cv_G": 5,
+    "g2_avg_max_posterior": 0.8529218508947861,
+    "g2_mean_pairwise_ari": 0.9402406980780033
+  },
+  "baseline_comparison_metadata": null,
+  "generated_plots": [
+    "bic_by_G.png",
+    "icl_by_G.png",
+    "heldout_loglik_by_G.png",
+    "component_profiles_by_G.png",
+    "posterior_certainty_by_G.png"
+  ]
+}
