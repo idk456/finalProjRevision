@@ -1,0 +1,7 @@
+2026-12-07 11:04:18,165 | INFO | Starting Experiment 03: Hellinger K=2 vs. Continuous & 1D Baselines.
+2026-12-07 11:04:18,165 | INFO | Output directory: outputs\descriptive_utility\03_continuous_baseline_comparison\run_20261207_110418
+2026-12-07 11:04:18,196 | INFO | Loaded raw dataset (6121 rows) and assignments (5841 rows).
+2026-12-07 11:04:18,214 | INFO | Filtered to analytical cohort (n_test_takers >= 12): 5841 schools (from 6121 raw).
+2026-12-07 11:04:18,246 | INFO | Validated cohort: N=5841 schools | Auth Cluster 1 (Lower AGL)=2717 (46.52%), Cluster 2 (Higher AGL)=3124 (53.48%) | Regions={'Region VIII': 1899, 'Region III': 1378, 'Region I': 1104, 'Region IX': 797, 'CAR': 663}
+2026-12-07 11:04:21,775 | INFO | Full-cohort descriptive comparison complete. Auth Hellinger K=2 R^2_H = 0.2270 (Silhouette = 0.2071).
+2026-12-07 11:04:27,038 | INFO | Repeated Stratified CV (5x5 = 25 folds) complete.

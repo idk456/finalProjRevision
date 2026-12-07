@@ -1,0 +1,186 @@
+{
+  "script": "scripts/experiments/descriptive_utility/01_agl_matched_composition.py",
+  "run_directory": "outputs\\descriptive_utility\\01_agl_matched_composition\\run_20261207_105808",
+  "created_at": "2026-12-07T10:58:13.900644",
+  "environment": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "packages": {
+      "python": "3.14.5",
+      "numpy": "2.5.4",
+      "pandas": "3.1.0",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "inputs": {
+    "raw_data_path": "data\\CRLA_2025_2026.csv",
+    "raw_data_sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+    "raw_data_columns": [
+      "school_id",
+      "region",
+      "division",
+      "language",
+      "n_test_takers",
+      "school_low_emerging_total",
+      "school_high_emerging_total",
+      "school_developing_total",
+      "school_transitioning_total",
+      "school_at_grade_level_total",
+      "school_low_emerging_percent",
+      "school_high_emerging_percent",
+      "school_developing_percent",
+      "school_transitioning_percent",
+      "school_at_grade_level_percent",
+      "g1_mt_low_emerging",
+      "g1_mt_high_emerging",
+      "g1_mt_developing",
+      "g1_mt_transitioning",
+      "g1_mt_at_grade_level",
+      "g1_mt_total",
+      "g2_mt_low_emerging",
+      "g2_mt_high_emerging",
+      "g2_mt_developing",
+      "g2_mt_transitioning",
+      "g2_mt_at_grade_level",
+      "g2_mt_total",
+      "g2_fil_low_emerging",
+      "g2_fil_high_emerging",
+      "g2_fil_developing",
+      "g2_fil_transitioning",
+      "g2_fil_at_grade_level",
+      "g2_fil_total",
+      "g3_mt_low_emerging",
+      "g3_mt_high_emerging",
+      "g3_mt_developing",
+      "g3_mt_transitioning",
+      "g3_mt_at_grade_level",
+      "g3_mt_total",
+      "g3_fil_low_emerging",
+      "g3_fil_high_emerging",
+      "g3_fil_developing",
+      "g3_fil_transitioning",
+      "g3_fil_at_grade_level",
+      "g3_fil_total",
+      "g3_eng_low_emerging",
+      "g3_eng_high_emerging",
+      "g3_eng_developing",
+      "g3_eng_transitioning",
+      "g3_eng_at_grade_level",
+      "g3_eng_total"
+    ],
+    "assignment_path": "outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+    "assignment_sha256": "0f69ad5b684dc4bfc4a5e5908489cdd6ab353eb73d001982c840a38b63120c7a",
+    "assignment_columns": [
+      "school_id",
+      "region",
+      "division",
+      "language",
+      "n_test_takers",
+      "has_zero_band",
+      "zero_pattern_bitmask",
+      "cluster_k2",
+      "cluster_k3",
+      "cluster_k4",
+      "cluster_k5",
+      "cluster_k6",
+      "cluster_k7",
+      "cluster_k8",
+      "selected_k",
+      "selected_cluster"
+    ]
+  },
+  "parameters": {
+    "school_id_col": "school_id",
+    "assignment_id_col": "school_id",
+    "cluster_col": "cluster_k2",
+    "cluster1_raw_label": "1",
+    "cluster2_raw_label": "2",
+    "min_school_size": 12,
+    "primary_agl_lower": 0.08,
+    "primary_agl_upper": 0.14,
+    "primary_agl_caliper": 0.005,
+    "size_adj_std_caliper": 0.25,
+    "bootstrap_replicates": 2000,
+    "random_seed": 42,
+    "adequate_overlap_bounds": [
+      0.0,
+      0.2857142857142857
+    ]
+  },
+  "cohort_counts": {
+    "raw_schools": 6121,
+    "assigned_schools": 5841,
+    "joined_schools": 5841,
+    "eligible_schools": 5841,
+    "eligible_cluster_1": 2717,
+    "eligible_cluster_2": 3124,
+    "zero_non_agl_denominator_exclusions": 1
+  },
+  "figures_generated": [
+    "fig01_agl_overlap_and_matching.png",
+    "fig02_matched_non_agl_profiles.png",
+    "fig03_sensitivity_forest.png"
+  ],
+  "outputs": [
+    {
+      "relative_path": "tables/bootstrap_intervals.csv",
+      "sha256": "fd0cd1f70abab12e7715dd8d8e913c89fa16f4e1dcf89f2e0cfcebf280993c9f",
+      "bytes": 8731
+    },
+    {
+      "relative_path": "tables/cohort_flow.csv",
+      "sha256": "b9e7b5c0cd0f3d739b4274d03f45b03fd99fbc244e9aaed896eddc6b19f68efe",
+      "bytes": 1702
+    },
+    {
+      "relative_path": "tables/matched_group_profiles.csv",
+      "sha256": "ac085b92ddd6c0b1b70d7a829d026d01df7c04e68904388fccef265b3ec9065b",
+      "bytes": 25109
+    },
+    {
+      "relative_path": "tables/matched_pair_records.csv",
+      "sha256": "cc2aa5d225370f9eeda8c3a7056008727ab94910f33925f8628b2e4dd36b1d8a",
+      "bytes": 231970
+    },
+    {
+      "relative_path": "tables/matching_balance.csv",
+      "sha256": "4e31dd9aa59e69c7acaf568d5cf76f3a240a8deed34de95a64c435392c392860",
+      "bytes": 16229
+    },
+    {
+      "relative_path": "tables/matching_results.csv",
+      "sha256": "79adaf1c8a977ae15c26e6d5680296b99329bbcf826c39e44081c6ac44967637",
+      "bytes": 1206
+    },
+    {
+      "relative_path": "tables/paired_component_differences.csv",
+      "sha256": "3bc160a80351c6e7faa279b5ea892118a982d02e53ac043c2dbe0892e478e4e8",
+      "bytes": 18923
+    },
+    {
+      "relative_path": "tables/sensitivity_comparison.csv",
+      "sha256": "57baca016fc673fa8af042d5ba803c2b220ceebb75bb478f9d9c55ed6c1a336a",
+      "bytes": 5298
+    },
+    {
+      "relative_path": "figures/fig01_agl_overlap_and_matching.png",
+      "sha256": "7d22642441705f542158bbf861862de8935d0262fa35bb8e70f1fbccdcac8388",
+      "bytes": 92106
+    },
+    {
+      "relative_path": "figures/fig02_matched_non_agl_profiles.png",
+      "sha256": "43c893b0780d1796923da4f556ef207cea53093231ce9b8cbdb98c1a5068aa0d",
+      "bytes": 87495
+    },
+    {
+      "relative_path": "figures/fig03_sensitivity_forest.png",
+      "sha256": "4e92ea9556fb948d4e63b4a267139b0ae09ea54c256fc3272c5e31d38a91956d",
+      "bytes": 140732
+    },
+    {
+      "relative_path": "analysis_summary.json",
+      "sha256": "a2a1994b059d5cbdb8c339d957804b7f3f729b176c8e3fcddae5d8d3e1143302",
+      "bytes": 20113
+    }
+  ]
+}

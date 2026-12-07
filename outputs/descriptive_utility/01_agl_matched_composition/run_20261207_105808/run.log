@@ -1,0 +1,13 @@
+2026-12-07 10:58:08,615 | INFO | Initialized Experiment 01 run directory: outputs\descriptive_utility\01_agl_matched_composition\run_20261207_105808
+2026-12-07 10:58:08,769 | INFO | Cohort validation passed: 5,841 eligible schools (Cluster 1 = 2,717; Cluster 2 = 3,124).
+2026-12-07 10:58:08,785 | INFO | Running specification: Primary: 8%-14% AGL, cal=0.50pp, n>=12
+2026-12-07 10:58:09,085 | INFO | Running specification: Sens Caliper 0.25pp: 8%-14% AGL, cal=0.25pp
+2026-12-07 10:58:09,323 | INFO | Running specification: Sens Caliper 1.00pp: 8%-14% AGL, cal=1.00pp
+2026-12-07 10:58:09,719 | INFO | Running specification: Sens Window 6%-16% AGL, cal=0.50pp
+2026-12-07 10:58:10,187 | INFO | Running specification: Sens Window 9%-13% AGL, cal=0.50pp
+2026-12-07 10:58:10,377 | INFO | Running specification: Sens Adequate Overlap (0.0%-28.6%), cal=0.50pp
+2026-12-07 10:58:11,444 | INFO | Running specification: Sens School Size n>=30: 8%-14% AGL, cal=0.50pp
+2026-12-07 10:58:11,709 | INFO | Running specification: Sens School Size n>=50: 8%-14% AGL, cal=0.50pp
+2026-12-07 10:58:11,902 | INFO | Running specification: Sens Size-Adjusted (AGL + log_n, std_cal=0.25)
+2026-12-07 10:58:12,144 | INFO | Size-adjusted matching check: |SMD log_n| primary=0.2871 vs size-adjusted=0.0204 (improved=True); |SMD n| primary=0.1780 vs size-adjusted=0.0107 (improved=True)
+2026-12-07 10:58:13,945 | INFO | Completed Experiment 01 successfully. Outputs saved to: outputs\descriptive_utility\01_agl_matched_composition\run_20261207_105808

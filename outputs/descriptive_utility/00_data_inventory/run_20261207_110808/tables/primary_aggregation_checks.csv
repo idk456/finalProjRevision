@@ -1,0 +1,8 @@
+check_name,cohort_rows,passing_rows,failing_rows,max_abs_discrepancy,status,details
+primary_block_totals_sum_to_n_test_takers,5841,5841,0,0.0,PASS,g1_mt_total + g2_fil_total + g3_eng_total == n_test_takers
+school_five_band_totals_sum_to_n_test_takers,5841,5841,0,0.0,PASS,sum(school_*_total) == n_test_takers
+school_band_totals_equal_sum_of_primary_block_bands,5841,5841,0,,PASS,"Per-band mismatch row counts: {'low_emerging': 0, 'high_emerging': 0, 'developing': 0, 'transitioning': 0, 'at_grade_level': 0}"
+school_band_counts_nonnegative_integers,5841,5841,0,,PASS,All five school_*_total columns must be finite non-negative integers.
+valid_positive_denominators,5841,5841,0,,PASS,n_test_takers > 0 and non-missing for all eligible schools.
+count_derived_proportion_closure,5841,5841,0,2.220446049250313e-16,PASS,sum(school_*_total / n_test_takers) == 1.0 within 1e-12.
+count_derived_vs_stored_percent_tol_1e-4,5841,5841,0,1.1102230246251565e-16,PASS,"Scale=1.0; rows >1e-4: 0, rows >1e-2: 0, rows >0.1: 0; stored sum max err from 100: 99.000000"

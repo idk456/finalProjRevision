@@ -1,0 +1,12 @@
+check_metric,observed,expected,matches_expected,details
+assignment_file_row_count,5841,5841,True,outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\final\cluster_assignments.csv
+missing_assignment_ids,0,0,True,Column: school_id
+duplicate_assignment_id_rows,0,0,True,Duplicate ID values: 0
+missing_cluster_labels,0,0,True,Column: cluster_k2
+distinct_cluster_count,2,2,True,"Observed clusters: ['1', '2']"
+unmatched_assignment_ids_not_in_raw,0,0,True,Sample: []
+unmatched_raw_ids_not_in_assignments,280,280,True,Expected 280 excluded small schools if assignments cover eligible cohort only.
+unmatched_eligible_ids_not_in_assignments,0,0,True,Sample: []
+unmatched_assignment_ids_not_in_eligible,0,0,True,Sample: []
+joined_eligible_cohort_count,5841,5841,True,"Cluster counts in joined eligible cohort: {'1': 2717, '2': 3124}"
+cluster_sizes_match_expected_2717_and_3124,"[2717, 3124]","[2717, 3124]",True,"Observed mapping: {'1': 2717, '2': 3124}"

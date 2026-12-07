@@ -1,0 +1,10 @@
+metric,observed,expected,matches_expected,notes
+raw_row_count,6121,6121.0,True,Total rows in raw CSV.
+nonmissing_school_id_count,6121,6121.0,True,Missing school_id rows: 0.
+unique_school_id_count,6121,6121.0,True,Duplicate ID values: 0 (involving 0 rows).
+eligible_cohort_n_test_takers_ge_12,5841,5841.0,True,Primary analytical cohort with n_test_takers >= 12.
+excluded_records_n_test_takers_lt_12,280,280.0,True,Excluded records with n_test_takers < 12.
+cohort_n_test_takers_ge_12,5841,5841.0,True,Standard minimum denominator threshold (12).
+cohort_n_test_takers_ge_20,5407,5407.0,True,Alternative stricter denominator threshold (20).
+cohort_n_test_takers_ge_30,4770,,,Sensitivity threshold (30).
+cohort_n_test_takers_ge_50,3558,,,Sensitivity threshold (50).

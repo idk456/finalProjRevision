@@ -1,0 +1,15 @@
+2026-12-07 11:08:08 | INFO | Starting CRLA Descriptive-Utility Data Inventory (run_20261207_110808)
+2026-12-07 11:08:08 | INFO | Input file: E:\Data Science\FinalProjRevision\data\CRLA_2025_2026.csv
+2026-12-07 11:08:08 | INFO | Output directory: E:\Data Science\FinalProjRevision\outputs\descriptive_utility\00_data_inventory\run_20261207_110808
+2026-12-07 11:08:09 | INFO | Dataset audit: raw=6121, unique_ids=6121, eligible(>=12)=5841, excluded(<12)=280
+2026-12-07 11:08:09 | INFO | Primary aggregation audit (n=5841): block_sum_mismatches=0, band_sum_mismatches=0, max_pct_diff=0.000000 (rows >1e-2: 0)
+2026-12-07 11:08:09 | INFO | Block g1_mt (primary): mismatches(elig)=0, zero_tot(elig)=14, ge_1(elig)=5827, ge_12(elig)=4273, ge_20(elig)=2929
+2026-12-07 11:08:09 | INFO | Block g2_fil (primary): mismatches(elig)=0, zero_tot(elig)=4, ge_1(elig)=5837, ge_12(elig)=4471, ge_20(elig)=3169
+2026-12-07 11:08:09 | INFO | Block g3_eng (primary): mismatches(elig)=0, zero_tot(elig)=144, ge_1(elig)=5697, ge_12(elig)=4441, ge_20(elig)=3244
+2026-12-07 11:08:09 | INFO | Block g2_mt (held_out): mismatches(elig)=0, zero_tot(elig)=40, ge_1(elig)=5801, ge_12(elig)=4452, ge_20(elig)=3150
+2026-12-07 11:08:09 | INFO | Block g3_mt (held_out): mismatches(elig)=0, zero_tot(elig)=160, ge_1(elig)=5681, ge_12(elig)=4437, ge_20(elig)=3245
+2026-12-07 11:08:09 | INFO | Block g3_fil (held_out): mismatches(elig)=0, zero_tot(elig)=32, ge_1(elig)=5809, ge_12(elig)=4529, ge_20(elig)=3308
+2026-12-07 11:08:09 | INFO | Region coverage computed across 5 regions.
+2026-12-07 11:08:09 | INFO | Assignment join audit: joined_elig=5841, clusters={'1': 2717, '2': 3124}, matches_2717_3124=True
+2026-12-07 11:08:09 | INFO | Saved figures: ['block_threshold_coverage.png', 'block_denominator_distributions.png']
+2026-12-07 11:08:09 | INFO | Audit completed successfully. Artifacts written to outputs\descriptive_utility\00_data_inventory\run_20261207_110808

@@ -1,0 +1,43 @@
+block_prefix,block_label,role,threshold_min_block_total,raw_schools_meeting_threshold,raw_pct_of_all_schools,eligible_schools_meeting_threshold,eligible_pct_of_cohort
+g1_mt,Grade 1 Mother Tongue,primary,1,6090,99.49,5827,99.76
+g1_mt,Grade 1 Mother Tongue,primary,5,5619,91.8,5589,95.69
+g1_mt,Grade 1 Mother Tongue,primary,10,4673,76.34,4672,79.99
+g1_mt,Grade 1 Mother Tongue,primary,12,4273,69.81,4273,73.16
+g1_mt,Grade 1 Mother Tongue,primary,20,2929,47.85,2929,50.15
+g1_mt,Grade 1 Mother Tongue,primary,30,1996,32.61,1996,34.17
+g1_mt,Grade 1 Mother Tongue,primary,50,1096,17.91,1096,18.76
+g2_fil,Grade 2 Filipino,primary,1,6096,99.59,5837,99.93
+g2_fil,Grade 2 Filipino,primary,5,5694,93.02,5650,96.73
+g2_fil,Grade 2 Filipino,primary,10,4846,79.17,4846,82.97
+g2_fil,Grade 2 Filipino,primary,12,4471,73.04,4471,76.55
+g2_fil,Grade 2 Filipino,primary,20,3169,51.77,3169,54.25
+g2_fil,Grade 2 Filipino,primary,30,2174,35.52,2174,37.22
+g2_fil,Grade 2 Filipino,primary,50,1237,20.21,1237,21.18
+g3_eng,Grade 3 English,primary,1,5918,96.68,5697,97.53
+g3_eng,Grade 3 English,primary,5,5585,91.24,5558,95.15
+g3_eng,Grade 3 English,primary,10,4763,77.81,4763,81.54
+g3_eng,Grade 3 English,primary,12,4441,72.55,4441,76.03
+g3_eng,Grade 3 English,primary,20,3244,53.0,3244,55.54
+g3_eng,Grade 3 English,primary,30,2220,36.27,2220,38.01
+g3_eng,Grade 3 English,primary,50,1307,21.35,1307,22.38
+g2_mt,Grade 2 Mother Tongue,held_out,1,6060,99.0,5801,99.32
+g2_mt,Grade 2 Mother Tongue,held_out,5,5665,92.55,5621,96.23
+g2_mt,Grade 2 Mother Tongue,held_out,10,4817,78.7,4817,82.47
+g2_mt,Grade 2 Mother Tongue,held_out,12,4452,72.73,4452,76.22
+g2_mt,Grade 2 Mother Tongue,held_out,20,3150,51.46,3150,53.93
+g2_mt,Grade 2 Mother Tongue,held_out,30,2159,35.27,2159,36.96
+g2_mt,Grade 2 Mother Tongue,held_out,50,1242,20.29,1242,21.26
+g3_mt,Grade 3 Mother Tongue,held_out,1,5920,96.72,5681,97.26
+g3_mt,Grade 3 Mother Tongue,held_out,5,5569,90.98,5539,94.83
+g3_mt,Grade 3 Mother Tongue,held_out,10,4761,77.78,4761,81.51
+g3_mt,Grade 3 Mother Tongue,held_out,12,4437,72.49,4437,75.96
+g3_mt,Grade 3 Mother Tongue,held_out,20,3245,53.01,3245,55.56
+g3_mt,Grade 3 Mother Tongue,held_out,30,2220,36.27,2220,38.01
+g3_mt,Grade 3 Mother Tongue,held_out,50,1317,21.52,1317,22.55
+g3_fil,Grade 3 Filipino,held_out,1,6056,98.94,5809,99.45
+g3_fil,Grade 3 Filipino,held_out,5,5698,93.09,5666,97.0
+g3_fil,Grade 3 Filipino,held_out,10,4865,79.48,4863,83.26
+g3_fil,Grade 3 Filipino,held_out,12,4531,74.02,4529,77.54
+g3_fil,Grade 3 Filipino,held_out,20,3309,54.06,3308,56.63
+g3_fil,Grade 3 Filipino,held_out,30,2262,36.95,2261,38.71
+g3_fil,Grade 3 Filipino,held_out,50,1339,21.88,1338,22.91

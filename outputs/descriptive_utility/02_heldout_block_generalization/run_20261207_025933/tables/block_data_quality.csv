@@ -1,0 +1,4 @@
+block,block_label,primary_cohort_schools,nan_rows_excluded,negative_count_rows_excluded,band_sum_mismatch_rows_excluded,zero_total_rows_excluded,unit_sum_failure_rows_excluded,valid_positive_denominator_schools,valid_positive_retention_pct,exact_zero_band_cells_preserved,schools_with_at_least_one_zero_band,max_abs_unit_sum_deviation
+g2_mt,Grade 2 Mother Tongue,5841,0,0,0,40,0,5801,99.3152,8768,4678,2.220446049250313e-16
+g3_mt,Grade 3 Mother Tongue,5841,0,0,0,160,0,5681,97.2607,9258,4684,2.220446049250313e-16
+g3_fil,Grade 3 Filipino,5841,0,0,0,32,0,5809,99.4521,9628,4826,2.220446049250313e-16

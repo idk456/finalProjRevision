@@ -1,0 +1,539 @@
+{
+  "run_timestamp": "20261207_110808",
+  "cohort_audit": {
+    "raw_row_count": 6121,
+    "school_id_col": "school_id",
+    "missing_school_ids": 0,
+    "unique_school_ids": 6121,
+    "duplicate_school_id_values": 0,
+    "duplicate_school_id_rows": 0,
+    "missing_n_test_takers": 0,
+    "non_integer_or_negative_n_test_takers": 0,
+    "min_school_size": 12,
+    "eligible_cohort_count": 5841,
+    "excluded_cohort_count": 280,
+    "threshold_counts_raw": {
+      "lt_12": 280,
+      "ge_12": 5841,
+      "ge_20": 5407,
+      "ge_30": 4770,
+      "ge_50": 3558
+    },
+    "n_test_takers_distribution_raw": {
+      "min": 1.0,
+      "q25": 32.0,
+      "median": 60.0,
+      "mean": 105.81293906224474,
+      "q75": 123.0,
+      "max": 2333.0
+    },
+    "n_test_takers_distribution_eligible": {
+      "min": 12.0,
+      "q25": 36.0,
+      "median": 63.0,
+      "mean": 110.5196028077384,
+      "q75": 128.0,
+      "max": 2333.0
+    },
+    "key_column_missing_counts": {
+      "school_id": 0,
+      "n_test_takers": 0,
+      "region": 0,
+      "school_low_emerging_total": 0,
+      "school_high_emerging_total": 0,
+      "school_developing_total": 0,
+      "school_transitioning_total": 0,
+      "school_at_grade_level_total": 0,
+      "school_low_emerging_percent": 0,
+      "school_high_emerging_percent": 0,
+      "school_developing_percent": 0,
+      "school_transitioning_percent": 0,
+      "school_at_grade_level_percent": 0,
+      "g1_mt_total": 0,
+      "g2_fil_total": 0,
+      "g3_eng_total": 0,
+      "g2_mt_total": 0,
+      "g3_mt_total": 0,
+      "g3_fil_total": 0
+    }
+  },
+  "primary_aggregation_audit": {
+    "eligible_rows_checked": 5841,
+    "block_sum_mismatches": 0,
+    "band_sum_mismatches": 0,
+    "band_level_mismatches": {
+      "low_emerging": 0,
+      "high_emerging": 0,
+      "developing": 0,
+      "transitioning": 0,
+      "at_grade_level": 0
+    },
+    "invalid_count_rows": 0,
+    "invalid_denom_rows": 0,
+    "count_derived_proportion_closure_max_error": 2.220446049250313e-16,
+    "stored_percent_scale_detected": 1.0,
+    "stored_percent_max_abs_diff": 1.1102230246251565e-16,
+    "stored_percent_mismatch_rows_gt_1e4": 0,
+    "stored_percent_mismatch_rows_gt_1e2": 0,
+    "stored_percent_mismatch_rows_gt_0_1": 0,
+    "held_out_block_column_distinctness": [
+      {
+        "held_out_block": "g2_mt",
+        "total_column": "g2_mt_total",
+        "included_in_primary_sum": false,
+        "exact_equal_to_n_test_takers_rows": 0,
+        "pearson_corr_with_n_test_takers": 0.945783
+      },
+      {
+        "held_out_block": "g3_mt",
+        "total_column": "g3_mt_total",
+        "included_in_primary_sum": false,
+        "exact_equal_to_n_test_takers_rows": 1,
+        "pearson_corr_with_n_test_takers": 0.979958
+      },
+      {
+        "held_out_block": "g3_fil",
+        "total_column": "g3_fil_total",
+        "included_in_primary_sum": false,
+        "exact_equal_to_n_test_takers_rows": 2,
+        "pearson_corr_with_n_test_takers": 0.987235
+      }
+    ]
+  },
+  "assessment_blocks_audit": {
+    "g1_mt": {
+      "schema_complete": true,
+      "role": "primary",
+      "raw_band_sum_mismatch_rows": 0,
+      "eligible_band_sum_mismatch_rows": 0,
+      "raw_nonneg_integer_violation_rows": 0,
+      "raw_zero_total_schools": 31,
+      "eligible_zero_total_schools": 14,
+      "eligible_positive_total_schools": 5827,
+      "threshold_counts_raw": {
+        "ge_1": 6090,
+        "ge_5": 5619,
+        "ge_10": 4673,
+        "ge_12": 4273,
+        "ge_20": 2929,
+        "ge_30": 1996,
+        "ge_50": 1096
+      },
+      "threshold_counts_eligible": {
+        "ge_1": 5827,
+        "ge_5": 5589,
+        "ge_10": 4672,
+        "ge_12": 4273,
+        "ge_20": 2929,
+        "ge_30": 1996,
+        "ge_50": 1096
+      },
+      "eligible_distribution": {
+        "min": 0.0,
+        "q25": 11.0,
+        "median": 20.0,
+        "mean": 34.101523711693204,
+        "q75": 40.0,
+        "max": 741.0
+      }
+    },
+    "g2_fil": {
+      "schema_complete": true,
+      "role": "primary",
+      "raw_band_sum_mismatch_rows": 0,
+      "eligible_band_sum_mismatch_rows": 0,
+      "raw_nonneg_integer_violation_rows": 0,
+      "raw_zero_total_schools": 25,
+      "eligible_zero_total_schools": 4,
+      "eligible_positive_total_schools": 5837,
+      "threshold_counts_raw": {
+        "ge_1": 6096,
+        "ge_5": 5694,
+        "ge_10": 4846,
+        "ge_12": 4471,
+        "ge_20": 3169,
+        "ge_30": 2174,
+        "ge_50": 1237
+      },
+      "threshold_counts_eligible": {
+        "ge_1": 5837,
+        "ge_5": 5650,
+        "ge_10": 4846,
+        "ge_12": 4471,
+        "ge_20": 3169,
+        "ge_30": 2174,
+        "ge_50": 1237
+      },
+      "eligible_distribution": {
+        "min": 0.0,
+        "q25": 12.0,
+        "median": 22.0,
+        "mean": 37.54391371340524,
+        "q75": 44.0,
+        "max": 769.0
+      }
+    },
+    "g3_eng": {
+      "schema_complete": true,
+      "role": "primary",
+      "raw_band_sum_mismatch_rows": 0,
+      "eligible_band_sum_mismatch_rows": 0,
+      "raw_nonneg_integer_violation_rows": 0,
+      "raw_zero_total_schools": 203,
+      "eligible_zero_total_schools": 144,
+      "eligible_positive_total_schools": 5697,
+      "threshold_counts_raw": {
+        "ge_1": 5918,
+        "ge_5": 5585,
+        "ge_10": 4763,
+        "ge_12": 4441,
+        "ge_20": 3244,
+        "ge_30": 2220,
+        "ge_50": 1307
+      },
+      "threshold_counts_eligible": {
+        "ge_1": 5697,
+        "ge_5": 5558,
+        "ge_10": 4763,
+        "ge_12": 4441,
+        "ge_20": 3244,
+        "ge_30": 2220,
+        "ge_50": 1307
+      },
+      "eligible_distribution": {
+        "min": 0.0,
+        "q25": 12.0,
+        "median": 22.0,
+        "mean": 38.87416538263996,
+        "q75": 46.0,
+        "max": 823.0
+      }
+    },
+    "g2_mt": {
+      "schema_complete": true,
+      "role": "held_out",
+      "raw_band_sum_mismatch_rows": 0,
+      "eligible_band_sum_mismatch_rows": 0,
+      "raw_nonneg_integer_violation_rows": 0,
+      "raw_zero_total_schools": 61,
+      "eligible_zero_total_schools": 40,
+      "eligible_positive_total_schools": 5801,
+      "threshold_counts_raw": {
+        "ge_1": 6060,
+        "ge_5": 5665,
+        "ge_10": 4817,
+        "ge_12": 4452,
+        "ge_20": 3150,
+        "ge_30": 2159,
+        "ge_50": 1242
+      },
+      "threshold_counts_eligible": {
+        "ge_1": 5801,
+        "ge_5": 5621,
+        "ge_10": 4817,
+        "ge_12": 4452,
+        "ge_20": 3150,
+        "ge_30": 2159,
+        "ge_50": 1242
+      },
+      "eligible_distribution": {
+        "min": 0.0,
+        "q25": 12.0,
+        "median": 21.0,
+        "mean": 37.78582434514638,
+        "q75": 44.0,
+        "max": 769.0
+      }
+    },
+    "g3_mt": {
+      "schema_complete": true,
+      "role": "held_out",
+      "raw_band_sum_mismatch_rows": 0,
+      "eligible_band_sum_mismatch_rows": 0,
+      "raw_nonneg_integer_violation_rows": 0,
+      "raw_zero_total_schools": 201,
+      "eligible_zero_total_schools": 160,
+      "eligible_positive_total_schools": 5681,
+      "threshold_counts_raw": {
+        "ge_1": 5920,
+        "ge_5": 5569,
+        "ge_10": 4761,
+        "ge_12": 4437,
+        "ge_20": 3245,
+        "ge_30": 2220,
+        "ge_50": 1317
+      },
+      "threshold_counts_eligible": {
+        "ge_1": 5681,
+        "ge_5": 5539,
+        "ge_10": 4761,
+        "ge_12": 4437,
+        "ge_20": 3245,
+        "ge_30": 2220,
+        "ge_50": 1317
+      },
+      "eligible_distribution": {
+        "min": 0.0,
+        "q25": 12.0,
+        "median": 22.0,
+        "mean": 38.90618044855333,
+        "q75": 46.0,
+        "max": 823.0
+      }
+    },
+    "g3_fil": {
+      "schema_complete": true,
+      "role": "held_out",
+      "raw_band_sum_mismatch_rows": 0,
+      "eligible_band_sum_mismatch_rows": 0,
+      "raw_nonneg_integer_violation_rows": 0,
+      "raw_zero_total_schools": 65,
+      "eligible_zero_total_schools": 32,
+      "eligible_positive_total_schools": 5809,
+      "threshold_counts_raw": {
+        "ge_1": 6056,
+        "ge_5": 5698,
+        "ge_10": 4865,
+        "ge_12": 4531,
+        "ge_20": 3309,
+        "ge_30": 2262,
+        "ge_50": 1339
+      },
+      "threshold_counts_eligible": {
+        "ge_1": 5809,
+        "ge_5": 5666,
+        "ge_10": 4863,
+        "ge_12": 4529,
+        "ge_20": 3308,
+        "ge_30": 2261,
+        "ge_50": 1338
+      },
+      "eligible_distribution": {
+        "min": 0.0,
+        "q25": 12.0,
+        "median": 23.0,
+        "mean": 39.63396678650916,
+        "q75": 47.0,
+        "max": 823.0
+      }
+    }
+  },
+  "region_column_present": true,
+  "assignment_join_audit": {
+    "assignments_path": "outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+    "assignment_id_col": "school_id",
+    "cluster_col": "cluster_k2",
+    "assignment_row_count": 5841,
+    "missing_assignment_ids": 0,
+    "duplicate_assignment_id_rows": 0,
+    "missing_cluster_labels": 0,
+    "distinct_clusters": [
+      "1",
+      "2"
+    ],
+    "assign_not_in_raw_count": 0,
+    "raw_not_in_assign_count": 280,
+    "elig_not_in_assign_count": 0,
+    "assign_not_in_elig_count": 0,
+    "joined_eligible_cohort_count": 5841,
+    "cluster_counts_eligible": {
+      "1": 2717,
+      "2": 3124
+    },
+    "cluster_sizes_match_expected_2717_3124": true,
+    "cluster_block_coverage": [
+      {
+        "cluster": "1",
+        "cluster_eligible_schools": 2717,
+        "block_prefix": "g1_mt",
+        "role": "primary",
+        "ge_1_schools": 2713,
+        "ge_1_pct": 99.85,
+        "ge_12_schools": 1979,
+        "ge_12_pct": 72.84,
+        "ge_20_schools": 1322,
+        "ge_20_pct": 48.66,
+        "median_block_total": 19.0,
+        "mean_block_total": 31.173721015826278
+      },
+      {
+        "cluster": "1",
+        "cluster_eligible_schools": 2717,
+        "block_prefix": "g2_fil",
+        "role": "primary",
+        "ge_1_schools": 2714,
+        "ge_1_pct": 99.89,
+        "ge_12_schools": 2041,
+        "ge_12_pct": 75.12,
+        "ge_20_schools": 1414,
+        "ge_20_pct": 52.04,
+        "median_block_total": 20.0,
+        "mean_block_total": 33.49503128450497
+      },
+      {
+        "cluster": "1",
+        "cluster_eligible_schools": 2717,
+        "block_prefix": "g3_eng",
+        "role": "primary",
+        "ge_1_schools": 2635,
+        "ge_1_pct": 96.98,
+        "ge_12_schools": 2016,
+        "ge_12_pct": 74.2,
+        "ge_20_schools": 1435,
+        "ge_20_pct": 52.82,
+        "median_block_total": 21.0,
+        "mean_block_total": 34.543246227456756
+      },
+      {
+        "cluster": "1",
+        "cluster_eligible_schools": 2717,
+        "block_prefix": "g2_mt",
+        "role": "held_out",
+        "ge_1_schools": 2704,
+        "ge_1_pct": 99.52,
+        "ge_12_schools": 2035,
+        "ge_12_pct": 74.9,
+        "ge_20_schools": 1415,
+        "ge_20_pct": 52.08,
+        "median_block_total": 20.0,
+        "mean_block_total": 33.98012513801987
+      },
+      {
+        "cluster": "1",
+        "cluster_eligible_schools": 2717,
+        "block_prefix": "g3_mt",
+        "role": "held_out",
+        "ge_1_schools": 2633,
+        "ge_1_pct": 96.91,
+        "ge_12_schools": 2017,
+        "ge_12_pct": 74.24,
+        "ge_20_schools": 1440,
+        "ge_20_pct": 53.0,
+        "median_block_total": 21.0,
+        "mean_block_total": 34.55907250644093
+      },
+      {
+        "cluster": "1",
+        "cluster_eligible_schools": 2717,
+        "block_prefix": "g3_fil",
+        "role": "held_out",
+        "ge_1_schools": 2701,
+        "ge_1_pct": 99.41,
+        "ge_12_schools": 2063,
+        "ge_12_pct": 75.93,
+        "ge_20_schools": 1469,
+        "ge_20_pct": 54.07,
+        "median_block_total": 21.0,
+        "mean_block_total": 35.25211630474789
+      },
+      {
+        "cluster": "2",
+        "cluster_eligible_schools": 3124,
+        "block_prefix": "g1_mt",
+        "role": "primary",
+        "ge_1_schools": 3114,
+        "ge_1_pct": 99.68,
+        "ge_12_schools": 2294,
+        "ge_12_pct": 73.43,
+        "ge_20_schools": 1607,
+        "ge_20_pct": 51.44,
+        "median_block_total": 20.0,
+        "mean_block_total": 36.647887323943664
+      },
+      {
+        "cluster": "2",
+        "cluster_eligible_schools": 3124,
+        "block_prefix": "g2_fil",
+        "role": "primary",
+        "ge_1_schools": 3123,
+        "ge_1_pct": 99.97,
+        "ge_12_schools": 2430,
+        "ge_12_pct": 77.78,
+        "ge_20_schools": 1755,
+        "ge_20_pct": 56.18,
+        "median_block_total": 22.0,
+        "mean_block_total": 41.065300896286814
+      },
+      {
+        "cluster": "2",
+        "cluster_eligible_schools": 3124,
+        "block_prefix": "g3_eng",
+        "role": "primary",
+        "ge_1_schools": 3062,
+        "ge_1_pct": 98.02,
+        "ge_12_schools": 2425,
+        "ge_12_pct": 77.62,
+        "ge_20_schools": 1809,
+        "ge_20_pct": 57.91,
+        "median_block_total": 23.0,
+        "mean_block_total": 42.640845070422536
+      },
+      {
+        "cluster": "2",
+        "cluster_eligible_schools": 3124,
+        "block_prefix": "g2_mt",
+        "role": "held_out",
+        "ge_1_schools": 3097,
+        "ge_1_pct": 99.14,
+        "ge_12_schools": 2417,
+        "ge_12_pct": 77.37,
+        "ge_20_schools": 1735,
+        "ge_20_pct": 55.54,
+        "median_block_total": 22.0,
+        "mean_block_total": 41.09571062740077
+      },
+      {
+        "cluster": "2",
+        "cluster_eligible_schools": 3124,
+        "block_prefix": "g3_mt",
+        "role": "held_out",
+        "ge_1_schools": 3048,
+        "ge_1_pct": 97.57,
+        "ge_12_schools": 2420,
+        "ge_12_pct": 77.46,
+        "ge_20_schools": 1805,
+        "ge_20_pct": 57.78,
+        "median_block_total": 23.0,
+        "mean_block_total": 42.68693982074264
+      },
+      {
+        "cluster": "2",
+        "cluster_eligible_schools": 3124,
+        "block_prefix": "g3_fil",
+        "role": "held_out",
+        "ge_1_schools": 3108,
+        "ge_1_pct": 99.49,
+        "ge_12_schools": 2466,
+        "ge_12_pct": 78.94,
+        "ge_20_schools": 1839,
+        "ge_20_pct": 58.87,
+        "median_block_total": 24.0,
+        "mean_block_total": 43.4449423815621
+      }
+    ]
+  },
+  "held_out_block_feasibility": {
+    "block_classifications": {
+      "g2_mt": {
+        "block_label": "Grade 2 Mother Tongue",
+        "classification": "Suitable only with denominator restrictions.",
+        "basis": "Substantial zero-denominator schools exist in the eligible cohort: 5801/5841 (99.3%) have block total >= 1, 4452/5841 (76.2%) meet block total >= 12, and 3150 meet >= 20. Analysis must explicitly filter out zero-total blocks and enforce minimum block-denominator sensitivity thresholds (e.g., >=12, >=20)."
+      },
+      "g3_mt": {
+        "block_label": "Grade 3 Mother Tongue",
+        "classification": "Suitable only with denominator restrictions.",
+        "basis": "Substantial zero-denominator schools exist in the eligible cohort: 5681/5841 (97.3%) have block total >= 1, 4437/5841 (76.0%) meet block total >= 12, and 3245 meet >= 20. Analysis must explicitly filter out zero-total blocks and enforce minimum block-denominator sensitivity thresholds (e.g., >=12, >=20)."
+      },
+      "g3_fil": {
+        "block_label": "Grade 3 Filipino",
+        "classification": "Suitable only with denominator restrictions.",
+        "basis": "Substantial zero-denominator schools exist in the eligible cohort: 5809/5841 (99.5%) have block total >= 1, 4529/5841 (77.5%) meet block total >= 12, and 3308 meet >= 20. Analysis must explicitly filter out zero-total blocks and enforce minimum block-denominator sensitivity thresholds (e.g., >=12, >=20)."
+      }
+    },
+    "methodological_distinctions": {
+      "1_excluded_from_primary_aggregation": "Confirmed at the schema and arithmetic level: n_test_takers equals g1_mt_total + g2_fil_total + g3_eng_total, and school_*_total equals the sum of those three primary blocks. None of g2_mt, g3_mt, or g3_fil enter the primary five-band composition used to fit the Hellinger K=2 partition.",
+      "2_measured_in_different_grade_language_block": "Confirmed: g2_mt, g3_mt, and g3_fil represent distinct grade-language test administrations (Grade 2 Mother Tongue, Grade 3 Mother Tongue, and Grade 3 Filipino) recorded in separate school-level columns.",
+      "3_proven_independent_learner_samples": "CANNOT BE ESTABLISHED FROM AVAILABLE DATA: The dataset contains school-level aggregates without learner-level identifiers. For example, Grade 3 learners in a school may take both Grade 3 Filipino (g3_fil) and Grade 3 English (g3_eng), or Mother Tongue (g3_mt). Therefore, held-out blocks must be framed strictly as additional grade-language descriptive measurements at the school level, never as statistically independent learner validation samples."
+    }
+  }
+}

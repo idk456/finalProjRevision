@@ -1,0 +1,14 @@
+2026-12-07 10:59:33 | INFO     | Starting Experiment 02: Held-Out Block Generalization
+2026-12-07 10:59:33 | INFO     | Input CSV: E:\Data Science\FinalProjRevision\data\CRLA_2025_2026.csv
+2026-12-07 10:59:33 | INFO     | Assignments CSV: E:\Data Science\FinalProjRevision\outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\final\cluster_assignments.csv
+2026-12-07 10:59:33 | INFO     | Output directory: outputs\descriptive_utility\02_heldout_block_generalization\run_20261207_025933
+2026-12-07 10:59:33 | INFO     | Loaded raw dataset rows=6121, cols=51
+2026-12-07 10:59:33 | INFO     | Loaded assignments rows=5841, cols=16
+2026-12-07 10:59:33 | INFO     | Using region column: 'region'
+2026-12-07 10:59:33 | INFO     | Primary eligible cohort: 5841 schools (Cluster_1=2717, Cluster_2=3124)
+2026-12-07 10:59:33 | INFO     | Reconstructed AGL-only partition: operator='<=', tau=0.1079136690647482, sizes=(2716, 3125), ties_at_tau=1, agreement_with_hellinger=84.9854%
+2026-12-07 10:59:34 | INFO     | Equal-spaced ordinal partition: operator='<=', tau=2.8444444444444441, sizes=(2717, 3124), ties_at_tau=1, agreement_with_hellinger=84.0438%
+2026-12-07 10:59:34 | INFO     | --- Processing unused block: g2_mt (Grade 2 Mother Tongue) ---
+2026-12-07 10:59:47 | INFO     | --- Processing unused block: g3_mt (Grade 3 Mother Tongue) ---
+2026-12-07 10:59:59 | INFO     | --- Processing unused block: g3_fil (Grade 3 Filipino) ---
+2026-12-07 11:00:15 | INFO     | Completed Experiment 02 successfully. Artifacts written to: outputs\descriptive_utility\02_heldout_block_generalization\run_20261207_025933

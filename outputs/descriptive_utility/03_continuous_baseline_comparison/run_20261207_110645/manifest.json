@@ -1,0 +1,64 @@
+{
+  "run_timestamp": "run_20261207_110645",
+  "script_path": "scripts/experiments/descriptive_utility/03_continuous_baseline_comparison.py",
+  "inputs": {
+    "raw_dataset_path": "data\\CRLA_2025_2026.csv",
+    "raw_dataset_sha256": "4a13a1caab0afbbc92f06ca92b2137369f40d2582bc78dfbe0c8455840867840",
+    "assignments_path": "outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+    "assignments_sha256": "0f69ad5b684dc4bfc4a5e5908489cdd6ab353eb73d001982c840a38b63120c7a"
+  },
+  "cli_parameters": {
+    "school_id_col": "school_id",
+    "assignment_id_col": "school_id",
+    "cluster_col": "cluster_k2",
+    "region_col": "region",
+    "min_school_size": 12,
+    "n_folds": 5,
+    "n_repeats": 5,
+    "random_seed": 42
+  },
+  "cv_design": {
+    "n_folds": 5,
+    "n_repeats": 5,
+    "stratification_variable": "region",
+    "repeat_seed_formula": "random_seed + repeat_id * 1000 + fold_id",
+    "fold_sample_sizes": {
+      "train_min": 4672,
+      "train_max": 4673,
+      "test_min": 1168,
+      "test_max": 1169
+    }
+  },
+  "threshold_selection_rules": {
+    "tie_handling": "Midpoint thresholds between consecutive sorted unique training scalar values; tied schools are never split arbitrarily.",
+    "size_balance_tolerance": 0.02,
+    "objective": "Minimize training within-group Hellinger-space sum of squares (WSS) among feasible size-matched thresholds."
+  },
+  "environment": {
+    "python_version": "3.14.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "packages": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.0",
+      "scipy": "1.18.1",
+      "scikit_learn": "1.9.1",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "generated_artifacts": [
+    "tables/full_cohort_partition_metrics.csv",
+    "tables/full_cohort_profile_comparison.csv",
+    "tables/cv_fold_metrics.csv",
+    "tables/cv_method_summary.csv",
+    "tables/cv_method_differences.csv",
+    "tables/cv_thresholds_and_centroids.csv",
+    "tables/wasserstein_ordinal_metrics.csv",
+    "tables/continuous_agl_spline_metrics.csv",
+    "figures/fig01_cv_hellinger_r2_comparison.png",
+    "figures/fig02_full_cohort_band_profiles.png",
+    "figures/fig03_continuous_agl_gradient_hellinger.png",
+    "figures/fig04_ordinal_wasserstein_dispersion.png",
+    "analysis_summary.json",
+    "run.log"
+  ]
+}

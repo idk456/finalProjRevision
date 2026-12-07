@@ -1,0 +1,12 @@
+step,description,n_total,n_cluster_1,n_cluster_2,excluded_from_prev,notes
+01_raw_file_loaded,Total unique schools in raw CRLA dataset,6121,,,0,Source: data\CRLA_2025_2026.csv
+02_assignment_file_loaded,Total unique schools in authoritative Hellinger K=2 assignment file,5841,2717.0,3124.0,0,"Labels mapped: Cluster 1='1', Cluster 2='2'"
+03_one_to_one_inner_join,One-to-one joined assigned schools,5841,2717.0,3124.0,280,Unassigned raw schools=280; Unmatched assigned schools=0
+04_eligible_cohort_min_size,Analytical cohort with n_test_takers >= 12,5841,2717.0,3124.0,0,Matches expected 5841 (2717 / 3124): True
+05_non_agl_denominator_check,Schools in eligible cohort with positive non-AGL denominator (> 0),5840,2717.0,3123.0,1,Zero non-AGL denominator schools excluded from subcomposition: 1
+pop_primary_08_to_14_pct,Primary AGL boundary window (8%–14%),1161,607.0,554.0,4680,"Pre-matching subpopulation: AGL [8.00%, 14.00%], n >= 12"
+pop_sens_06_to_16_pct,Sensitivity wider AGL window (6%–16%),1900,984.0,916.0,3941,"Pre-matching subpopulation: AGL [6.00%, 16.00%], n >= 12"
+pop_sens_09_to_13_pct,Sensitivity narrower AGL window (9%–13%),772,401.0,371.0,5069,"Pre-matching subpopulation: AGL [9.00%, 13.00%], n >= 12"
+pop_sens_adequate_overlap,All eligible schools in common AGL support (0.00%–28.57%),5099,2717.0,2382.0,742,"Pre-matching subpopulation: AGL [0.00%, 28.57%], n >= 12"
+pop_sens_size_ge_30,Sensitivity n_test_takers >= 30 in 8%–14% AGL,1031,554.0,477.0,4810,"Pre-matching subpopulation: AGL [8.00%, 14.00%], n >= 30"
+pop_sens_size_ge_50,Sensitivity n_test_takers >= 50 in 8%–14% AGL,819,463.0,356.0,5022,"Pre-matching subpopulation: AGL [8.00%, 14.00%], n >= 50"
