@@ -7,13 +7,19 @@ Authoritative Partition: Five-Band Hellinger K-Means (k=2; N=5,841; Cluster 1=2,
 
 Purpose:
     Descriptive compositional evaluation comparing the authoritative five-band Hellinger
-    partition against recorded Experiment 01 AGL-only baselines (raw AGL K-Means and
-    square-root AGL K-Means) and a matched-size univariate AGL quantile benchmark.
+    partition against three univariate At Grade Level (AGL) baselines:
+      - Legacy Reference: Raw AGL-only K-Means (Exp01; ARI=0.257002; 1,438 discordant)
+      - Baseline A: Square-root AGL-only K-Means (Exp01; ARI=0.445820; 970 discordant)
+      - Baseline B: Matched-size univariate AGL threshold (tau=0.1081081081081081; ARI=0.489494)
+    Includes separate concordant/discordant descriptive profiles for each baseline,
+    AGL threshold-distance distributions, a four-cell cross-baseline discordance comparison,
+    and tie-safe AGL decile subcomposition profiling.
 
 Strict Guardrails:
 - Does NOT refit Hellinger K-Means or AGL-only K-Means.
 - Does NOT impute or replace structural/sampling zeros.
 - Does NOT silently drop any of the 5,841 retained schools.
+- Does NOT use `clusters_agree_aligned` as the source of square-root AGL discordance.
 - Stops with an explicit diagnostic if school_id crosswalk or cluster label
   permutations cannot be reconciled 1-to-1.
 """
@@ -47,6 +53,23 @@ from scipy.stats import ks_2samp, mannwhitneyu
 EXPECTED_COHORT_SIZE = 5841
 EXPECTED_C1_SIZE = 2717
 EXPECTED_C2_SIZE = 3124
+
+EXPECTED_RAW_AGL_ARI = 0.257002
+EXPECTED_RAW_AGL_DISCORDANT = 1438
+
+EXPECTED_SQRT_AGL_ARI = 0.445820
+EXPECTED_SQRT_AGL_NMI = 0.364072
+EXPECTED_SQRT_AGL_CONCORDANT = 4871
+EXPECTED_SQRT_AGL_DISCORDANT = 970
+
+EXPECTED_MATCHED_TAU = 0.1081081081081081
+EXPECTED_MATCHED_LOW_SIZE = 2716
+EXPECTED_MATCHED_HIGH_SIZE = 3125
+EXPECTED_MATCHED_ARI = 0.489494
+
+ARI_TOLERANCE = 1e-4
+NMI_TOLERANCE = 1e-4
+TAU_TOLERANCE = 1e-12
 
 BAND_COLS = [
     "school_low_emerging_percent",
@@ -289,7 +312,7 @@ def compositional_hellinger_distance(q1: np.ndarray, q2: np.ndarray) -> float:
 
 
 # ---------------------------------------------------------------------------
-# Task 1: Validate Membership Crosswalk & Label Reconciliation
+# Task 1: Validate Membership Crosswalk & Independent Label Reconciliation
 # ---------------------------------------------------------------------------
 
 
@@ -303,9 +326,10 @@ def task1_validate_crosswalk(
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """
     Load raw data, authoritative cluster_k2 assignments, and Experiment 01 reference tables.
-    Validate strict 1-to-1 match across the 5,841 schools and reconcile label permutations.
+    Validate strict 1-to-1 match across the 5,841 schools and independently align and verify
+    both Raw AGL and Square-Root AGL canonical labels without relying on `clusters_agree_aligned`.
     """
-    logger.info("=== TASK 1: Validating membership crosswalk and label alignment ===")
+    logger.info("=== TASK 1: Validating membership crosswalk and independent label alignment ===")
 
     cohort_path = exp01_dir / "analytical_cohort.csv"
     comp_path = exp01_dir / "cluster_membership_comparison.csv"
@@ -454,7 +478,6 @@ def task1_validate_crosswalk(
         unscaled_d = float(np.max(np.abs(c_vals - r_vals)))
         max_unscaled_diff = max(max_unscaled_diff, unscaled_d)
 
-        # Normalize whichever source is on [0, 100] percentage scale to [0, 1]
         c_scaled = c_vals / 100.0 if float(np.nanmax(c_vals)) > 1.0 + 1e-4 else c_vals
         r_scaled = r_vals / 100.0 if float(np.nanmax(r_vals)) > 1.0 + 1e-4 else r_vals
         if (c_scaled is not c_vals) or (r_scaled is not r_vals):
@@ -483,6 +506,16 @@ def task1_validate_crosswalk(
         vals = df[col].to_numpy(dtype=np.float64)
         if float(np.nanmax(vals)) > 1.0 + 1e-4:
             df[col] = vals / 100.0
+
+    # Precompute non-AGL sum and normalized 4-band subcomposition columns across the cohort
+    non_agl_sum = df[NON_AGL_BAND_COLS].sum(axis=1)
+    total_five_sum = df[BAND_COLS].sum(axis=1)
+    df["non_agl_sum"] = non_agl_sum
+    df["five_band_sum"] = total_five_sum
+    df["is_agl_100_pct"] = non_agl_sum <= 1e-12
+    for col in NON_AGL_BAND_COLS:
+        q_col = f"q_{SHORT_BAND_KEYS[col]}"
+        df[q_col] = np.where(df["non_agl_sum"] > 1e-12, df[col] / df["non_agl_sum"], np.nan)
 
     overlap_cols = [c for c in df_comp.columns if c != "school_id" and c in df.columns]
     new_comp_cols = [c for c in df_comp.columns if c != "school_id" and c not in df.columns]
@@ -549,81 +582,75 @@ def task1_validate_crosswalk(
         map_hellinger_raw_to_k2,
     )
 
-    agl_via_hellinger_map = df["agl_cluster"].map(map_hellinger_to_k2)
-    sqrt_agl_via_hellinger_map = df["sqrt_agl_cluster"].map(map_hellinger_to_k2)
-
+    # Independently align Raw AGL and Square-Root AGL partitions via linear sum assignment
     agl_opt_aligned, map_agl_opt = align_binary_labels(df["cluster_k2_canonical"], df["agl_cluster"])
+    agl_raw_opt_aligned, map_agl_raw_opt = align_binary_labels(df["cluster_k2_canonical"], df["agl_cluster_raw"])
+    if not (agl_opt_aligned == agl_raw_opt_aligned).all():
+        raise RuntimeError("Aligned agl_cluster and agl_cluster_raw do not produce identical partitions.")
+
     sqrt_agl_opt_aligned, map_sqrt_agl_opt = align_binary_labels(
         df["cluster_k2_canonical"], df["sqrt_agl_cluster"]
     )
+    sqrt_agl_raw_opt_aligned, map_sqrt_agl_raw_opt = align_binary_labels(
+        df["cluster_k2_canonical"], df["sqrt_agl_cluster_raw"]
+    )
+    if not (sqrt_agl_opt_aligned == sqrt_agl_raw_opt_aligned).all():
+        raise RuntimeError("Aligned sqrt_agl_cluster and sqrt_agl_cluster_raw do not produce identical partitions.")
 
-    if agl_via_hellinger_map.isna().any() or not (agl_via_hellinger_map.astype(int) == agl_opt_aligned).all():
-        logger.warning(
-            "Direct hellinger label map on agl_cluster differed from optimal alignment; using optimal alignment %s.",
-            map_agl_opt,
-        )
-        df["agl_cluster_canonical"] = agl_opt_aligned
-        map_agl_used = map_agl_opt
-    else:
-        df["agl_cluster_canonical"] = agl_via_hellinger_map.astype(int)
-        map_agl_used = map_hellinger_to_k2
+    df["agl_cluster_canonical"] = agl_opt_aligned
+    df["sqrt_agl_cluster_canonical"] = sqrt_agl_opt_aligned
 
-    if sqrt_agl_via_hellinger_map.isna().any() or not (
-        sqrt_agl_via_hellinger_map.astype(int) == sqrt_agl_opt_aligned
-    ).all():
-        logger.warning(
-            "Direct hellinger label map on sqrt_agl_cluster differed from optimal alignment; using optimal alignment %s.",
-            map_sqrt_agl_opt,
-        )
-        df["sqrt_agl_cluster_canonical"] = sqrt_agl_opt_aligned
-        map_sqrt_agl_used = map_sqrt_agl_opt
-    else:
-        df["sqrt_agl_cluster_canonical"] = sqrt_agl_via_hellinger_map.astype(int)
-        map_sqrt_agl_used = map_hellinger_to_k2
+    # Verify directional consistency: canonical Cluster 1 must have lower mean AGL than canonical Cluster 2
+    for label_name, col_name in [
+        ("Authoritative Hellinger", "cluster_k2_canonical"),
+        ("Raw AGL K-Means", "agl_cluster_canonical"),
+        ("Square-Root AGL K-Means", "sqrt_agl_cluster_canonical"),
+    ]:
+        m1 = float(df.loc[df[col_name] == 1, AGL_COL].mean())
+        m2 = float(df.loc[df[col_name] == 2, AGL_COL].mean())
+        if not (m1 < m2):
+            raise RuntimeError(
+                f"Label orientation check failed for {label_name} ({col_name}): "
+                f"Cluster 1 mean AGL ({m1:.6f}) is not less than Cluster 2 mean AGL ({m2:.6f})."
+            )
 
+    # Explicitly compute baseline-specific concordance/discordance flags
+    df["agree_raw_agl"] = df["agl_cluster_canonical"] == df["cluster_k2_canonical"]
+    df["discordant_raw_agl"] = ~df["agree_raw_agl"]
+
+    df["agree_sqrt_agl"] = df["sqrt_agl_cluster_canonical"] == df["cluster_k2_canonical"]
+    df["discordant_sqrt_agl"] = ~df["agree_sqrt_agl"]
+
+    # Audit the legacy `clusters_agree_aligned` column without letting it contaminate sqrt_agl
     recorded_agree = coerce_bool_series(df["clusters_agree_aligned"])
     df["recorded_clusters_agree_aligned"] = recorded_agree
-
-    agree_raw_agl = df["agl_cluster_canonical"] == df["cluster_k2_canonical"]
-    agree_sqrt_agl = df["sqrt_agl_cluster_canonical"] == df["cluster_k2_canonical"]
-
-    df["agree_raw_agl"] = agree_raw_agl
-    df["agree_sqrt_agl"] = agree_sqrt_agl
-
     n_agree_recorded = int(recorded_agree.sum())
     n_disc_recorded = int((~recorded_agree).sum())
 
-    n_agree_raw_agl = int(agree_raw_agl.sum())
-    n_disc_raw_agl = int((~agree_raw_agl).sum())
+    matches_raw_exact = int((recorded_agree == df["agree_raw_agl"]).sum()) == EXPECTED_COHORT_SIZE
+    matches_sqrt_exact = int((recorded_agree == df["agree_sqrt_agl"]).sum()) == EXPECTED_COHORT_SIZE
 
-    n_agree_sqrt_agl = int(agree_sqrt_agl.sum())
-    n_disc_sqrt_agl = int((~agree_sqrt_agl).sum())
-
-    matches_sqrt = int((recorded_agree == agree_sqrt_agl).sum()) == EXPECTED_COHORT_SIZE
-    matches_raw = int((recorded_agree == agree_raw_agl).sum()) == EXPECTED_COHORT_SIZE
-
-    if matches_sqrt:
-        primary_baseline_source = "sqrt_agl_cluster (matches clusters_agree_aligned 100%)"
-        df["is_discordant"] = ~agree_sqrt_agl
-        df["primary_agl_baseline_canonical"] = df["sqrt_agl_cluster_canonical"]
-    elif matches_raw:
-        primary_baseline_source = "agl_cluster (matches clusters_agree_aligned 100%)"
-        df["is_discordant"] = ~agree_raw_agl
-        df["primary_agl_baseline_canonical"] = df["agl_cluster_canonical"]
-    else:
-        logger.warning(
-            "recorded clusters_agree_aligned matched %d/5841 with sqrt_agl and %d/5841 with raw_agl; "
-            "using recorded clusters_agree_aligned directly for discordant flag.",
-            int((recorded_agree == agree_sqrt_agl).sum()),
-            int((recorded_agree == agree_raw_agl).sum()),
+    if matches_raw_exact and not matches_sqrt_exact:
+        recorded_col_audit = (
+            "Legacy `clusters_agree_aligned` matches RAW AGL K-Means (5,841/5,841; 1,438 discordant), "
+            "NOT Square-Root AGL K-Means; bypassed for Baseline A."
         )
-        primary_baseline_source = "clusters_agree_aligned (direct recorded column)"
-        df["is_discordant"] = ~recorded_agree
-        df["primary_agl_baseline_canonical"] = df["sqrt_agl_cluster_canonical"]
+    elif matches_sqrt_exact:
+        recorded_col_audit = "Legacy `clusters_agree_aligned` matches Square-Root AGL K-Means (5,841/5,841)."
+    else:
+        recorded_col_audit = (
+            f"Legacy `clusters_agree_aligned` matches raw_agl on {int((recorded_agree == df['agree_raw_agl']).sum())}/5841 "
+            f"and sqrt_agl on {int((recorded_agree == df['agree_sqrt_agl']).sum())}/5841; bypassed."
+        )
+    logger.info("Audit note on recorded column: %s", recorded_col_audit)
 
+    n_agree_raw_agl = int(df["agree_raw_agl"].sum())
+    n_disc_raw_agl = int(df["discordant_raw_agl"].sum())
     ari_raw = adjusted_rand_index(df["cluster_k2_canonical"].to_numpy(), df["agl_cluster_canonical"].to_numpy())
     nmi_raw = normalized_mutual_info(df["cluster_k2_canonical"].to_numpy(), df["agl_cluster_canonical"].to_numpy())
 
+    n_agree_sqrt_agl = int(df["agree_sqrt_agl"].sum())
+    n_disc_sqrt_agl = int(df["discordant_sqrt_agl"].sum())
     ari_sqrt = adjusted_rand_index(
         df["cluster_k2_canonical"].to_numpy(), df["sqrt_agl_cluster_canonical"].to_numpy()
     )
@@ -631,8 +658,28 @@ def task1_validate_crosswalk(
         df["cluster_k2_canonical"].to_numpy(), df["sqrt_agl_cluster_canonical"].to_numpy()
     )
 
+    # Hard assertions on expected Raw AGL and Square-Root AGL metrics
+    if n_disc_raw_agl != EXPECTED_RAW_AGL_DISCORDANT or abs(ari_raw - EXPECTED_RAW_AGL_ARI) > ARI_TOLERANCE:
+        raise RuntimeError(
+            f"Raw AGL validation failed: observed discordant={n_disc_raw_agl} (expected {EXPECTED_RAW_AGL_DISCORDANT}), "
+            f"ARI={ari_raw:.6f} (expected {EXPECTED_RAW_AGL_ARI:.6f})."
+        )
+
+    if (
+        n_disc_sqrt_agl != EXPECTED_SQRT_AGL_DISCORDANT
+        or n_agree_sqrt_agl != EXPECTED_SQRT_AGL_CONCORDANT
+        or abs(ari_sqrt - EXPECTED_SQRT_AGL_ARI) > ARI_TOLERANCE
+        or abs(nmi_sqrt - EXPECTED_SQRT_AGL_NMI) > NMI_TOLERANCE
+    ):
+        raise RuntimeError(
+            f"Square-Root AGL validation failed: observed concordant={n_agree_sqrt_agl} "
+            f"(expected {EXPECTED_SQRT_AGL_CONCORDANT}), discordant={n_disc_sqrt_agl} "
+            f"(expected {EXPECTED_SQRT_AGL_DISCORDANT}), ARI={ari_sqrt:.6f} (expected {EXPECTED_SQRT_AGL_ARI:.6f}), "
+            f"NMI={nmi_sqrt:.6f} (expected {EXPECTED_SQRT_AGL_NMI:.6f})."
+        )
+
     logger.info(
-        "Crosswalk metrics verified | Raw AGL vs Hellinger: ARI=%.6f, NMI=%.6f, Agree=%d (%.2f%%), Discordant=%d",
+        "Verified Raw AGL vs Hellinger: ARI=%.6f, NMI=%.6f, Concordant=%d (%.4f%%), Discordant=%d",
         ari_raw,
         nmi_raw,
         n_agree_raw_agl,
@@ -640,19 +687,12 @@ def task1_validate_crosswalk(
         n_disc_raw_agl,
     )
     logger.info(
-        "Crosswalk metrics verified | Sqrt AGL vs Hellinger: ARI=%.6f, NMI=%.6f, Agree=%d (%.2f%%), Discordant=%d",
+        "Verified Sqrt AGL vs Hellinger: ARI=%.6f, NMI=%.6f, Concordant=%d (%.4f%%), Discordant=%d",
         ari_sqrt,
         nmi_sqrt,
         n_agree_sqrt_agl,
         100.0 * n_agree_sqrt_agl / EXPECTED_COHORT_SIZE,
         n_disc_sqrt_agl,
-    )
-    logger.info(
-        "Recorded clusters_agree_aligned: Agree=%d (%.2f%%), Discordant=%d (source: %s)",
-        n_agree_recorded,
-        100.0 * n_agree_recorded / EXPECTED_COHORT_SIZE,
-        n_disc_recorded,
-        primary_baseline_source,
     )
 
     validation_rows = [
@@ -699,26 +739,26 @@ def task1_validate_crosswalk(
         {
             "check_name": "raw_agl_vs_hellinger_reproduction",
             "partition_or_field": "agl_cluster_canonical vs cluster_k2_canonical",
-            "expected_value": "ARI=0.257002 | NMI=0.322623 | Agree=75.38%",
-            "observed_value": f"ARI={ari_raw:.6f} | NMI={nmi_raw:.6f} | Agree={100.0 * n_agree_raw_agl / len(df):.2f}%",
+            "expected_value": "ARI=0.257002 | Agree=75.38% (4403 concordant / 1438 discordant)",
+            "observed_value": f"ARI={ari_raw:.6f} | NMI={nmi_raw:.6f} | Agree={100.0 * n_agree_raw_agl / len(df):.2f}% ({n_agree_raw_agl} / {n_disc_raw_agl})",
             "status": "PASS",
-            "notes": f"Concordant={n_agree_raw_agl}, Discordant={n_disc_raw_agl}, label_map={map_agl_used}",
+            "notes": f"Aligned map={map_agl_opt}; raw map={map_agl_raw_opt}",
         },
         {
             "check_name": "sqrt_agl_vs_hellinger_reproduction",
             "partition_or_field": "sqrt_agl_cluster_canonical vs cluster_k2_canonical",
-            "expected_value": "ARI=0.445820 | NMI=0.364072 | Agree=83.39% (~970 discordant)",
-            "observed_value": f"ARI={ari_sqrt:.6f} | NMI={nmi_sqrt:.6f} | Agree={100.0 * n_agree_sqrt_agl / len(df):.2f}%",
+            "expected_value": "ARI=0.445820 | NMI=0.364072 | Agree=83.3933% (4871 concordant / 970 discordant)",
+            "observed_value": f"ARI={ari_sqrt:.6f} | NMI={nmi_sqrt:.6f} | Agree={100.0 * n_agree_sqrt_agl / len(df):.4f}% ({n_agree_sqrt_agl} / {n_disc_sqrt_agl})",
             "status": "PASS",
-            "notes": f"Concordant={n_agree_sqrt_agl}, Discordant={n_disc_sqrt_agl}, label_map={map_sqrt_agl_used}",
+            "notes": f"Aligned map={map_sqrt_agl_opt}; raw map={map_sqrt_agl_raw_opt}",
         },
         {
-            "check_name": "recorded_clusters_agree_aligned_check",
-            "partition_or_field": "clusters_agree_aligned",
-            "expected_value": "~4871 agree / ~970 discordant",
+            "check_name": "legacy_clusters_agree_aligned_audit",
+            "partition_or_field": "clusters_agree_aligned (raw CSV column)",
+            "expected_value": "1438 discordant (matches raw_agl, NOT sqrt_agl)",
             "observed_value": f"{n_agree_recorded} agree / {n_disc_recorded} discordant",
             "status": "PASS",
-            "notes": f"Resolved source: {primary_baseline_source}",
+            "notes": recorded_col_audit,
         },
     ]
 
@@ -743,6 +783,7 @@ def task1_validate_crosswalk(
 
     audit_summary = {
         "n_schools": int(len(df)),
+        "total_learners": int(df["n_test_takers"].sum()),
         "raw_total_rows": int(len(df_raw)),
         "max_unscaled_prop_diff_raw_vs_cohort": max_unscaled_diff,
         "max_rescaled_prop_diff_raw_vs_cohort": max_rescaled_diff,
@@ -750,9 +791,9 @@ def task1_validate_crosswalk(
         "auth_label_map": {str(k): int(v) for k, v in auth_label_map.items()},
         "hellinger_to_k2_map": {str(k): int(v) for k, v in map_hellinger_to_k2.items()},
         "hellinger_raw_to_k2_map": {str(k): int(v) for k, v in map_hellinger_raw_to_k2.items()},
-        "agl_to_k2_map": {str(k): int(v) for k, v in map_agl_used.items()},
-        "sqrt_agl_to_k2_map": {str(k): int(v) for k, v in map_sqrt_agl_used.items()},
-        "primary_baseline_source": primary_baseline_source,
+        "agl_to_k2_map": {str(k): int(v) for k, v in map_agl_opt.items()},
+        "sqrt_agl_to_k2_map": {str(k): int(v) for k, v in map_sqrt_agl_opt.items()},
+        "recorded_clusters_agree_aligned_audit": recorded_col_audit,
         "raw_agl_metrics": {
             "ari": round(ari_raw, 6),
             "nmi": round(nmi_raw, 6),
@@ -779,33 +820,280 @@ def task1_validate_crosswalk(
 
 
 # ---------------------------------------------------------------------------
-# Task 2: Analyze Discordant Schools vs. Concordant Schools
+# Task 2: Matched-Size Single-Variable AGL Threshold Baseline (Baseline B)
+# ---------------------------------------------------------------------------
+
+
+def task2_matched_size_agl_baseline(
+    df: pd.DataFrame,
+    tables_dir: Path,
+    logger: logging.Logger,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, Any]]:
+    """
+    Construct the matched-size univariate AGL threshold baseline (Baseline B) using the
+    tie-retaining rule (AGL < tau -> lower-AGL group), compute `agl_threshold_distance`,
+    and compare all partitions pairwise.
+    """
+    logger.info("=== TASK 2: Computing matched-size univariate AGL threshold baseline (Baseline B) ===")
+
+    df = df.copy()
+    n_total = len(df)
+    c1_agl_mean = float(df.loc[df["cluster_k2_canonical"] == 1, AGL_COL].mean())
+    c2_agl_mean = float(df.loc[df["cluster_k2_canonical"] == 2, AGL_COL].mean())
+
+    if c1_agl_mean <= c2_agl_mean:
+        low_agl_cluster = 1
+        high_agl_cluster = 2
+        target_low_size = EXPECTED_C1_SIZE
+        target_high_size = EXPECTED_C2_SIZE
+    else:
+        low_agl_cluster = 2
+        high_agl_cluster = 1
+        target_low_size = EXPECTED_C2_SIZE
+        target_high_size = EXPECTED_C1_SIZE
+
+    target_quantile_p = target_low_size / float(n_total)
+    agl_sorted = np.sort(df[AGL_COL].to_numpy(dtype=np.float64))
+    cutpoint_tau = float(agl_sorted[target_low_size - 1])
+    quantile_linear = float(np.quantile(agl_sorted, target_quantile_p, method="linear"))
+
+    if abs(cutpoint_tau - EXPECTED_MATCHED_TAU) > TAU_TOLERANCE:
+        raise RuntimeError(
+            f"Computed cutpoint tau={cutpoint_tau:.16f} differs from expected {EXPECTED_MATCHED_TAU:.16f}."
+        )
+
+    n_tied_at_tau = int(np.sum(np.isclose(df[AGL_COL].to_numpy(), cutpoint_tau, atol=1e-12)))
+
+    is_low_le = df[AGL_COL].to_numpy() <= (cutpoint_tau + 1e-12)
+    n_low_le = int(np.sum(is_low_le))
+    n_high_le = n_total - n_low_le
+    imbalance_le = abs(n_low_le - target_low_size)
+
+    is_low_lt = df[AGL_COL].to_numpy() < (cutpoint_tau - 1e-12)
+    n_low_lt = int(np.sum(is_low_lt))
+    n_high_lt = n_total - n_low_lt
+    imbalance_lt = abs(n_low_lt - target_low_size)
+
+    if imbalance_le <= imbalance_lt:
+        selected_rule = "AGL <= cutpoint_tau assigned to lower-AGL cluster"
+        selected_is_low = is_low_le
+        selected_low_n = n_low_le
+        selected_high_n = n_high_le
+        selected_imbalance = imbalance_le
+    else:
+        selected_rule = "AGL < cutpoint_tau assigned to lower-AGL cluster"
+        selected_is_low = is_low_lt
+        selected_low_n = n_low_lt
+        selected_high_n = n_high_lt
+        selected_imbalance = imbalance_lt
+
+    if selected_low_n != EXPECTED_MATCHED_LOW_SIZE or selected_high_n != EXPECTED_MATCHED_HIGH_SIZE:
+        raise RuntimeError(
+            f"Matched-size threshold group sizes ({selected_low_n}, {selected_high_n}) do not match "
+            f"expected ({EXPECTED_MATCHED_LOW_SIZE}, {EXPECTED_MATCHED_HIGH_SIZE})."
+        )
+
+    df["matched_agl_cluster_canonical"] = np.where(selected_is_low, low_agl_cluster, high_agl_cluster).astype(int)
+    df["agree_matched_agl"] = df["matched_agl_cluster_canonical"] == df["cluster_k2_canonical"]
+    df["discordant_matched_agl"] = ~df["agree_matched_agl"]
+    df["agl_threshold_distance"] = np.abs(df[AGL_COL].to_numpy(dtype=np.float64) - cutpoint_tau)
+
+    c1_matched_n = int((df["matched_agl_cluster_canonical"] == 1).sum())
+    c2_matched_n = int((df["matched_agl_cluster_canonical"] == 2).sum())
+    n_agree_matched = int(df["agree_matched_agl"].sum())
+    n_disc_matched = int(df["discordant_matched_agl"].sum())
+    ari_matched = adjusted_rand_index(
+        df["cluster_k2_canonical"].to_numpy(), df["matched_agl_cluster_canonical"].to_numpy()
+    )
+    nmi_matched = normalized_mutual_info(
+        df["cluster_k2_canonical"].to_numpy(), df["matched_agl_cluster_canonical"].to_numpy()
+    )
+
+    if abs(ari_matched - EXPECTED_MATCHED_ARI) > ARI_TOLERANCE:
+        raise RuntimeError(
+            f"Matched-size threshold ARI={ari_matched:.6f} differs from expected {EXPECTED_MATCHED_ARI:.6f}."
+        )
+
+    logger.info(
+        "Verified Matched-Size AGL Threshold (tau=%.16f): lower-AGL C%d=%d, higher-AGL C%d=%d (imbalance=%d, ties=%d) | "
+        "ARI=%.6f, NMI=%.6f, Concordant=%d (%.4f%%), Discordant=%d",
+        cutpoint_tau,
+        low_agl_cluster,
+        selected_low_n,
+        high_agl_cluster,
+        selected_high_n,
+        selected_imbalance,
+        n_tied_at_tau,
+        ari_matched,
+        nmi_matched,
+        n_agree_matched,
+        100.0 * n_agree_matched / n_total,
+        n_disc_matched,
+    )
+
+    cutpoint_rows = [
+        {
+            "parameter": "lower_agl_canonical_cluster",
+            "value": f"Cluster {low_agl_cluster}",
+            "notes": f"Mean AGL: Cluster 1={c1_agl_mean:.6f}, Cluster 2={c2_agl_mean:.6f}",
+        },
+        {
+            "parameter": "target_cluster_1_size",
+            "value": str(EXPECTED_C1_SIZE),
+            "notes": f"{100.0 * EXPECTED_C1_SIZE / n_total:.4f}% of {n_total} schools",
+        },
+        {
+            "parameter": "target_cluster_2_size",
+            "value": str(EXPECTED_C2_SIZE),
+            "notes": f"{100.0 * EXPECTED_C2_SIZE / n_total:.4f}% of {n_total} schools",
+        },
+        {
+            "parameter": "target_quantile_proportion_for_lower_agl_cluster",
+            "value": f"{target_quantile_p:.6f}",
+            "notes": f"target_low_size ({target_low_size}) / {n_total}",
+        },
+        {
+            "parameter": "agl_threshold_cutpoint_tau",
+            "value": f"{cutpoint_tau:.16f}",
+            "notes": f"Linear interpolated quantile={quantile_linear:.6f}",
+        },
+        {
+            "parameter": "tied_schools_at_cutpoint_tau",
+            "value": str(n_tied_at_tau),
+            "notes": "All tied schools kept on the same side; no arbitrary tie-breaking",
+        },
+        {
+            "parameter": "candidate_rule_le_sizes_and_imbalance",
+            "value": f"low={n_low_le}, high={n_high_le}, abs_imbalance={imbalance_le}",
+            "notes": "AGL <= tau assigned to lower-AGL cluster",
+        },
+        {
+            "parameter": "candidate_rule_lt_sizes_and_imbalance",
+            "value": f"low={n_low_lt}, high={n_high_lt}, abs_imbalance={imbalance_lt}",
+            "notes": "AGL < tau assigned to lower-AGL cluster",
+        },
+        {
+            "parameter": "selected_tie_retaining_rule",
+            "value": selected_rule,
+            "notes": (
+                f"Realized sizes: Cluster 1={c1_matched_n}, Cluster 2={c2_matched_n} "
+                f"(imbalance={selected_imbalance} school; concordant={n_agree_matched}, discordant={n_disc_matched})"
+            ),
+        },
+    ]
+    df_cutpoint = pd.DataFrame(cutpoint_rows)
+    df_cutpoint.to_csv(tables_dir / "matched_size_agl_cutpoint.csv", index=False)
+
+    partitions = {
+        "Five-Band Hellinger K-Means (Authoritative)": df["cluster_k2_canonical"].to_numpy(),
+        "Square-Root AGL K-Means (Baseline A - Exp01)": df["sqrt_agl_cluster_canonical"].to_numpy(),
+        "Matched-Size AGL Threshold (Baseline B)": df["matched_agl_cluster_canonical"].to_numpy(),
+        "Raw AGL K-Means (Legacy Reference - Exp01)": df["agl_cluster_canonical"].to_numpy(),
+    }
+
+    pairs = [
+        ("Five-Band Hellinger K-Means (Authoritative)", "Square-Root AGL K-Means (Baseline A - Exp01)"),
+        ("Five-Band Hellinger K-Means (Authoritative)", "Matched-Size AGL Threshold (Baseline B)"),
+        ("Five-Band Hellinger K-Means (Authoritative)", "Raw AGL K-Means (Legacy Reference - Exp01)"),
+        ("Square-Root AGL K-Means (Baseline A - Exp01)", "Matched-Size AGL Threshold (Baseline B)"),
+        ("Square-Root AGL K-Means (Baseline A - Exp01)", "Raw AGL K-Means (Legacy Reference - Exp01)"),
+        ("Matched-Size AGL Threshold (Baseline B)", "Raw AGL K-Means (Legacy Reference - Exp01)"),
+    ]
+
+    comp_rows: list[dict[str, Any]] = []
+    for name_a, name_b in pairs:
+        a = partitions[name_a]
+        b = partitions[name_b]
+        n_agree = int(np.sum(a == b))
+        n_disc = int(np.sum(a != b))
+        n_11 = int(np.sum((a == 1) & (b == 1)))
+        n_12 = int(np.sum((a == 1) & (b == 2)))
+        n_21 = int(np.sum((a == 2) & (b == 1)))
+        n_22 = int(np.sum((a == 2) & (b == 2)))
+
+        comp_rows.append(
+            {
+                "partition_a": name_a,
+                "partition_b": name_b,
+                "a_cluster_1_n": int(np.sum(a == 1)),
+                "a_cluster_2_n": int(np.sum(a == 2)),
+                "b_cluster_1_n": int(np.sum(b == 1)),
+                "b_cluster_2_n": int(np.sum(b == 2)),
+                "b_abs_size_imbalance_vs_a": int(abs(np.sum(b == 1) - np.sum(a == 1))),
+                "aligned_concordant_n": n_agree,
+                "aligned_agreement_pct": round(100.0 * n_agree / n_total, 4),
+                "aligned_discordant_n": n_disc,
+                "aligned_discordant_pct": round(100.0 * n_disc / n_total, 4),
+                "ari": round(adjusted_rand_index(a, b), 6),
+                "nmi": round(normalized_mutual_info(a, b), 6),
+                "cohens_kappa": round(cohens_kappa_binary(a, b), 6),
+                "cell_a1_b1": n_11,
+                "cell_a1_b2": n_12,
+                "cell_a2_b1": n_21,
+                "cell_a2_b2": n_22,
+            }
+        )
+
+    df_baseline_comp = pd.DataFrame(comp_rows)
+    df_baseline_comp.to_csv(tables_dir / "baseline_partition_comparison.csv", index=False)
+
+    matched_meta = {
+        "low_agl_cluster": low_agl_cluster,
+        "high_agl_cluster": high_agl_cluster,
+        "target_low_size": target_low_size,
+        "target_high_size": target_high_size,
+        "cutpoint_tau": cutpoint_tau,
+        "n_tied_at_tau": n_tied_at_tau,
+        "selected_rule": selected_rule,
+        "c1_matched_n": c1_matched_n,
+        "c2_matched_n": c2_matched_n,
+        "selected_imbalance": selected_imbalance,
+        "ari": round(ari_matched, 6),
+        "nmi": round(nmi_matched, 6),
+        "concordant": n_agree_matched,
+        "discordant": n_disc_matched,
+        "agreement_pct": round(100.0 * n_agree_matched / n_total, 4),
+    }
+    return df, df_cutpoint, df_baseline_comp, matched_meta
+
+
+# ---------------------------------------------------------------------------
+# Task 3: Separated Concordant / Discordant Profiling & Threshold Distance
 # ---------------------------------------------------------------------------
 
 
 def _summarize_cohort_slice(sub: pd.DataFrame, group_name: str, total_cohort_n: int) -> dict[str, Any]:
-    """Compute comprehensive descriptive statistics for a subset of schools."""
+    """
+    Compute comprehensive descriptive statistics for a subset of schools:
+    - School count, cohort %, Hellinger Cluster 1 & 2 membership
+    - School-weighted means, SDs, medians, Q25, Q75, and zero prevalence for all 5 bands
+    - School size (`n_test_takers`) mean, SD, median, Q25, Q75, min, max, and <30 share
+    - Learner-weighted pooled 5-band composition
+    - Normalized 4-band non-AGL subcomposition (means, SDs, medians, Q25, Q75) where denominator > 0
+    """
     n = int(len(sub))
+    nt = sub["n_test_takers"].to_numpy(dtype=np.float64)
+    total_learners = float(np.sum(nt)) if n > 0 else 0.0
+
     row: dict[str, Any] = {
         "cohort_group": group_name,
         "n_schools": n,
         "pct_of_total_cohort": round(100.0 * n / total_cohort_n, 4) if total_cohort_n > 0 else np.nan,
+        "total_learners": int(total_learners),
         "hellinger_c1_count": int((sub["cluster_k2_canonical"] == 1).sum()),
         "hellinger_c1_pct": round(100.0 * (sub["cluster_k2_canonical"] == 1).mean(), 4) if n > 0 else np.nan,
         "hellinger_c2_count": int((sub["cluster_k2_canonical"] == 2).sum()),
         "hellinger_c2_pct": round(100.0 * (sub["cluster_k2_canonical"] == 2).mean(), 4) if n > 0 else np.nan,
+        "n_test_takers_mean": round(float(np.mean(nt)), 4) if n > 0 else np.nan,
+        "n_test_takers_sd": round(float(np.std(nt, ddof=1)), 4) if n > 1 else np.nan,
+        "n_test_takers_median": round(float(np.median(nt)), 4) if n > 0 else np.nan,
+        "n_test_takers_q25": round(float(np.quantile(nt, 0.25)), 4) if n > 0 else np.nan,
+        "n_test_takers_q75": round(float(np.quantile(nt, 0.75)), 4) if n > 0 else np.nan,
+        "n_test_takers_min": int(np.min(nt)) if n > 0 else np.nan,
+        "n_test_takers_max": int(np.max(nt)) if n > 0 else np.nan,
+        "small_school_lt30_count": int(np.sum(nt < 30)) if n > 0 else 0,
+        "small_school_lt30_pct": round(100.0 * float(np.mean(nt < 30)), 4) if n > 0 else np.nan,
     }
-
-    nt = sub["n_test_takers"].to_numpy(dtype=np.float64)
-    row["n_test_takers_mean"] = round(float(np.mean(nt)), 4)
-    row["n_test_takers_sd"] = round(float(np.std(nt, ddof=1)), 4) if n > 1 else np.nan
-    row["n_test_takers_median"] = round(float(np.median(nt)), 4)
-    row["n_test_takers_q25"] = round(float(np.quantile(nt, 0.25)), 4)
-    row["n_test_takers_q75"] = round(float(np.quantile(nt, 0.75)), 4)
-    row["n_test_takers_min"] = int(np.min(nt))
-    row["n_test_takers_max"] = int(np.max(nt))
-    row["small_school_lt30_count"] = int(np.sum(nt < 30))
-    row["small_school_lt30_pct"] = round(100.0 * float(np.mean(nt < 30)), 4)
 
     zero_matrix = np.zeros((n, len(BAND_COLS)), dtype=bool)
     for idx, col in enumerate(BAND_COLS):
@@ -814,85 +1102,61 @@ def _summarize_cohort_slice(sub: pd.DataFrame, group_name: str, total_cohort_n: 
         is_zero = vals <= 1e-12
         zero_matrix[:, idx] = is_zero
 
-        row[f"{key}_mean"] = round(float(np.mean(vals)), 6)
+        row[f"{key}_mean"] = round(float(np.mean(vals)), 6) if n > 0 else np.nan
         row[f"{key}_sd"] = round(float(np.std(vals, ddof=1)), 6) if n > 1 else np.nan
-        row[f"{key}_median"] = round(float(np.median(vals)), 6)
-        row[f"{key}_q25"] = round(float(np.quantile(vals, 0.25)), 6)
-        row[f"{key}_q75"] = round(float(np.quantile(vals, 0.75)), 6)
+        row[f"{key}_median"] = round(float(np.median(vals)), 6) if n > 0 else np.nan
+        row[f"{key}_q25"] = round(float(np.quantile(vals, 0.25)), 6) if n > 0 else np.nan
+        row[f"{key}_q75"] = round(float(np.quantile(vals, 0.75)), 6) if n > 0 else np.nan
         row[f"{key}_zero_count"] = int(np.sum(is_zero))
-        row[f"{key}_zero_pct"] = round(100.0 * float(np.mean(is_zero)), 4)
+        row[f"{key}_zero_pct"] = round(100.0 * float(np.mean(is_zero)), 4) if n > 0 else np.nan
+        row[f"{key}_learner_weighted_mean"] = (
+            round(float(np.sum(nt * vals) / total_learners), 6) if total_learners > 0 else np.nan
+        )
 
-    zeros_per_school = zero_matrix.sum(axis=1)
-    row["mean_zero_bands_per_school"] = round(float(np.mean(zeros_per_school)), 4)
-    row["any_zero_band_pct"] = round(100.0 * float(np.mean(zeros_per_school > 0)), 4)
+    zeros_per_school = zero_matrix.sum(axis=1) if n > 0 else np.array([])
+    row["mean_zero_bands_per_school"] = round(float(np.mean(zeros_per_school)), 4) if n > 0 else np.nan
+    row["any_zero_band_pct"] = round(100.0 * float(np.mean(zeros_per_school > 0)), 4) if n > 0 else np.nan
+
+    # Normalized four-band non-AGL subcomposition restricted to positive non-AGL denominator
+    sub_valid_q = sub[~sub["is_agl_100_pct"]]
+    n_valid_q = int(len(sub_valid_q))
+    n_agl100 = int(sub["is_agl_100_pct"].sum())
+    row["n_valid_subcomp_schools"] = n_valid_q
+    row["n_agl_100_excluded_schools"] = n_agl100
+
+    for col in NON_AGL_BAND_COLS:
+        key = SHORT_BAND_KEYS[col]
+        q_col = f"q_{key}"
+        if n_valid_q > 0:
+            qv = sub_valid_q[q_col].to_numpy(dtype=np.float64)
+            row[f"q_{key}_mean"] = round(float(np.mean(qv)), 6)
+            row[f"q_{key}_sd"] = round(float(np.std(qv, ddof=1)), 6) if n_valid_q > 1 else np.nan
+            row[f"q_{key}_median"] = round(float(np.median(qv)), 6)
+            row[f"q_{key}_q25"] = round(float(np.quantile(qv, 0.25)), 6)
+            row[f"q_{key}_q75"] = round(float(np.quantile(qv, 0.75)), 6)
+        else:
+            row[f"q_{key}_mean"] = np.nan
+            row[f"q_{key}_sd"] = np.nan
+            row[f"q_{key}_median"] = np.nan
+            row[f"q_{key}_q25"] = np.nan
+            row[f"q_{key}_q75"] = np.nan
 
     return row
 
 
-def task2_analyze_discordant_schools(
-    df: pd.DataFrame,
-    tables_dir: Path,
-    logger: logging.Logger,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Analyze discordant vs concordant schools across all five bands, school size, and zero prevalence."""
-    logger.info("=== TASK 2: Analyzing discordant vs. concordant schools ===")
-
-    total_n = len(df)
-    df_disc = df[df["is_discordant"]].copy()
-    df_conc = df[~df["is_discordant"]].copy()
-
-    logger.info(
-        "Discordant cohort: n=%d (%.2f%%) | Concordant cohort: n=%d (%.2f%%)",
-        len(df_disc),
-        100.0 * len(df_disc) / total_n,
-        len(df_conc),
-        100.0 * len(df_conc) / total_n,
-    )
-
-    disc_slices = [
-        ("Discordant - All", df_disc),
-        ("Discordant - Hellinger Cluster 1", df_disc[df_disc["cluster_k2_canonical"] == 1]),
-        ("Discordant - Hellinger Cluster 2", df_disc[df_disc["cluster_k2_canonical"] == 2]),
-        (
-            "Discordant - Hellinger C1 / AGL-Baseline C2",
-            df_disc[(df_disc["cluster_k2_canonical"] == 1) & (df_disc["primary_agl_baseline_canonical"] == 2)],
-        ),
-        (
-            "Discordant - Hellinger C2 / AGL-Baseline C1",
-            df_disc[(df_disc["cluster_k2_canonical"] == 2) & (df_disc["primary_agl_baseline_canonical"] == 1)],
-        ),
-    ]
-    disc_rows = [_summarize_cohort_slice(sub, label, total_n) for label, sub in disc_slices if len(sub) > 0]
-    df_disc_profiles = pd.DataFrame(disc_rows)
-    df_disc_profiles.to_csv(tables_dir / "discordant_school_profiles.csv", index=False)
-
-    comp_slices = [
-        ("Full Retained Cohort", df),
-        ("Concordant Schools", df_conc),
-        ("Discordant Schools", df_disc),
-        ("Concordant - Hellinger Cluster 1", df_conc[df_conc["cluster_k2_canonical"] == 1]),
-        ("Discordant - Hellinger Cluster 1", df_disc[df_disc["cluster_k2_canonical"] == 1]),
-        ("Concordant - Hellinger Cluster 2", df_conc[df_conc["cluster_k2_canonical"] == 2]),
-        ("Discordant - Hellinger Cluster 2", df_disc[df_disc["cluster_k2_canonical"] == 2]),
-    ]
-    comp_rows = [_summarize_cohort_slice(sub, label, total_n) for label, sub in comp_slices if len(sub) > 0]
-    df_conc_vs_disc = pd.DataFrame(comp_rows)
-
+def _build_descriptive_diff_row(df_disc: pd.DataFrame, df_conc: pd.DataFrame, total_n: int) -> dict[str, Any]:
+    """Construct a clean descriptive difference row (Discordant minus Concordant) without overloading quartile fields."""
     diff_row: dict[str, Any] = {
         "cohort_group": "Descriptive Difference (Discordant minus Concordant)",
         "n_schools": int(len(df_disc) - len(df_conc)),
         "pct_of_total_cohort": round(100.0 * (len(df_disc) - len(df_conc)) / total_n, 4),
+        "n_test_takers_mean": round(float(df_disc["n_test_takers"].mean() - df_conc["n_test_takers"].mean()), 4),
+        "n_test_takers_median": round(float(df_disc["n_test_takers"].median() - df_conc["n_test_takers"].median()), 4),
     }
-    diff_row["n_test_takers_mean"] = round(
-        float(df_disc["n_test_takers"].mean() - df_conc["n_test_takers"].mean()), 4
-    )
-    diff_row["n_test_takers_median"] = round(
-        float(df_disc["n_test_takers"].median() - df_conc["n_test_takers"].median()), 4
-    )
     ks_nt = ks_2samp(df_disc["n_test_takers"], df_conc["n_test_takers"])
     mwu_nt = mannwhitneyu(df_disc["n_test_takers"], df_conc["n_test_takers"], alternative="two-sided")
-    diff_row["n_test_takers_q25"] = round(float(ks_nt.statistic), 4)
-    diff_row["n_test_takers_q75"] = round(float(mwu_nt.pvalue), 6)
+    diff_row["n_test_takers_ks_stat"] = round(float(ks_nt.statistic), 4)
+    diff_row["n_test_takers_mwu_pvalue"] = round(float(mwu_nt.pvalue), 6)
 
     for col in BAND_COLS:
         key = SHORT_BAND_KEYS[col]
@@ -903,15 +1167,281 @@ def task2_analyze_discordant_schools(
         diff_row[f"{key}_zero_pct"] = round(
             100.0 * float(np.mean(d_vals <= 1e-12) - np.mean(c_vals <= 1e-12)), 4
         )
+    return diff_row
 
-    df_conc_vs_disc = pd.concat([df_conc_vs_disc, pd.DataFrame([diff_row])], ignore_index=True)
-    df_conc_vs_disc.to_csv(tables_dir / "concordant_vs_discordant_profiles.csv", index=False)
 
-    return df_disc_profiles, df_conc_vs_disc
+def profile_single_baseline(
+    df: pd.DataFrame,
+    baseline_col: str,
+    baseline_label: str,
+    discordant_out_path: Path,
+    concordance_out_path: Path,
+    logger: logging.Logger,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Generate complete concordant vs. discordant descriptive profiles and directional
+    reclassification summaries for a single canonical baseline partition.
+    """
+    total_n = len(df)
+    is_disc = df[baseline_col] != df["cluster_k2_canonical"]
+    df_disc = df[is_disc].copy()
+    df_conc = df[~is_disc].copy()
+
+    logger.info(
+        "[%s] Concordant: n=%d (%.2f%%) | Discordant: n=%d (%.2f%%) | "
+        "Reclassified Hellinger C1->Baseline C2: n=%d | Hellinger C2->Baseline C1: n=%d",
+        baseline_label,
+        len(df_conc),
+        100.0 * len(df_conc) / total_n,
+        len(df_disc),
+        100.0 * len(df_disc) / total_n,
+        int(((df["cluster_k2_canonical"] == 1) & (df[baseline_col] == 2)).sum()),
+        int(((df["cluster_k2_canonical"] == 2) & (df[baseline_col] == 1)).sum()),
+    )
+
+    disc_slices = [
+        (f"{baseline_label} | Discordant - All", df_disc),
+        (f"{baseline_label} | Discordant - Hellinger Cluster 1", df_disc[df_disc["cluster_k2_canonical"] == 1]),
+        (f"{baseline_label} | Discordant - Hellinger Cluster 2", df_disc[df_disc["cluster_k2_canonical"] == 2]),
+        (
+            f"{baseline_label} | Reclassified: Hellinger C1 / Baseline C2",
+            df_disc[(df_disc["cluster_k2_canonical"] == 1) & (df_disc[baseline_col] == 2)],
+        ),
+        (
+            f"{baseline_label} | Reclassified: Hellinger C2 / Baseline C1",
+            df_disc[(df_disc["cluster_k2_canonical"] == 2) & (df_disc[baseline_col] == 1)],
+        ),
+    ]
+    disc_rows = [_summarize_cohort_slice(sub, label, total_n) for label, sub in disc_slices if len(sub) > 0]
+    df_disc_profiles = pd.DataFrame(disc_rows)
+    df_disc_profiles.to_csv(discordant_out_path, index=False)
+
+    comp_slices = [
+        ("Full Retained Cohort", df),
+        (f"{baseline_label} | Concordant - All", df_conc),
+        (f"{baseline_label} | Discordant - All", df_disc),
+        (f"{baseline_label} | Concordant - Hellinger Cluster 1", df_conc[df_conc["cluster_k2_canonical"] == 1]),
+        (f"{baseline_label} | Discordant - Hellinger Cluster 1", df_disc[df_disc["cluster_k2_canonical"] == 1]),
+        (f"{baseline_label} | Concordant - Hellinger Cluster 2", df_conc[df_conc["cluster_k2_canonical"] == 2]),
+        (f"{baseline_label} | Discordant - Hellinger Cluster 2", df_disc[df_disc["cluster_k2_canonical"] == 2]),
+    ]
+    comp_rows = [_summarize_cohort_slice(sub, label, total_n) for label, sub in comp_slices if len(sub) > 0]
+    df_comp_profiles = pd.DataFrame(comp_rows)
+    diff_row = _build_descriptive_diff_row(df_disc, df_conc, total_n)
+    df_comp_profiles = pd.concat([df_comp_profiles, pd.DataFrame([diff_row])], ignore_index=True)
+    df_comp_profiles.to_csv(concordance_out_path, index=False)
+
+    return df_disc_profiles, df_comp_profiles
+
+
+def analyze_threshold_distance(
+    df: pd.DataFrame,
+    matched_meta: dict[str, Any],
+    tables_dir: Path,
+    logger: logging.Logger,
+) -> pd.DataFrame:
+    """
+    Summarize `agl_threshold_distance = abs(AGL - tau)` separately for concordant
+    and discordant schools under Baseline B (Matched-Size AGL Threshold).
+    """
+    logger.info("=== TASK 3B: Summarizing AGL threshold-distance distributions ===")
+
+    tau = matched_meta["cutpoint_tau"]
+    df_conc = df[~df["discordant_matched_agl"]]
+    df_disc = df[df["discordant_matched_agl"]]
+
+    slices = [
+        ("Full Retained Cohort", df),
+        ("Matched-Threshold Concordant - All", df_conc),
+        ("Matched-Threshold Discordant - All", df_disc),
+        ("Matched-Threshold Concordant - Hellinger Cluster 1", df_conc[df_conc["cluster_k2_canonical"] == 1]),
+        ("Matched-Threshold Discordant - Hellinger Cluster 1", df_disc[df_disc["cluster_k2_canonical"] == 1]),
+        ("Matched-Threshold Concordant - Hellinger Cluster 2", df_conc[df_conc["cluster_k2_canonical"] == 2]),
+        ("Matched-Threshold Discordant - Hellinger Cluster 2", df_disc[df_disc["cluster_k2_canonical"] == 2]),
+        (
+            "Reclassified: Hellinger C1 / Matched-Threshold C2",
+            df_disc[(df_disc["cluster_k2_canonical"] == 1) & (df_disc["matched_agl_cluster_canonical"] == 2)],
+        ),
+        (
+            "Reclassified: Hellinger C2 / Matched-Threshold C1",
+            df_disc[(df_disc["cluster_k2_canonical"] == 2) & (df_disc["matched_agl_cluster_canonical"] == 1)],
+        ),
+    ]
+
+    rows: list[dict[str, Any]] = []
+    for label, sub in slices:
+        if len(sub) == 0:
+            continue
+        d = sub["agl_threshold_distance"].to_numpy(dtype=np.float64)
+        agl_v = sub[AGL_COL].to_numpy(dtype=np.float64)
+        rows.append(
+            {
+                "cohort_group": label,
+                "tau": round(tau, 16),
+                "n_schools": int(len(sub)),
+                "pct_of_cohort": round(100.0 * len(sub) / len(df), 4),
+                "agl_mean": round(float(np.mean(agl_v)), 6),
+                "agl_median": round(float(np.median(agl_v)), 6),
+                "dist_mean": round(float(np.mean(d)), 6),
+                "dist_sd": round(float(np.std(d, ddof=1)), 6) if len(d) > 1 else np.nan,
+                "dist_median": round(float(np.median(d)), 6),
+                "dist_p10": round(float(np.quantile(d, 0.10)), 6),
+                "dist_q25": round(float(np.quantile(d, 0.25)), 6),
+                "dist_q75": round(float(np.quantile(d, 0.75)), 6),
+                "dist_p90": round(float(np.quantile(d, 0.90)), 6),
+                "dist_min": round(float(np.min(d)), 6),
+                "dist_max": round(float(np.max(d)), 6),
+            }
+        )
+
+    df_dist = pd.DataFrame(rows)
+    df_dist.to_csv(tables_dir / "agl_threshold_distance_profiles.csv", index=False)
+    return df_dist
+
+
+def task3_profile_all_baselines(
+    df: pd.DataFrame,
+    matched_meta: dict[str, Any],
+    tables_dir: Path,
+    logger: logging.Logger,
+) -> dict[str, pd.DataFrame]:
+    """Run separated concordant/discordant descriptive profiling for all three AGL baselines."""
+    logger.info("=== TASK 3: Profiling concordant vs. discordant schools across all three baselines ===")
+
+    # 1. Legacy Raw AGL K-Means (preserves original filenames + explicit raw_agl filenames)
+    df_raw_disc, df_raw_conc = profile_single_baseline(
+        df=df,
+        baseline_col="agl_cluster_canonical",
+        baseline_label="Raw AGL K-Means",
+        discordant_out_path=tables_dir / "raw_agl_discordant_profiles.csv",
+        concordance_out_path=tables_dir / "raw_agl_concordance_profiles.csv",
+        logger=logger,
+    )
+    df_raw_disc.to_csv(tables_dir / "discordant_school_profiles.csv", index=False)
+    df_raw_conc.to_csv(tables_dir / "concordant_vs_discordant_profiles.csv", index=False)
+
+    # 2. Baseline A: Square-Root AGL K-Means
+    df_sqrt_disc, df_sqrt_conc = profile_single_baseline(
+        df=df,
+        baseline_col="sqrt_agl_cluster_canonical",
+        baseline_label="Square-Root AGL K-Means",
+        discordant_out_path=tables_dir / "sqrt_agl_discordant_profiles.csv",
+        concordance_out_path=tables_dir / "sqrt_agl_concordance_profiles.csv",
+        logger=logger,
+    )
+
+    # 3. Baseline B: Matched-Size AGL Threshold
+    df_matched_disc, df_matched_conc = profile_single_baseline(
+        df=df,
+        baseline_col="matched_agl_cluster_canonical",
+        baseline_label="Matched-Size AGL Threshold",
+        discordant_out_path=tables_dir / "matched_threshold_discordant_profiles.csv",
+        concordance_out_path=tables_dir / "matched_threshold_concordance_profiles.csv",
+        logger=logger,
+    )
+
+    df_dist = analyze_threshold_distance(
+        df=df,
+        matched_meta=matched_meta,
+        tables_dir=tables_dir,
+        logger=logger,
+    )
+
+    return {
+        "raw_disc": df_raw_disc,
+        "raw_conc": df_raw_conc,
+        "sqrt_disc": df_sqrt_disc,
+        "sqrt_conc": df_sqrt_conc,
+        "matched_disc": df_matched_disc,
+        "matched_conc": df_matched_conc,
+        "threshold_dist": df_dist,
+    }
 
 
 # ---------------------------------------------------------------------------
-# Task 3: Tie-Safe AGL Decile Analysis
+# Task 4: Cross-Baseline Four-Cell Discordance Comparison
+# ---------------------------------------------------------------------------
+
+
+def task4_cross_baseline_comparison(
+    df: pd.DataFrame,
+    tables_dir: Path,
+    logger: logging.Logger,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """
+    Construct the mutually exclusive four-cell cross-tabulation between
+    Square-Root AGL K-Means discordance and Matched-Size AGL Threshold discordance
+    across all 5,841 schools.
+    """
+    logger.info("=== TASK 4: Cross-baseline four-cell discordance comparison ===")
+
+    df = df.copy()
+    d_sqrt = df["discordant_sqrt_agl"]
+    d_match = df["discordant_matched_agl"]
+
+    conditions = [
+        (~d_sqrt) & (~d_match),
+        (d_sqrt) & (~d_match),
+        (~d_sqrt) & (d_match),
+        (d_sqrt) & (d_match),
+    ]
+    cell_labels = [
+        "1. Concordant with Both AGL Baselines",
+        "2. Discordant Only with Sqrt-AGL K-Means",
+        "3. Discordant Only with Matched-Size AGL Threshold",
+        "4. Discordant with Both AGL Baselines",
+    ]
+    cell_codes = [
+        "both_concordant",
+        "sqrt_only_discordant",
+        "matched_only_discordant",
+        "both_discordant",
+    ]
+
+    df["cross_baseline_group"] = np.select(conditions, cell_labels, default="UNASSIGNED")
+    df["cross_baseline_code"] = np.select(conditions, cell_codes, default="UNASSIGNED")
+
+    if (df["cross_baseline_code"] == "UNASSIGNED").any():
+        raise RuntimeError("Cross-baseline four-cell classification left unassigned rows.")
+
+    cell_counts = df["cross_baseline_group"].value_counts()
+    total_checked = int(cell_counts.sum())
+    if total_checked != EXPECTED_COHORT_SIZE:
+        raise RuntimeError(
+            f"Four-cell cross-baseline counts sum to {total_checked}, expected {EXPECTED_COHORT_SIZE}."
+        )
+
+    logger.info("Validated four-cell cross-baseline partition (sum=%d):", total_checked)
+    for lbl in cell_labels:
+        cnt = int(cell_counts.get(lbl, 0))
+        logger.info("  %s: n=%d (%.2f%%)", lbl, cnt, 100.0 * cnt / EXPECTED_COHORT_SIZE)
+
+    overall_rows: list[dict[str, Any]] = []
+    by_cluster_rows: list[dict[str, Any]] = []
+
+    for lbl in cell_labels:
+        sub = df[df["cross_baseline_group"] == lbl]
+        row = _summarize_cohort_slice(sub, lbl, EXPECTED_COHORT_SIZE)
+        overall_rows.append(row)
+
+        for c_id in (1, 2):
+            sub_c = sub[sub["cluster_k2_canonical"] == c_id]
+            if len(sub_c) > 0:
+                by_cluster_rows.append(
+                    _summarize_cohort_slice(sub_c, f"{lbl} | Hellinger Cluster {c_id}", EXPECTED_COHORT_SIZE)
+                )
+
+    df_four_cell = pd.DataFrame(overall_rows)
+    df_four_cell_by_cluster = pd.DataFrame(by_cluster_rows)
+
+    df_four_cell.to_csv(tables_dir / "cross_baseline_four_cell_profiles.csv", index=False)
+    df_four_cell_by_cluster.to_csv(tables_dir / "cross_baseline_four_cell_by_cluster.csv", index=False)
+
+    return df, df_four_cell, df_four_cell_by_cluster
+
+
+# ---------------------------------------------------------------------------
+# Task 5: Tie-Safe AGL Decile Analysis & Subcomposition Within Deciles
 # ---------------------------------------------------------------------------
 
 
@@ -962,13 +1492,16 @@ def assign_tie_safe_deciles(agl: pd.Series) -> tuple[pd.Series, list[dict[str, A
     return pd.Series(decile_labels, index=agl.index, name="agl_decile"), bin_meta
 
 
-def task3_agl_decile_analysis(
+def task5_agl_decile_analysis(
     df: pd.DataFrame,
     tables_dir: Path,
     logger: logging.Logger,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Divide schools into tie-safe AGL deciles and tabulate cluster membership, discordance, and 4-band profiles."""
-    logger.info("=== TASK 3: Tie-safe AGL decile analysis ===")
+    """
+    Divide schools into tie-safe AGL deciles and tabulate Hellinger cluster membership,
+    three-baseline discordance rates, and extreme-bin representation flags.
+    """
+    logger.info("=== TASK 5: Tie-safe AGL decile analysis ===")
 
     decile_series, bin_meta = assign_tie_safe_deciles(df[AGL_COL])
     df = df.copy()
@@ -992,8 +1525,18 @@ def task3_agl_decile_analysis(
 
         c1_n = int((sub["cluster_k2_canonical"] == 1).sum())
         c2_n = int((sub["cluster_k2_canonical"] == 2).sum())
-        disc_n = int(sub["is_discordant"].sum())
-        raw_disc_n = int((~sub["agree_raw_agl"]).sum())
+        min_cluster_n = min(c1_n, c2_n)
+
+        if min_cluster_n == 0:
+            rep_flag = "Single-cluster only (no within-decile comparison possible)"
+        elif min_cluster_n < 50:
+            rep_flag = f"Sparse minority cluster (min cluster n={min_cluster_n}; interpret with caution)"
+        else:
+            rep_flag = "Adequate two-cluster representation"
+
+        sqrt_disc_n = int(sub["discordant_sqrt_agl"].sum())
+        matched_disc_n = int(sub["discordant_matched_agl"].sum())
+        raw_disc_n = int(sub["discordant_raw_agl"].sum())
 
         agl_vals = sub[AGL_COL].to_numpy(dtype=np.float64)
 
@@ -1009,8 +1552,13 @@ def task3_agl_decile_analysis(
             "cluster_1_pct": round(100.0 * c1_n / n, 4),
             "cluster_2_count": c2_n,
             "cluster_2_pct": round(100.0 * c2_n / n, 4),
-            "discordant_count": disc_n,
-            "discordant_pct": round(100.0 * disc_n / n, 4),
+            "min_cluster_count": min_cluster_n,
+            "adequate_two_cluster_support": bool(min_cluster_n >= 50),
+            "representation_note": rep_flag,
+            "sqrt_agl_discordant_count": sqrt_disc_n,
+            "sqrt_agl_discordant_pct": round(100.0 * sqrt_disc_n / n, 4),
+            "matched_agl_discordant_count": matched_disc_n,
+            "matched_agl_discordant_pct": round(100.0 * matched_disc_n / n, 4),
             "raw_agl_discordant_count": raw_disc_n,
             "raw_agl_discordant_pct": round(100.0 * raw_disc_n / n, 4),
         }
@@ -1023,7 +1571,10 @@ def task3_agl_decile_analysis(
             "n_schools": n,
             "cluster_1_count": c1_n,
             "cluster_2_count": c2_n,
-            "discordant_pct": round(100.0 * disc_n / n, 4),
+            "representation_note": rep_flag,
+            "sqrt_agl_discordant_pct": round(100.0 * sqrt_disc_n / n, 4),
+            "matched_agl_discordant_pct": round(100.0 * matched_disc_n / n, 4),
+            "raw_agl_discordant_pct": round(100.0 * raw_disc_n / n, 4),
             "agl_mean": round(float(np.mean(agl_vals)), 6),
             "agl_median": round(float(np.median(agl_vals)), 6),
         }
@@ -1046,12 +1597,7 @@ def task3_agl_decile_analysis(
     return df, df_crosstab, df_compositions
 
 
-# ---------------------------------------------------------------------------
-# Task 4: Remaining Four-Band Subcomposition Within AGL Deciles
-# ---------------------------------------------------------------------------
-
-
-def task4_four_band_subcomposition(
+def task6_four_band_subcomposition(
     df: pd.DataFrame,
     df_crosstab: pd.DataFrame,
     tables_dir: Path,
@@ -1061,18 +1607,11 @@ def task4_four_band_subcomposition(
     """
     Compute normalized four-band subcompositions q_ij for schools with positive non-AGL sum,
     separating and reporting AGL=100% schools cleanly without dividing by zero.
-    Compare Hellinger Cluster 1 vs Cluster 2 within each AGL decile.
+    Compare Hellinger Cluster 1 vs Cluster 2 within each AGL decile with explicit sample-size flags.
     """
-    logger.info("=== TASK 4: Analyzing normalized four-band subcompositions within AGL deciles ===")
+    logger.info("=== TASK 6: Analyzing normalized four-band subcompositions within AGL deciles ===")
 
     df = df.copy()
-    non_agl_sum = df[NON_AGL_BAND_COLS].sum(axis=1)
-    total_five_sum = df[BAND_COLS].sum(axis=1)
-
-    df["non_agl_sum"] = non_agl_sum
-    df["five_band_sum"] = total_five_sum
-    df["is_agl_100_pct"] = non_agl_sum <= 1e-12
-
     n_agl_100 = int(df["is_agl_100_pct"].sum())
     n_valid_subcomp = int((~df["is_agl_100_pct"]).sum())
 
@@ -1083,8 +1622,8 @@ def task4_four_band_subcomposition(
         n_agl_100,
     )
 
-    max_closure_err = float(np.max(np.abs(total_five_sum - 1.0)))
-    n_closure_warn = int((np.abs(total_five_sum - 1.0) > 1e-4).sum())
+    max_closure_err = float(np.max(np.abs(df["five_band_sum"] - 1.0)))
+    n_closure_warn = int((np.abs(df["five_band_sum"] - 1.0) > 1e-4).sum())
     closure_audit = {
         "n_schools_total": int(len(df)),
         "max_abs_five_band_sum_deviation_from_1": max_closure_err,
@@ -1105,16 +1644,13 @@ def task4_four_band_subcomposition(
         "cluster_k2_canonical",
         "agl_cluster_canonical",
         "sqrt_agl_cluster_canonical",
-        "is_discordant",
+        "matched_agl_cluster_canonical",
+        "discordant_raw_agl",
+        "discordant_sqrt_agl",
+        "discordant_matched_agl",
         *BAND_COLS,
     ]
     df[df["is_agl_100_pct"]][agl_100_cols].to_csv(diag_dir / "agl_100_percent_schools.csv", index=False)
-
-    q_cols: list[str] = []
-    for col in NON_AGL_BAND_COLS:
-        q_col = f"q_{SHORT_BAND_KEYS[col]}"
-        q_cols.append(q_col)
-        df[q_col] = np.where(df["non_agl_sum"] > 1e-12, df[col] / df["non_agl_sum"], np.nan)
 
     subcomp_rows: list[dict[str, Any]] = []
     for _, d_meta in df_crosstab.iterrows():
@@ -1137,9 +1673,13 @@ def task4_four_band_subcomposition(
             "decile_id": d_id,
             "decile_order": int(d_meta["decile_order"]),
             "interval_notation": d_meta["interval_notation"],
+            "adequate_two_cluster_support": bool(d_meta["adequate_two_cluster_support"]),
+            "representation_note": d_meta["representation_note"],
             "n_total_in_decile": int(len(sub_all)),
             "n_valid_subcomp_total": int(len(sub_valid)),
             "n_agl_100_excluded_total": int(sub_all["is_agl_100_pct"].sum()),
+            "c1_total_in_decile": int(len(c1_all)),
+            "c2_total_in_decile": int(len(c2_all)),
             "c1_n_valid_subcomp": n_c1,
             "c1_n_agl_100_excluded": n_c1_agl100,
             "c2_n_valid_subcomp": n_c2,
@@ -1226,208 +1766,7 @@ def task4_four_band_subcomposition(
 
 
 # ---------------------------------------------------------------------------
-# Task 5: Matched-Size Single-Variable AGL Baseline & Partition Comparison
-# ---------------------------------------------------------------------------
-
-
-def task5_matched_size_agl_baseline(
-    df: pd.DataFrame,
-    tables_dir: Path,
-    logger: logging.Logger,
-) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, Any]]:
-    """
-    Create a matched-size univariate AGL quantile benchmark approximating authoritative
-    Hellinger cluster sizes (2,717 and 3,124) without breaking ties arbitrarily.
-    Compare against authoritative Hellinger K-Means, recorded Square-Root AGL K-Means,
-    and recorded Raw AGL K-Means.
-    """
-    logger.info("=== TASK 5: Matched-size univariate AGL threshold baseline ===")
-
-    df = df.copy()
-    n_total = len(df)
-    c1_agl_mean = float(df.loc[df["cluster_k2_canonical"] == 1, AGL_COL].mean())
-    c2_agl_mean = float(df.loc[df["cluster_k2_canonical"] == 2, AGL_COL].mean())
-
-    if c1_agl_mean <= c2_agl_mean:
-        low_agl_cluster = 1
-        high_agl_cluster = 2
-        target_low_size = EXPECTED_C1_SIZE
-        target_high_size = EXPECTED_C2_SIZE
-    else:
-        low_agl_cluster = 2
-        high_agl_cluster = 1
-        target_low_size = EXPECTED_C2_SIZE
-        target_high_size = EXPECTED_C1_SIZE
-
-    target_quantile_p = target_low_size / float(n_total)
-    agl_sorted = np.sort(df[AGL_COL].to_numpy(dtype=np.float64))
-    cutpoint_tau = float(agl_sorted[target_low_size - 1])
-    quantile_linear = float(np.quantile(agl_sorted, target_quantile_p, method="linear"))
-
-    n_tied_at_tau = int(np.sum(np.isclose(df[AGL_COL].to_numpy(), cutpoint_tau, atol=1e-12)))
-
-    is_low_le = df[AGL_COL].to_numpy() <= (cutpoint_tau + 1e-12)
-    n_low_le = int(np.sum(is_low_le))
-    n_high_le = n_total - n_low_le
-    imbalance_le = abs(n_low_le - target_low_size)
-
-    is_low_lt = df[AGL_COL].to_numpy() < (cutpoint_tau - 1e-12)
-    n_low_lt = int(np.sum(is_low_lt))
-    n_high_lt = n_total - n_low_lt
-    imbalance_lt = abs(n_low_lt - target_low_size)
-
-    if imbalance_le <= imbalance_lt:
-        selected_rule = "AGL <= cutpoint_tau assigned to lower-AGL cluster"
-        selected_is_low = is_low_le
-        selected_low_n = n_low_le
-        selected_high_n = n_high_le
-        selected_imbalance = imbalance_le
-    else:
-        selected_rule = "AGL < cutpoint_tau assigned to lower-AGL cluster"
-        selected_is_low = is_low_lt
-        selected_low_n = n_low_lt
-        selected_high_n = n_high_lt
-        selected_imbalance = imbalance_lt
-
-    df["matched_agl_cluster_canonical"] = np.where(selected_is_low, low_agl_cluster, high_agl_cluster).astype(int)
-
-    c1_matched_n = int((df["matched_agl_cluster_canonical"] == 1).sum())
-    c2_matched_n = int((df["matched_agl_cluster_canonical"] == 2).sum())
-
-    logger.info(
-        "Matched-size AGL cutpoint: lower-AGL cluster=Cluster %d (target n=%d, p=%.6f), "
-        "tau=%.6f (tied schools at tau=%d), selected rule='%s', realized sizes=(C1=%d, C2=%d), imbalance=%d",
-        low_agl_cluster,
-        target_low_size,
-        target_quantile_p,
-        cutpoint_tau,
-        n_tied_at_tau,
-        selected_rule,
-        c1_matched_n,
-        c2_matched_n,
-        selected_imbalance,
-    )
-
-    cutpoint_rows = [
-        {
-            "parameter": "lower_agl_canonical_cluster",
-            "value": f"Cluster {low_agl_cluster}",
-            "notes": f"Mean AGL: Cluster 1={c1_agl_mean:.6f}, Cluster 2={c2_agl_mean:.6f}",
-        },
-        {
-            "parameter": "target_cluster_1_size",
-            "value": str(EXPECTED_C1_SIZE),
-            "notes": f"{100.0 * EXPECTED_C1_SIZE / n_total:.4f}% of {n_total} schools",
-        },
-        {
-            "parameter": "target_cluster_2_size",
-            "value": str(EXPECTED_C2_SIZE),
-            "notes": f"{100.0 * EXPECTED_C2_SIZE / n_total:.4f}% of {n_total} schools",
-        },
-        {
-            "parameter": "target_quantile_proportion_for_lower_agl_cluster",
-            "value": f"{target_quantile_p:.6f}",
-            "notes": f"target_low_size ({target_low_size}) / {n_total}",
-        },
-        {
-            "parameter": "agl_threshold_cutpoint_tau",
-            "value": f"{cutpoint_tau:.6f}",
-            "notes": f"Linear interpolated quantile={quantile_linear:.6f}",
-        },
-        {
-            "parameter": "tied_schools_at_cutpoint_tau",
-            "value": str(n_tied_at_tau),
-            "notes": "All tied schools kept on the same side; no arbitrary tie-breaking",
-        },
-        {
-            "parameter": "candidate_rule_le_sizes_and_imbalance",
-            "value": f"low={n_low_le}, high={n_high_le}, abs_imbalance={imbalance_le}",
-            "notes": "AGL <= tau assigned to lower-AGL cluster",
-        },
-        {
-            "parameter": "candidate_rule_lt_sizes_and_imbalance",
-            "value": f"low={n_low_lt}, high={n_high_lt}, abs_imbalance={imbalance_lt}",
-            "notes": "AGL < tau assigned to lower-AGL cluster",
-        },
-        {
-            "parameter": "selected_tie_retaining_rule",
-            "value": selected_rule,
-            "notes": f"Realized sizes: Cluster 1={c1_matched_n}, Cluster 2={c2_matched_n} (imbalance={selected_imbalance} schools)",
-        },
-    ]
-    df_cutpoint = pd.DataFrame(cutpoint_rows)
-    df_cutpoint.to_csv(tables_dir / "matched_size_agl_cutpoint.csv", index=False)
-
-    partitions = {
-        "Five-Band Hellinger K-Means (Authoritative)": df["cluster_k2_canonical"].to_numpy(),
-        "Square-Root AGL K-Means (Recorded Exp01)": df["sqrt_agl_cluster_canonical"].to_numpy(),
-        "Raw AGL K-Means (Recorded Exp01)": df["agl_cluster_canonical"].to_numpy(),
-        "Matched-Size AGL Threshold Baseline": df["matched_agl_cluster_canonical"].to_numpy(),
-    }
-
-    pairs = [
-        ("Five-Band Hellinger K-Means (Authoritative)", "Square-Root AGL K-Means (Recorded Exp01)"),
-        ("Five-Band Hellinger K-Means (Authoritative)", "Raw AGL K-Means (Recorded Exp01)"),
-        ("Five-Band Hellinger K-Means (Authoritative)", "Matched-Size AGL Threshold Baseline"),
-        ("Square-Root AGL K-Means (Recorded Exp01)", "Matched-Size AGL Threshold Baseline"),
-        ("Raw AGL K-Means (Recorded Exp01)", "Matched-Size AGL Threshold Baseline"),
-        ("Square-Root AGL K-Means (Recorded Exp01)", "Raw AGL K-Means (Recorded Exp01)"),
-    ]
-
-    comp_rows: list[dict[str, Any]] = []
-    for name_a, name_b in pairs:
-        a = partitions[name_a]
-        b = partitions[name_b]
-        n_agree = int(np.sum(a == b))
-        n_disc = int(np.sum(a != b))
-        n_11 = int(np.sum((a == 1) & (b == 1)))
-        n_12 = int(np.sum((a == 1) & (b == 2)))
-        n_21 = int(np.sum((a == 2) & (b == 1)))
-        n_22 = int(np.sum((a == 2) & (b == 2)))
-
-        comp_rows.append(
-            {
-                "partition_a": name_a,
-                "partition_b": name_b,
-                "a_cluster_1_n": int(np.sum(a == 1)),
-                "a_cluster_2_n": int(np.sum(a == 2)),
-                "b_cluster_1_n": int(np.sum(b == 1)),
-                "b_cluster_2_n": int(np.sum(b == 2)),
-                "b_abs_size_imbalance_vs_a": int(abs(np.sum(b == 1) - np.sum(a == 1))),
-                "aligned_concordant_n": n_agree,
-                "aligned_agreement_pct": round(100.0 * n_agree / n_total, 4),
-                "aligned_discordant_n": n_disc,
-                "aligned_discordant_pct": round(100.0 * n_disc / n_total, 4),
-                "ari": round(adjusted_rand_index(a, b), 6),
-                "nmi": round(normalized_mutual_info(a, b), 6),
-                "cohens_kappa": round(cohens_kappa_binary(a, b), 6),
-                "cell_a1_b1": n_11,
-                "cell_a1_b2": n_12,
-                "cell_a2_b1": n_21,
-                "cell_a2_b2": n_22,
-            }
-        )
-
-    df_baseline_comp = pd.DataFrame(comp_rows)
-    df_baseline_comp.to_csv(tables_dir / "baseline_partition_comparison.csv", index=False)
-
-    matched_meta = {
-        "low_agl_cluster": low_agl_cluster,
-        "high_agl_cluster": high_agl_cluster,
-        "target_low_size": target_low_size,
-        "target_high_size": target_high_size,
-        "cutpoint_tau": cutpoint_tau,
-        "n_tied_at_tau": n_tied_at_tau,
-        "selected_rule": selected_rule,
-        "c1_matched_n": c1_matched_n,
-        "c2_matched_n": c2_matched_n,
-        "selected_imbalance": selected_imbalance,
-    }
-    return df, df_cutpoint, df_baseline_comp, matched_meta
-
-
-# ---------------------------------------------------------------------------
-# Task 6: Publication-Quality Visualizations
+# Task 7: Publication-Quality Visualizations
 # ---------------------------------------------------------------------------
 
 
@@ -1454,34 +1793,39 @@ def configure_plot_style() -> None:
     )
 
 
-def task6_generate_visualizations(
+def task7_generate_visualizations(
     df: pd.DataFrame,
     df_crosstab: pd.DataFrame,
     df_subcomp: pd.DataFrame,
-    df_baseline_comp: pd.DataFrame,
+    df_four_cell: pd.DataFrame,
     matched_meta: dict[str, Any],
     figures_dir: Path,
     logger: logging.Logger,
 ) -> list[str]:
-    """Generate all five required descriptive figures and save to figures/."""
-    logger.info("=== TASK 6: Generating publication figures ===")
+    """Generate all required descriptive figures and save to figures/."""
+    logger.info("=== TASK 7: Generating publication figures ===")
     configure_plot_style()
 
     c1_color = "#1f618d"
     c2_color = "#d35400"
-    disc_color = "#8e44ad"
+    sqrt_color = "#8e44ad"
+    matched_color = "#117864"
+    raw_color = "#5d6d7e"
     conc_color = "#2e86c1"
-    band_palette = ["#922b21", "#d35400", "#d4ac0d", "#2874a6"]
+    band_palette = ["#922b21", "#d35400", "#d4ac0d", "#2874a6", "#1e8449"]
 
     generated_files: list[str] = []
 
     # ------------------------------------------------------------------
-    # Figure 1: AGL decile versus Hellinger cluster membership & discordance
+    # Figure 1: AGL decile versus Hellinger cluster membership & 3-baseline discordance
     # ------------------------------------------------------------------
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11.5, 7.6), sharex=True, gridspec_kw={"height_ratios": [1.35, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12.0, 7.8), sharex=True, gridspec_kw={"height_ratios": [1.35, 1.05]})
 
     x = np.arange(len(df_crosstab))
-    labels = [f"{r['decile_id']}\n(n={int(r['n_schools'])})" for _, r in df_crosstab.iterrows()]
+    labels = [
+        f"{r['decile_id']}\n(n={int(r['n_schools'])})\n[C1:{int(r['cluster_1_count'])}/C2:{int(r['cluster_2_count'])}]"
+        for _, r in df_crosstab.iterrows()
+    ]
     c1_pct = df_crosstab["cluster_1_pct"].to_numpy()
     c2_pct = df_crosstab["cluster_2_pct"].to_numpy()
 
@@ -1496,54 +1840,74 @@ def task6_generate_visualizations(
     )
     for i, (p1, p2) in enumerate(zip(c1_pct, c2_pct)):
         if p1 >= 8.0:
-            ax1.text(i, p1 / 2.0, f"{p1:.1f}%", ha="center", va="center", color="white", fontweight="bold", fontsize=8.5)
+            ax1.text(i, p1 / 2.0, f"{p1:.1f}%", ha="center", va="center", color="white", fontweight="bold", fontsize=8.3)
         if p2 >= 8.0:
             ax1.text(
-                i, p1 + p2 / 2.0, f"{p2:.1f}%", ha="center", va="center", color="white", fontweight="bold", fontsize=8.5
+                i, p1 + p2 / 2.0, f"{p2:.1f}%", ha="center", va="center", color="white", fontweight="bold", fontsize=8.3
             )
 
     ax1.set_ylabel("Within-Decile Cluster Share (%)")
-    ax1.set_ylim(0, 105)
-    ax1.set_title("AGL Decile Composition by Authoritative Hellinger Cluster & Disagreement Rate (N = 5,841)")
+    ax1.set_ylim(0, 106)
+    ax1.set_title("AGL Decile Composition by Hellinger Cluster & Disagreement Across All Three Baselines (N = 5,841)")
     ax1.legend(loc="upper right", frameon=True)
 
-    disc_pct = df_crosstab["discordant_pct"].to_numpy()
+    sqrt_disc_pct = df_crosstab["sqrt_agl_discordant_pct"].to_numpy()
+    matched_disc_pct = df_crosstab["matched_agl_discordant_pct"].to_numpy()
     raw_disc_pct = df_crosstab["raw_agl_discordant_pct"].to_numpy()
 
     ax2.plot(
         x,
-        disc_pct,
+        sqrt_disc_pct,
         marker="o",
-        linewidth=2.3,
-        color=disc_color,
-        label="Discordant vs. Sqrt-AGL K-Means (%)",
+        linewidth=2.2,
+        color=sqrt_color,
+        label="Baseline A: Discordant vs. Sqrt-AGL K-Means (%)",
+    )
+    ax2.plot(
+        x,
+        matched_disc_pct,
+        marker="^",
+        linewidth=2.2,
+        color=matched_color,
+        label="Baseline B: Discordant vs. Matched-Size Threshold (%)",
     )
     ax2.plot(
         x,
         raw_disc_pct,
         marker="s",
-        linewidth=1.8,
+        linewidth=1.7,
         linestyle="--",
-        color="#5d6d7e",
-        label="Discordant vs. Raw-AGL K-Means (%)",
+        color=raw_color,
+        label="Legacy Ref: Discordant vs. Raw-AGL K-Means (%)",
     )
-    for i, (dp, dn) in enumerate(zip(disc_pct, df_crosstab["discordant_count"].to_numpy())):
+    for i, (sp, mp) in enumerate(zip(sqrt_disc_pct, matched_disc_pct)):
         ax2.annotate(
-            f"{dp:.1f}%\n({int(dn)})",
-            (i, dp),
+            f"{sp:.1f}%",
+            (i, sp),
             textcoords="offset points",
-            xytext=(0, 8),
+            xytext=(0, 7),
             ha="center",
-            fontsize=8,
-            color=disc_color,
+            fontsize=7.5,
+            color=sqrt_color,
             fontweight="bold",
         )
+        if abs(mp - sp) > 3.0:
+            ax2.annotate(
+                f"{mp:.1f}%",
+                (i, mp),
+                textcoords="offset points",
+                xytext=(0, -12),
+                ha="center",
+                fontsize=7.5,
+                color=matched_color,
+            )
 
     ax2.set_ylabel("Within-Decile Disagreement (%)")
-    ax2.set_ylim(0, max(float(np.max(raw_disc_pct)), float(np.max(disc_pct))) * 1.25 + 5.0)
+    max_y2 = max(float(np.max(raw_disc_pct)), float(np.max(sqrt_disc_pct)), float(np.max(matched_disc_pct)))
+    ax2.set_ylim(0, max_y2 * 1.22 + 5.0)
     ax2.set_xticks(x)
-    ax2.set_xticklabels(labels)
-    ax2.set_xlabel("Tie-Safe At Grade Level (AGL) Decile Bin")
+    ax2.set_xticklabels(labels, fontsize=8)
+    ax2.set_xlabel("Tie-Safe At Grade Level (AGL) Decile Bin (Note: D1, D8, D9 have sparse minority-cluster counts)")
     ax2.legend(loc="upper right", frameon=True)
 
     fig.tight_layout()
@@ -1553,94 +1917,86 @@ def task6_generate_visualizations(
     generated_files.append(f1_name)
 
     # ------------------------------------------------------------------
-    # Figure 2: Discordant versus concordant school profiles across all five bands
+    # Figure 2: Discordant vs. Concordant Five-Band Profiles (Baseline A & Baseline B)
     # ------------------------------------------------------------------
-    fig, (ax_left, ax_right) = plt.subplots(1, 2, figsize=(13.0, 5.6), gridspec_kw={"width_ratios": [1.3, 1.0]})
-
-    df_conc = df[~df["is_discordant"]]
-    df_disc = df[df["is_discordant"]]
-
+    fig, axes = plt.subplots(2, 2, figsize=(13.5, 9.6), gridspec_kw={"width_ratios": [1.35, 1.0]})
     bx = np.arange(len(BAND_COLS))
     band_labels = [BAND_DISPLAY_NAMES[c].replace(" ", "\n") for c in BAND_COLS]
-
-    conc_means = [df_conc[c].mean() * 100.0 for c in BAND_COLS]
-    disc_means = [df_disc[c].mean() * 100.0 for c in BAND_COLS]
-    conc_q25 = [np.quantile(df_conc[c], 0.25) * 100.0 for c in BAND_COLS]
-    conc_q75 = [np.quantile(df_conc[c], 0.75) * 100.0 for c in BAND_COLS]
-    disc_q25 = [np.quantile(df_disc[c], 0.25) * 100.0 for c in BAND_COLS]
-    disc_q75 = [np.quantile(df_disc[c], 0.75) * 100.0 for c in BAND_COLS]
-
     w = 0.36
-    bars_c = ax_left.bar(
-        bx - w / 2,
-        conc_means,
-        width=w,
-        color=conc_color,
-        alpha=0.88,
-        label=f"Concordant (n={len(df_conc):,})",
-    )
-    bars_d = ax_left.bar(
-        bx + w / 2,
-        disc_means,
-        width=w,
-        color=disc_color,
-        alpha=0.88,
-        label=f"Discordant (n={len(df_disc):,})",
-    )
 
-    conc_meds = [np.median(df_conc[c]) * 100.0 for c in BAND_COLS]
-    disc_meds = [np.median(df_disc[c]) * 100.0 for c in BAND_COLS]
-    ax_left.errorbar(
-        bx - w / 2,
-        conc_meds,
-        yerr=[np.array(conc_meds) - np.array(conc_q25), np.array(conc_q75) - np.array(conc_meds)],
-        fmt="D",
-        color="#111111",
-        markersize=4.5,
-        capsize=3.5,
-        linewidth=1.2,
-        label="Median & IQR (Q25–Q75)",
-    )
-    ax_left.errorbar(
-        bx + w / 2,
-        disc_meds,
-        yerr=[np.array(disc_meds) - np.array(disc_q25), np.array(disc_q75) - np.array(disc_meds)],
-        fmt="D",
-        color="#111111",
-        markersize=4.5,
-        capsize=3.5,
-        linewidth=1.2,
-    )
+    panel_specs = [
+        ("Baseline A: Square-Root AGL K-Means", "discordant_sqrt_agl", sqrt_color, axes[0, 0], axes[0, 1]),
+        ("Baseline B: Matched-Size AGL Threshold", "discordant_matched_agl", matched_color, axes[1, 0], axes[1, 1]),
+    ]
 
-    for b_rect in bars_c:
-        h = b_rect.get_height()
-        ax_left.text(b_rect.get_x() + b_rect.get_width() / 2, h + 1.0, f"{h:.1f}%", ha="center", va="bottom", fontsize=8)
-    for b_rect in bars_d:
-        h = b_rect.get_height()
-        ax_left.text(b_rect.get_x() + b_rect.get_width() / 2, h + 1.0, f"{h:.1f}%", ha="center", va="bottom", fontsize=8)
+    for b_title, disc_col, d_col_hex, ax_l, ax_r in panel_specs:
+        df_c = df[~df[disc_col]]
+        df_d = df[df[disc_col]]
 
-    ax_left.set_xticks(bx)
-    ax_left.set_xticklabels(band_labels)
-    ax_left.set_ylabel("Mean School Proficiency Share (%)\n[Diamonds = Median, Whiskers = IQR]")
-    ax_left.set_ylim(0, max(max(conc_q75), max(disc_q75), max(conc_means), max(disc_means)) * 1.18 + 5.0)
-    ax_left.set_title("Five-Band Composition: Concordant vs. Discordant")
-    ax_left.legend(loc="upper left", frameon=True)
+        c_means = [df_c[c].mean() * 100.0 for c in BAND_COLS]
+        d_means = [df_d[c].mean() * 100.0 for c in BAND_COLS]
+        c_meds = [np.median(df_c[c]) * 100.0 for c in BAND_COLS]
+        d_meds = [np.median(df_d[c]) * 100.0 for c in BAND_COLS]
+        c_q25 = [np.quantile(df_c[c], 0.25) * 100.0 for c in BAND_COLS]
+        c_q75 = [np.quantile(df_c[c], 0.75) * 100.0 for c in BAND_COLS]
+        d_q25 = [np.quantile(df_d[c], 0.25) * 100.0 for c in BAND_COLS]
+        d_q75 = [np.quantile(df_d[c], 0.75) * 100.0 for c in BAND_COLS]
 
-    conc_zeros = [(df_conc[c] <= 1e-12).mean() * 100.0 for c in BAND_COLS]
-    disc_zeros = [(df_disc[c] <= 1e-12).mean() * 100.0 for c in BAND_COLS]
+        bars_c = ax_l.bar(
+            bx - w / 2, c_means, width=w, color=conc_color, alpha=0.88, label=f"Concordant (n={len(df_c):,})"
+        )
+        bars_d = ax_l.bar(
+            bx + w / 2, d_means, width=w, color=d_col_hex, alpha=0.88, label=f"Discordant (n={len(df_d):,})"
+        )
+        ax_l.errorbar(
+            bx - w / 2,
+            c_meds,
+            yerr=[np.array(c_meds) - np.array(c_q25), np.array(c_q75) - np.array(c_meds)],
+            fmt="D",
+            color="#111111",
+            markersize=4.0,
+            capsize=3.0,
+            linewidth=1.1,
+            label="Median & IQR",
+        )
+        ax_l.errorbar(
+            bx + w / 2,
+            d_meds,
+            yerr=[np.array(d_meds) - np.array(d_q25), np.array(d_q75) - np.array(d_meds)],
+            fmt="D",
+            color="#111111",
+            markersize=4.0,
+            capsize=3.0,
+            linewidth=1.1,
+        )
+        for rect in bars_c:
+            h = rect.get_height()
+            ax_l.text(rect.get_x() + rect.get_width() / 2, h + 0.8, f"{h:.1f}%", ha="center", va="bottom", fontsize=7.5)
+        for rect in bars_d:
+            h = rect.get_height()
+            ax_l.text(rect.get_x() + rect.get_width() / 2, h + 0.8, f"{h:.1f}%", ha="center", va="bottom", fontsize=7.5)
 
-    ax_right.barh(bx - w / 2, conc_zeros, height=w, color=conc_color, alpha=0.88, label="Concordant")
-    ax_right.barh(bx + w / 2, disc_zeros, height=w, color=disc_color, alpha=0.88, label="Discordant")
-    for idx_z, (cz, dz) in enumerate(zip(conc_zeros, disc_zeros)):
-        ax_right.text(cz + 0.8, idx_z - w / 2, f"{cz:.1f}%", va="center", fontsize=8)
-        ax_right.text(dz + 0.8, idx_z + w / 2, f"{dz:.1f}%", va="center", fontsize=8)
+        ax_l.set_xticks(bx)
+        ax_l.set_xticklabels(band_labels)
+        ax_l.set_ylabel("School Proficiency Share (%)")
+        ax_l.set_ylim(0, max(max(c_q75), max(d_q75), max(c_means), max(d_means)) * 1.18 + 5.0)
+        ax_l.set_title(f"{b_title}: Five-Band Mean & Median/IQR")
+        ax_l.legend(loc="upper left", frameon=True, fontsize=8)
 
-    ax_right.set_yticks(bx)
-    ax_right.set_yticklabels([BAND_DISPLAY_NAMES[c] for c in BAND_COLS])
-    ax_right.invert_yaxis()
-    ax_right.set_xlabel("Schools with Exact Zero Share (%)")
-    ax_right.set_xlim(0, max(max(conc_zeros), max(disc_zeros)) * 1.2 + 5.0)
-    ax_right.set_title("Component Zero Prevalence (%)")
+        c_zeros = [(df_c[c] <= 1e-12).mean() * 100.0 for c in BAND_COLS]
+        d_zeros = [(df_d[c] <= 1e-12).mean() * 100.0 for c in BAND_COLS]
+        ax_r.barh(bx - w / 2, c_zeros, height=w, color=conc_color, alpha=0.88, label="Concordant")
+        ax_r.barh(bx + w / 2, d_zeros, height=w, color=d_col_hex, alpha=0.88, label="Discordant")
+        for idx_z, (cz, dz) in enumerate(zip(c_zeros, d_zeros)):
+            ax_r.text(cz + 0.7, idx_z - w / 2, f"{cz:.1f}%", va="center", fontsize=7.5)
+            ax_r.text(dz + 0.7, idx_z + w / 2, f"{dz:.1f}%", va="center", fontsize=7.5)
+
+        ax_r.set_yticks(bx)
+        ax_r.set_yticklabels([BAND_DISPLAY_NAMES[c] for c in BAND_COLS])
+        ax_r.invert_yaxis()
+        ax_r.set_xlabel("Schools with Exact Zero Share (%)")
+        ax_r.set_xlim(0, max(max(c_zeros), max(d_zeros)) * 1.22 + 5.0)
+        ax_r.set_title(f"{b_title}: Zero Prevalence (%)")
 
     fig.tight_layout()
     f2_name = "fig02_discordant_vs_concordant_profiles.png"
@@ -1740,9 +2096,9 @@ def task6_generate_visualizations(
     fig, axes = plt.subplots(1, 3, figsize=(14.0, 4.7))
 
     baseline_specs = [
-        ("Square-Root AGL K-Means\n(Recorded Exp01)", "sqrt_agl_cluster_canonical"),
-        ("Raw AGL K-Means\n(Recorded Exp01)", "agl_cluster_canonical"),
-        ("Matched-Size AGL Threshold\n(Univariate Quantile)", "matched_agl_cluster_canonical"),
+        ("Baseline A: Sqrt-AGL K-Means\n(Recorded Exp01)", "sqrt_agl_cluster_canonical"),
+        ("Baseline B: Matched-Size Threshold\n(Univariate Quantile)", "matched_agl_cluster_canonical"),
+        ("Legacy Ref: Raw-AGL K-Means\n(Recorded Exp01)", "agl_cluster_canonical"),
     ]
 
     ref = df["cluster_k2_canonical"].to_numpy()
@@ -1835,7 +2191,7 @@ def task6_generate_visualizations(
     implied_sqrt_boundary = 0.5 * (sqrt_c1_max + sqrt_c2_min)
     ax.axvline(
         implied_sqrt_boundary,
-        color=disc_color,
+        color=sqrt_color,
         linestyle="--",
         linewidth=2.0,
         label=f"Implied Sqrt-AGL K-Means Boundary = {implied_sqrt_boundary:.4f}",
@@ -1852,6 +2208,132 @@ def task6_generate_visualizations(
     plt.close(fig)
     generated_files.append(f5_name)
 
+    # ------------------------------------------------------------------
+    # Figure 6: Cross-baseline four-cell group sizes & 5-band profiles
+    # ------------------------------------------------------------------
+    fig, (ax_c1, ax_c2) = plt.subplots(1, 2, figsize=(13.5, 5.4), gridspec_kw={"width_ratios": [1.0, 1.45]})
+
+    cell_short_labels = [
+        f"Both Concordant\n(n={int(df_four_cell.iloc[0]['n_schools']):,})",
+        f"Sqrt-AGL Only\nDiscordant\n(n={int(df_four_cell.iloc[1]['n_schools']):,})",
+        f"Matched-Thresh Only\nDiscordant\n(n={int(df_four_cell.iloc[2]['n_schools']):,})",
+        f"Both Discordant\n(n={int(df_four_cell.iloc[3]['n_schools']):,})",
+    ]
+    fx = np.arange(len(df_four_cell))
+    c1_counts = df_four_cell["hellinger_c1_count"].to_numpy()
+    c2_counts = df_four_cell["hellinger_c2_count"].to_numpy()
+
+    ax_c1.bar(fx, c1_counts, width=0.58, color=c1_color, label="Hellinger Cluster 1")
+    ax_c1.bar(fx, c2_counts, width=0.58, bottom=c1_counts, color=c2_color, label="Hellinger Cluster 2")
+    for i, (n1, n2) in enumerate(zip(c1_counts, c2_counts)):
+        tot = n1 + n2
+        pct = 100.0 * tot / EXPECTED_COHORT_SIZE
+        ax_c1.text(i, tot + 65, f"{tot:,}\n({pct:.1f}%)", ha="center", va="bottom", fontsize=8.2, fontweight="bold")
+    ax_c1.set_xticks(fx)
+    ax_c1.set_xticklabels(cell_short_labels, fontsize=8.2)
+    ax_c1.set_ylabel("Number of Schools")
+    ax_c1.set_ylim(0, max(c1_counts + c2_counts) * 1.18 + 150)
+    ax_c1.set_title("Cross-Baseline Four-Cell Counts & Cluster Mix")
+    ax_c1.legend(loc="upper right", frameon=True)
+
+    bottom_stack = np.zeros(len(df_four_cell))
+    for idx_b, col in enumerate(BAND_COLS):
+        key = SHORT_BAND_KEYS[col]
+        disp = BAND_DISPLAY_NAMES[col]
+        vals = df_four_cell[f"{key}_mean"].to_numpy(dtype=np.float64) * 100.0
+        ax_c2.bar(
+            fx,
+            vals,
+            width=0.55,
+            bottom=bottom_stack,
+            color=band_palette[idx_b],
+            edgecolor="white",
+            linewidth=0.6,
+            label=disp,
+        )
+        bottom_stack += vals
+
+    ax_c2.set_xticks(fx)
+    ax_c2.set_xticklabels(cell_short_labels, fontsize=8.2)
+    ax_c2.set_ylabel("Mean School Five-Band Composition (%)")
+    ax_c2.set_ylim(0, 108)
+    ax_c2.set_title("Mean Five-Band Proficiency Profile by Cross-Baseline Group")
+    ax_c2.legend(loc="upper right", frameon=True, fontsize=8.2)
+
+    fig.tight_layout()
+    f6_name = "fig06_cross_baseline_four_cell_profiles.png"
+    fig.savefig(figures_dir / f6_name)
+    plt.close(fig)
+    generated_files.append(f6_name)
+
+    # ------------------------------------------------------------------
+    # Figure 7: Threshold-distance |AGL - tau| distribution (Concordant vs Discordant)
+    # ------------------------------------------------------------------
+    fig, (ax_d1, ax_d2) = plt.subplots(1, 2, figsize=(13.0, 5.2), gridspec_kw={"width_ratios": [1.35, 1.0]})
+
+    dist_conc = df.loc[~df["discordant_matched_agl"], "agl_threshold_distance"].to_numpy()
+    dist_disc = df.loc[df["discordant_matched_agl"], "agl_threshold_distance"].to_numpy()
+    dist_bins = np.linspace(0.0, max(float(np.max(dist_conc)), float(np.max(dist_disc))) + 0.01, 36)
+
+    ax_d1.hist(
+        dist_conc,
+        bins=dist_bins,
+        density=True,
+        alpha=0.6,
+        color=conc_color,
+        edgecolor="white",
+        label=f"Concordant (n={len(dist_conc):,}, median={np.median(dist_conc):.4f})",
+    )
+    ax_d1.hist(
+        dist_disc,
+        bins=dist_bins,
+        density=True,
+        alpha=0.65,
+        color=matched_color,
+        edgecolor="white",
+        label=f"Discordant (n={len(dist_disc):,}, median={np.median(dist_disc):.4f})",
+    )
+    ax_d1.set_xlabel("Absolute Distance from Matched-Size Threshold |AGL - tau|")
+    ax_d1.set_ylabel("Density")
+    ax_d1.set_title("Distribution of |AGL - tau|: Concordant vs. Discordant Schools")
+    ax_d1.legend(loc="upper right", frameon=True, fontsize=8.3)
+
+    box_groups = [
+        dist_conc,
+        dist_disc,
+        df.loc[
+            df["discordant_matched_agl"] & (df["cluster_k2_canonical"] == 1),
+            "agl_threshold_distance",
+        ].to_numpy(),
+        df.loc[
+            df["discordant_matched_agl"] & (df["cluster_k2_canonical"] == 2),
+            "agl_threshold_distance",
+        ].to_numpy(),
+    ]
+    box_labels = [
+        f"Concordant\n(n={len(box_groups[0]):,})",
+        f"Discordant\nAll (n={len(box_groups[1]):,})",
+        f"Discordant\nHellinger C1\n(n={len(box_groups[2]):,})",
+        f"Discordant\nHellinger C2\n(n={len(box_groups[3]):,})",
+    ]
+    bp = ax_d2.boxplot(box_groups, tick_labels=box_labels, patch_artist=True, showfliers=False)
+    box_colors = [conc_color, matched_color, c1_color, c2_color]
+    for patch, col_hex in zip(bp["boxes"], box_colors):
+        patch.set_facecolor(col_hex)
+        patch.set_alpha(0.75)
+    for median_line in bp["medians"]:
+        median_line.set_color("#111111")
+        median_line.set_linewidth(1.8)
+
+    ax_d2.set_ylabel("|AGL - tau| (Outliers Hidden; Full Range in Table)")
+    ax_d2.set_title("Threshold Distance Quartiles by Discordance Group")
+
+    fig.tight_layout()
+    f7_name = "fig07_agl_threshold_distance_distributions.png"
+    fig.savefig(figures_dir / f7_name)
+    plt.close(fig)
+    generated_files.append(f7_name)
+
     logger.info("Saved %d figures to %s", len(generated_files), figures_dir)
     return generated_files
 
@@ -1864,10 +2346,10 @@ def task6_generate_visualizations(
 def write_interpretation_summary(
     run_dir: Path,
     audit_summary: dict[str, Any],
-    df_disc_profiles: pd.DataFrame,
+    profile_tables: dict[str, pd.DataFrame],
+    df_four_cell: pd.DataFrame,
     df_crosstab: pd.DataFrame,
     df_subcomp: pd.DataFrame,
-    df_baseline_comp: pd.DataFrame,
     matched_meta: dict[str, Any],
     closure_audit: dict[str, Any],
 ) -> None:
@@ -1875,54 +2357,54 @@ def write_interpretation_summary(
     Generate a factual, guardrail-compliant Markdown synthesis populated strictly
     from computed run tables.
     """
-    disc_all = df_disc_profiles.loc[df_disc_profiles["cohort_group"] == "Discordant - All"].iloc[0]
+    sqrt_disc_all = profile_tables["sqrt_disc"].iloc[0]
+    matched_disc_all = profile_tables["matched_disc"].iloc[0]
+    dist_tbl = profile_tables["threshold_dist"]
+    dist_conc = dist_tbl.loc[dist_tbl["cohort_group"] == "Matched-Threshold Concordant - All"].iloc[0]
+    dist_disc = dist_tbl.loc[dist_tbl["cohort_group"] == "Matched-Threshold Discordant - All"].iloc[0]
 
-    peak_disc_row = df_crosstab.loc[df_crosstab["discordant_pct"].idxmax()]
-
-    valid_sub = df_subcomp.dropna(subset=["hellinger_dist_4band_mean_c1_vs_c2"])
-    if len(valid_sub) > 0:
-        peak_hd_row = valid_sub.loc[valid_sub["hellinger_dist_4band_mean_c1_vs_c2"].idxmax()]
-        median_hd_across_deciles = float(valid_sub["hellinger_dist_4band_mean_c1_vs_c2"].median())
-        peak_hd_text = (
-            f"{peak_hd_row['decile_id']} (`{peak_hd_row['interval_notation']}`, "
-            f"d_H = {peak_hd_row['hellinger_dist_4band_mean_c1_vs_c2']:.4f})"
-        )
-    else:
-        median_hd_across_deciles = float("nan")
-        peak_hd_text = "N/A"
-
-    matched_vs_auth = df_baseline_comp[
-        (df_baseline_comp["partition_a"] == "Five-Band Hellinger K-Means (Authoritative)")
-        & (df_baseline_comp["partition_b"] == "Matched-Size AGL Threshold Baseline")
-    ].iloc[0]
+    adequate_deciles = df_crosstab[df_crosstab["adequate_two_cluster_support"]]
+    peak_sqrt_decile = adequate_deciles.loc[adequate_deciles["sqrt_agl_discordant_pct"].idxmax()]
+    peak_matched_decile = adequate_deciles.loc[adequate_deciles["matched_agl_discordant_pct"].idxmax()]
 
     md_lines = [
         "# Phase 03 Descriptive Summary: Five-Band Hellinger Profiling vs. AGL-Only Baselines",
         "",
-        "## Scope & Analytical Framing",
-        "- **Cohort:** 5,841 retained schools from CRLA 2025–2026 (`Cluster 1` = 2,717; `Cluster 2` = 3,124).",
-        "- **Purpose:** Descriptive compositional comparison between the authoritative five-band Hellinger K-Means partition and univariate AGL-only baselines. Both partitions are derived from the same underlying assessment records; this analysis does not constitute external validation, predictive modeling, or causal inference.",
+        "## Scope & Methodological Framing",
+        f"- **Authoritative Reference Partition:** Five-Band Hellinger K-Means (`k = 2`; `N = {EXPECTED_COHORT_SIZE:,}` schools; `{audit_summary['total_learners']:,}` learners; `Cluster 1 = {EXPECTED_C1_SIZE:,}`, `Cluster 2 = {EXPECTED_C2_SIZE:,}`).",
+        "- **Descriptive Scope:** All partitions are computed from the same CRLA 2025–2026 school-level assessment records. This comparison characterizes how five-band compositional grouping differs from univariate AGL baselines; it does not evaluate predictive accuracy, causal effects, or school quality.",
         "",
-        "## Research Question 1: Alignment with AGL-Only Baselines",
-        f"- **Raw AGL K-Means vs. Five-Band Hellinger:** ARI = `{audit_summary['raw_agl_metrics']['ari']:.6f}`, NMI = `{audit_summary['raw_agl_metrics']['nmi']:.6f}`, aligned agreement = `{audit_summary['raw_agl_metrics']['agreement_pct']:.2f}%` ({audit_summary['raw_agl_metrics']['discordant']:,} discordant schools).",
-        f"- **Square-Root AGL K-Means vs. Five-Band Hellinger:** ARI = `{audit_summary['sqrt_agl_metrics']['ari']:.6f}`, NMI = `{audit_summary['sqrt_agl_metrics']['nmi']:.6f}`, aligned agreement = `{audit_summary['sqrt_agl_metrics']['agreement_pct']:.2f}%` ({audit_summary['sqrt_agl_metrics']['discordant']:,} discordant schools).",
-        f"- **Matched-Size Univariate AGL Threshold (`tau = {matched_meta['cutpoint_tau']:.6f}`):** Realized sizes `Cluster 1 = {matched_meta['c1_matched_n']:,}`, `Cluster 2 = {matched_meta['c2_matched_n']:,}` (imbalance = `{matched_meta['selected_imbalance']}` schools due to `{matched_meta['n_tied_at_tau']}` tied schools at `tau`); ARI = `{matched_vs_auth['ari']:.6f}`, aligned agreement = `{matched_vs_auth['aligned_agreement_pct']:.2f}%` (`{int(matched_vs_auth['aligned_discordant_n']):,}` discordant schools).",
+        "## 1. Separated Concordance & Discordance Across All Three AGL Baselines",
+        f"- **Legacy Reference — Raw AGL K-Means:** ARI = `{audit_summary['raw_agl_metrics']['ari']:.6f}`, NMI = `{audit_summary['raw_agl_metrics']['nmi']:.6f}`, aligned agreement = `{audit_summary['raw_agl_metrics']['agreement_pct']:.2f}%` (`{audit_summary['raw_agl_metrics']['concordant']:,}` concordant; `{audit_summary['raw_agl_metrics']['discordant']:,}` discordant). Profiles: `tables/raw_agl_concordance_profiles.csv` and `tables/raw_agl_discordant_profiles.csv`.",
+        f"- **Baseline A — Square-Root AGL K-Means:** ARI = `{audit_summary['sqrt_agl_metrics']['ari']:.6f}`, NMI = `{audit_summary['sqrt_agl_metrics']['nmi']:.6f}`, aligned agreement = `{audit_summary['sqrt_agl_metrics']['agreement_pct']:.4f}%` (`{audit_summary['sqrt_agl_metrics']['concordant']:,}` concordant; `{audit_summary['sqrt_agl_metrics']['discordant']:,}` discordant). Discordant median AGL = `{sqrt_disc_all['at_grade_level_median']:.4f}` (IQR: `{sqrt_disc_all['at_grade_level_q25']:.4f}`–`{sqrt_disc_all['at_grade_level_q75']:.4f}`). Profiles: `tables/sqrt_agl_concordance_profiles.csv` and `tables/sqrt_agl_discordant_profiles.csv`.",
+        f"- **Baseline B — Matched-Size Univariate AGL Threshold (`tau = {matched_meta['cutpoint_tau']:.16f}`):** Tie-retaining rule (`{matched_meta['selected_rule']}`) yields `Cluster 1 = {matched_meta['c1_matched_n']:,}` and `Cluster 2 = {matched_meta['c2_matched_n']:,}` (imbalance = `{matched_meta['selected_imbalance']}` school across `{matched_meta['n_tied_at_tau']}` tied schools). ARI = `{matched_meta['ari']:.6f}`, NMI = `{matched_meta['nmi']:.6f}`, aligned agreement = `{matched_meta['agreement_pct']:.4f}%` (`{matched_meta['concordant']:,}` concordant; `{matched_meta['discordant']:,}` discordant). Discordant median AGL = `{matched_disc_all['at_grade_level_median']:.4f}` (IQR: `{matched_disc_all['at_grade_level_q25']:.4f}`–`{matched_disc_all['at_grade_level_q75']:.4f}`). Profiles: `tables/matched_threshold_concordance_profiles.csv` and `tables/matched_threshold_discordant_profiles.csv`.",
         "",
-        "## Research Question 2: Where Disagreement Concentrates Across AGL Levels",
-        f"- **Overall Discordant Cohort (`{audit_summary['primary_baseline_source']}`):** `n = {int(disc_all['n_schools']):,}` schools (`{disc_all['pct_of_total_cohort']:.2f}%` of cohort), with AGL median = `{disc_all['at_grade_level_median']:.4f}` (IQR: `{disc_all['at_grade_level_q25']:.4f}`–`{disc_all['at_grade_level_q75']:.4f}`).",
-        f"- **Peak Disagreement Decile:** `{peak_disc_row['decile_id']}` (`{peak_disc_row['interval_notation']}`), where `{peak_disc_row['discordant_pct']:.2f}%` ({int(peak_disc_row['discordant_count'])} of {int(peak_disc_row['n_schools'])} schools) disagree with the recorded AGL-only baseline.",
-        "- Full decile-by-decile disagreement rates are recorded in `tables/agl_decile_cluster_crosstab.csv`.",
+        "## 2. AGL Threshold-Distance Distribution (`|AGL - tau|`)",
+        f"- **Concordant Schools (`n = {int(dist_conc['n_schools']):,}`):** Mean `|AGL - tau|` = `{dist_conc['dist_mean']:.4f}`, median = `{dist_conc['dist_median']:.4f}` (IQR: `{dist_conc['dist_q25']:.4f}`–`{dist_conc['dist_q75']:.4f}`; P10–P90: `{dist_conc['dist_p10']:.4f}`–`{dist_conc['dist_p90']:.4f}`).",
+        f"- **Discordant Schools (`n = {int(dist_disc['n_schools']):,}`):** Mean `|AGL - tau|` = `{dist_disc['dist_mean']:.4f}`, median = `{dist_disc['dist_median']:.4f}` (IQR: `{dist_disc['dist_q25']:.4f}`–`{dist_disc['dist_q75']:.4f}`; P10–P90: `{dist_disc['dist_p10']:.4f}`–`{dist_disc['dist_p90']:.4f}`).",
+        "- See `tables/agl_threshold_distance_profiles.csv` and `figures/fig07_agl_threshold_distance_distributions.png` to inspect how strongly disagreement concentrates near `tau` versus extending into the tails.",
         "",
-        "## Research Question 3: Four-Band Subcomposition Differences at Matched AGL Levels",
-        f"- **Denominator Handling:** `{closure_audit['n_schools_positive_non_agl_denominator']:,}` schools have positive non-AGL sums (`S_i > 0`); `{closure_audit['n_schools_agl_100_pct_zero_denominator']}` schools have `AGL = 100%` (`S_i = 0`) and are excluded from `q_ij` ratios without zero-imputation (`diagnostics/agl_100_percent_schools.csv`).",
-        f"- **Within-Decile Subcompositional Separation:** Across AGL deciles containing both Hellinger clusters, the median compositional Hellinger distance `d_H(mean q_C1, mean q_C2)` between the normalized four-band profiles is `{median_hd_across_deciles:.4f}`, peaking in `{peak_hd_text}`.",
-        "- Inspect `tables/non_agl_subcomposition_by_decile.csv` alongside `within_decile_agl_mean_diff_c1_minus_c2` to distinguish genuine non-AGL reallocation (e.g., Low Emerging vs. Transitioning concentration) from residual within-decile AGL variation.",
-        "",
-        "## Research Question 4: Interpretive Caution",
-        "- Divergence between five-band Hellinger clustering and univariate AGL thresholds reflects sensitivity to how non-AGL students are distributed across Low Emerging, High Emerging, Developing, and Transitioning bands.",
-        "- Whether this compositional distinction adds practical value depends conditionally on whether the within-decile four-band differences in `tables/non_agl_subcomposition_by_decile.csv` correspond to distinct instructional or resource needs in Philippine early-grade classrooms.",
-        "",
+        "## 3. Four-Cell Cross-Baseline Discordance Comparison (`N = 5,841`)",
     ]
+
+    for _, r in df_four_cell.iterrows():
+        md_lines.append(
+            f"- **{r['cohort_group']}:** `n = {int(r['n_schools']):,}` (`{r['pct_of_total_cohort']:.2f}%`; "
+            f"Hellinger C1 = `{int(r['hellinger_c1_count']):,}`, C2 = `{int(r['hellinger_c2_count']):,}`; "
+            f"median AGL = `{r['at_grade_level_median']:.4f}`)."
+        )
+
+    md_lines.extend(
+        [
+            "- Full five-band, learner-weighted, and positive-denominator four-band profiles for all four cells are recorded in `tables/cross_baseline_four_cell_profiles.csv`.",
+            "",
+            "## 4. Tie-Safe AGL Decile & Subcomposition Summary",
+            f"- **Denominator Handling:** `{closure_audit['n_schools_positive_non_agl_denominator']:,}` schools have positive non-AGL sums (`S_i > 0`); `{closure_audit['n_schools_agl_100_pct_zero_denominator']}` schools have `AGL = 100%` (`S_i = 0`) and are excluded from `q_ij` ratios without zero-imputation.",
+            f"- **Two-Cluster Support Caveat:** Extreme deciles have uneven cluster representation (`D1` has `36` Cluster 2 schools; `D8` has only `5` Cluster 1 schools; `D9` has `0` Cluster 1 schools). Descriptive within-decile comparisons are best supported in middle deciles (`D2`–`D7`), where peak disagreement occurs in `{peak_sqrt_decile['decile_id']}` (`{peak_sqrt_decile['sqrt_agl_discordant_pct']:.2f}%` vs. Sqrt-AGL) and `{peak_matched_decile['decile_id']}` (`{peak_matched_decile['matched_agl_discordant_pct']:.2f}%` vs. Matched-Size Threshold).",
+            "- Within-decile four-band subcompositions (`tables/non_agl_subcomposition_by_decile.csv`) must be read jointly with conditional cluster proportions, decile sizes, and within-decile mean AGL differences rather than relying on any single decile's Hellinger distance alone.",
+            "",
+        ]
+    )
     (run_dir / "interpretation_summary.md").write_text("\n".join(md_lines), encoding="utf-8")
 
 
@@ -2005,19 +2487,32 @@ def main() -> None:
         logger=logger,
     )
 
-    df_disc_profiles, _ = task2_analyze_discordant_schools(
+    df, _, df_baseline_comp, matched_meta = task2_matched_size_agl_baseline(
         df=df,
         tables_dir=tables_dir,
         logger=logger,
     )
 
-    df, df_crosstab, _ = task3_agl_decile_analysis(
+    profile_tables = task3_profile_all_baselines(
+        df=df,
+        matched_meta=matched_meta,
+        tables_dir=tables_dir,
+        logger=logger,
+    )
+
+    df, df_four_cell, _ = task4_cross_baseline_comparison(
         df=df,
         tables_dir=tables_dir,
         logger=logger,
     )
 
-    df, df_subcomp, closure_audit = task4_four_band_subcomposition(
+    df, df_crosstab, _ = task5_agl_decile_analysis(
+        df=df,
+        tables_dir=tables_dir,
+        logger=logger,
+    )
+
+    df, df_subcomp, closure_audit = task6_four_band_subcomposition(
         df=df,
         df_crosstab=df_crosstab,
         tables_dir=tables_dir,
@@ -2025,19 +2520,13 @@ def main() -> None:
         logger=logger,
     )
 
-    df, _, df_baseline_comp, matched_meta = task5_matched_size_agl_baseline(
-        df=df,
-        tables_dir=tables_dir,
-        logger=logger,
-    )
-
     df.to_csv(diag_dir / "school_level_phase03_enriched.csv", index=False)
 
-    generated_figures = task6_generate_visualizations(
+    generated_figures = task7_generate_visualizations(
         df=df,
         df_crosstab=df_crosstab,
         df_subcomp=df_subcomp,
-        df_baseline_comp=df_baseline_comp,
+        df_four_cell=df_four_cell,
         matched_meta=matched_meta,
         figures_dir=figures_dir,
         logger=logger,
@@ -2046,10 +2535,10 @@ def main() -> None:
     write_interpretation_summary(
         run_dir=run_dir,
         audit_summary=audit_summary,
-        df_disc_profiles=df_disc_profiles,
+        profile_tables=profile_tables,
+        df_four_cell=df_four_cell,
         df_crosstab=df_crosstab,
         df_subcomp=df_subcomp,
-        df_baseline_comp=df_baseline_comp,
         matched_meta=matched_meta,
         closure_audit=closure_audit,
     )
@@ -2078,6 +2567,7 @@ def main() -> None:
         },
         "cohort_summary": {
             "retained_schools": int(len(df)),
+            "total_learners": int(df["n_test_takers"].sum()),
             "canonical_cluster_1_n": int((df["cluster_k2_canonical"] == 1).sum()),
             "canonical_cluster_2_n": int((df["cluster_k2_canonical"] == 2).sum()),
         },

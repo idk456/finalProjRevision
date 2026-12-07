@@ -1,0 +1,10 @@
+assertion_name,passed,expected,observed,detail
+ward_small_exact_size_789,True,789,789,Smaller Ward cluster must contain exactly 789 schools.
+ward_small_all_members_in_kmeans_c1,True,789/789 (cluster_k2 == 1),789/789,Every smaller-Ward member must belong to Hellinger K-Means Cluster 1.
+ward_small_zero_members_in_kmeans_c2,True,0/789 (cluster_k2 == 2),0/789,No smaller-Ward member may belong to Hellinger K-Means Cluster 2.
+cohort_total_agl_zero_exact_822,True,822,822,"Full 5,841-school cohort must contain exactly 822 AGL-zero schools."
+ward_small_agl_zero_overlap_exact_719,True,719,"pairwise=719, three_way=719",Smaller Ward cluster overlap with AGL-zero schools must equal 719.
+ward_small_positive_agl_exact_70,True,70,70,Smaller Ward cluster positive-AGL count must equal 70.
+jaccard_ward_small_vs_all_agl_zero,True,0.806054 (+/- 1e-05),0.806054,"Jaccard(Smaller Ward, All AGL-zero) must match 0.806054 within tolerance."
+jaccard_ward_small_vs_c1_agl_zero,True,0.820776 (+/- 1e-05),0.820776,"Jaccard(Smaller Ward, Cluster 1 AGL-zero) must match 0.820776 within tolerance."
+kmeans_c1_remaining_positive_agl_exact_1911,True,1911,1911,"Removing AGL-zero schools from Cluster 1 must leave 1,911 positive-AGL schools."

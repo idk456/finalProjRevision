@@ -1,0 +1,33 @@
+2026-12-07 09:26:06 | INFO     | === Phase 04: AGL-Zero Sensitivity and Ward Cluster Overlap ===
+2026-12-07 09:26:06 | INFO     | Repository root : E:\Data Science\FinalProjRevision
+2026-12-07 09:26:06 | INFO     | Run output dir  : E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase04_agl_zero_ward_sensitivity\run_20261207_092606
+2026-12-07 09:26:06 | INFO     | Python version  : 3.14.5
+2026-12-07 09:26:06 | INFO     | Inspected Experiment 06 script: E:\Data Science\FinalProjRevision\scripts\experiments\final_verification\exp06_ward_cross_method.py
+2026-12-07 09:26:06 | INFO     |   SHA-256: ad0b02d9cb081207fcdfd91f0b11473f42b352565678ff24a571e5b20584e7c7
+2026-12-07 09:26:06 | INFO     |   Resolved Ward conventions: linkage(method='ward', metric='euclidean'), cut='cut_tree', sort_by_school_id=False
+2026-12-07 09:26:06 | INFO     | [Validation] raw_required_columns_present -> PASS (expected=All required columns present, observed=OK)
+2026-12-07 09:26:06 | INFO     | [Validation] assignment_required_columns_present -> PASS (expected=school_id, cluster_k2, observed=OK)
+2026-12-07 09:26:06 | INFO     | [Validation] raw_school_id_unique -> PASS (expected=6121, observed=6121)
+2026-12-07 09:26:06 | INFO     | [Validation] assignment_school_id_unique -> PASS (expected=5841, observed=5841)
+2026-12-07 09:26:06 | INFO     | [Validation] one_to_one_join_total_schools -> PASS (expected=5841, observed=5841)
+2026-12-07 09:26:06 | INFO     | [Validation] cluster_k2_no_nulls -> PASS (expected=0, observed=0)
+2026-12-07 09:26:06 | INFO     | [Validation] cluster_k2_exact_labels -> PASS (expected=[1, 2], observed=[1, 2])
+2026-12-07 09:26:06 | INFO     | [Validation] cluster_1_school_count -> PASS (expected=2717, observed=2717)
+2026-12-07 09:26:06 | INFO     | [Validation] cluster_2_school_count -> PASS (expected=3124, observed=3124)
+2026-12-07 09:26:06 | INFO     | [Validation] band_counts_no_nulls_or_negatives -> PASS (expected=nulls=0, negatives=0, non_positive_takers=0, observed=nulls=0, negatives=0, non_positive_takers=0)
+2026-12-07 09:26:06 | INFO     | [Validation] five_bands_sum_to_n_test_takers -> PASS (expected=max_abs_diff <= 1e-6, observed=max_abs_diff=0.000000e+00)
+2026-12-07 09:26:06 | INFO     | Ward memory estimate: condensed_dist=130.12 MB, peak_est=325.71 MB (0.3181 GB), limit=4.00 GB, avail_ram=10.586 GB
+2026-12-07 09:26:08 | INFO     | Reproduced Ward k=2 in 1.7790s: sizes=(5052, 789) [ref=(5052, 789)], ARI=0.113126 [ref=0.1131], NMI=0.212892
+2026-12-07 09:26:08 | INFO     | Ward smaller cluster (n=789): AGL==0 is 719 (91.13%), AGL>0 is 70 (8.87%); in K-Means C1=789 (100.00%), C2=0 (0.00%); C1 & AGL==0 intersection=719; Jaccard(WardSmall, All AGL==0)=0.806054, Jaccard(WardSmall, C1 AGL==0)=0.820776
+2026-12-07 09:26:08 | INFO     | [Nesting Validation] ward_small_exact_size_789 -> PASS (expected=789, observed=789)
+2026-12-07 09:26:08 | INFO     | [Nesting Validation] ward_small_all_members_in_kmeans_c1 -> PASS (expected=789/789 (cluster_k2 == 1), observed=789/789)
+2026-12-07 09:26:08 | INFO     | [Nesting Validation] ward_small_zero_members_in_kmeans_c2 -> PASS (expected=0/789 (cluster_k2 == 2), observed=0/789)
+2026-12-07 09:26:08 | INFO     | [Nesting Validation] cohort_total_agl_zero_exact_822 -> PASS (expected=822, observed=822)
+2026-12-07 09:26:08 | INFO     | [Nesting Validation] ward_small_agl_zero_overlap_exact_719 -> PASS (expected=719, observed=pairwise=719, three_way=719)
+2026-12-07 09:26:08 | INFO     | [Nesting Validation] ward_small_positive_agl_exact_70 -> PASS (expected=70, observed=70)
+2026-12-07 09:26:08 | INFO     | [Nesting Validation] jaccard_ward_small_vs_all_agl_zero -> PASS (expected=0.806054 (+/- 1e-05), observed=0.806054)
+2026-12-07 09:26:08 | INFO     | [Nesting Validation] jaccard_ward_small_vs_c1_agl_zero -> PASS (expected=0.820776 (+/- 1e-05), observed=0.820776)
+2026-12-07 09:26:08 | INFO     | [Nesting Validation] kmeans_c1_remaining_positive_agl_exact_1911 -> PASS (expected=1911, observed=1911)
+2026-12-07 09:26:08 | INFO     | Cluster 1 sensitivity: schools 2717 -> 1911 (-806, -29.67%); learners 269559 -> 234055 (-35504, -13.17%)
+2026-12-07 09:26:08 | INFO     | Generating 5 diagnostic figures in E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase04_agl_zero_ward_sensitivity\run_20261207_092606\figures ...
+2026-12-07 09:26:12 | INFO     | Phase 04 completed successfully. Outputs written to: E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase04_agl_zero_ward_sensitivity\run_20261207_092606

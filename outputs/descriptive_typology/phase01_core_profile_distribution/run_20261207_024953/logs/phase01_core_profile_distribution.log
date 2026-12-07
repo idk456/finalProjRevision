@@ -1,0 +1,36 @@
+2026-12-07 02:49:53 | INFO     | Starting Phase 01 Core Five-Band Descriptive Profiling.
+2026-12-07 02:49:53 | INFO     | Project root: E:\Data Science\FinalProjRevision
+2026-12-07 02:49:53 | INFO     | Run output directory: E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase01_core_profile_distribution\run_20261207_024953
+2026-12-07 02:49:53 | INFO     | [PASS] Raw CRLA dataset file exists | observed=E:\Data Science\FinalProjRevision\data\CRLA_2025_2026.csv | expected=Existing readable CSV file
+2026-12-07 02:49:53 | INFO     | [PASS] Authoritative cluster assignments file exists | observed=E:\Data Science\FinalProjRevision\outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\final\cluster_assignments.csv | expected=Existing readable CSV file
+2026-12-07 02:49:53 | INFO     | Loaded raw dataset (6121 rows, 51 cols) and assignments (5841 rows, 16 cols).
+2026-12-07 02:49:53 | INFO     | [PASS] All required schema columns exist in raw dataset | observed=missing=[] | expected=missing=[]
+2026-12-07 02:49:53 | INFO     | [PASS] Required columns (school_id, cluster_k2) exist in assignment file | observed=missing=[] | expected=missing=[]
+2026-12-07 02:49:53 | INFO     | [PASS] No missing school_id values in raw or assignment files | observed=raw_null=0, assign_null=0 | expected=raw_null=0, assign_null=0
+2026-12-07 02:49:53 | INFO     | [PASS] No empty school_id strings after whitespace stripping | observed=raw_empty=0, assign_empty=0 | expected=raw_empty=0, assign_empty=0
+2026-12-07 02:49:53 | INFO     | [PASS] No duplicate school_id rows in raw or assignment tables | observed=raw_dups=0, assign_dups=0 | expected=raw_dups=0, assign_dups=0
+2026-12-07 02:49:53 | INFO     | [PASS] Authoritative assignment file defines exact retained cohort size | observed=5841 | expected=5841
+2026-12-07 02:49:53 | INFO     | [PASS] All cluster_k2 values are strictly in {1, 2} | observed=invalid=0, unique=[1, 2] | expected=invalid=0, unique=[1, 2]
+2026-12-07 02:49:53 | INFO     | [PASS] Every school_id in cluster_assignments.csv matches exactly one raw row | observed=matched=5841, assign_unmatched=0, raw_unretained=280 | expected=matched=5841, assign_unmatched=0
+2026-12-07 02:49:54 | INFO     | [PASS] Cluster school counts match authoritative k=2 sizes | observed={1: 2717, 2: 3124} | expected={1: 2717, 2: 3124}
+2026-12-07 02:49:54 | INFO     | [PASS] No missing or non-numeric entries in test-taker, count, or proportion columns | observed=null_cells=0 | expected=null_cells=0
+2026-12-07 02:49:54 | INFO     | [PASS] n_test_takers is strictly positive and integer-valued for all retained schools | observed=non_positive=0, non_integer=0 | expected=non_positive=0, non_integer=0
+2026-12-07 02:49:54 | INFO     | [PASS] All five band count columns are nonnegative integers | observed=negative_entries=0, non_integer_entries=0 | expected=negative_entries=0, non_integer_entries=0
+2026-12-07 02:49:54 | INFO     | [PASS] Five exact count columns sum identically to n_test_takers for every school | observed=mismatch_schools=0, max_abs_diff=0 | expected=mismatch_schools=0, max_abs_diff=0
+2026-12-07 02:49:54 | INFO     | [PASS] Total and cluster-level test-taker counts match authoritative cohort totals | observed=total=645545, by_cluster={1: 269559, 2: 375986} | expected=total=645545, by_cluster={1: 269559, 2: 375986}
+2026-12-07 02:49:54 | INFO     | [PASS] Raw proportion columns lie on [0, 1] scale and are nonnegative | observed=min=0.000000, max=1.000000, neg=0, gt1=0 | expected=min>=0, max<=1, neg=0, gt1=0
+2026-12-07 02:49:54 | INFO     | [PASS] Raw five-band proportions sum approximately to 1.0 for every school | observed=max_abs_sum_err=0.00000000, schools_gt_1e-3=0 | expected=schools_gt_1e-3=0
+2026-12-07 02:49:54 | INFO     | [PASS] Raw proportion columns agree with exact count / n_test_takers ratios | observed=max_abs_diff=0.00000000 | expected=max_abs_diff<=1e-3
+2026-12-07 02:49:54 | INFO     | [PASS] Cluster 1 has lower mean At Grade Level share than Cluster 2 (presentation convention) | observed=Cluster1_mean_AGL=5.35pp, Cluster2_mean_AGL=22.33pp | expected=Cluster1_mean_AGL < Cluster2_mean_AGL
+2026-12-07 02:49:54 | INFO     | Computing independent five-band descriptive summaries...
+2026-12-07 02:49:54 | INFO     | Computing school-weighted and learner-weighted compositions...
+2026-12-07 02:49:54 | INFO     | Reconciling recalculated statistics against existing k=2 reference tables...
+2026-12-07 02:49:54 | INFO     | Reconciled cluster_profiles_median.csv: 10 metrics compared, 0 discrepancies, max_abs_diff=0.000000 (percentage_points_[0,100])
+2026-12-07 02:49:54 | INFO     | Reconciled cluster_profiles_arithmetic.csv: 20 metrics compared, 0 discrepancies, max_abs_diff=0.000000 (percentage_points_[0,100])
+2026-12-07 02:49:54 | INFO     | Reconciled cluster_profile_dispersion.csv: 110 metrics compared, 0 discrepancies, max_abs_diff=0.000000 (percentage_points_[0,100])
+2026-12-07 02:49:54 | INFO     | All 6 post-reconciliation validation assertions passed (arithmetic: 20 MATCH / 0 discrepancies; median: 10 MATCH / 0 discrepancies; dispersion: 110 MATCH / 0 discrepancies).
+2026-12-07 02:49:54 | INFO     | Computing Hellinger-centroid-derived representative compositions...
+2026-12-07 02:49:54 | INFO     | Loaded stored hellinger_centroids.csv (10 cluster-band entries parsed).
+2026-12-07 02:49:54 | INFO     | Computing non-parametric distribution contrasts and overlap metrics (seed=42, boot=2000)...
+2026-12-07 02:50:00 | INFO     | Generating five publication-quality diagnostic figures...
+2026-12-07 02:50:03 | INFO     | Phase 01 completed successfully in 9.66 seconds.

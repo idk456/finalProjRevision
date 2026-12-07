@@ -1,0 +1,11 @@
+metric_key,description,count,denominator,percentage,jaccard_similarity
+ward_small_total,Total schools in smaller Ward cluster,789,5841,13.508,
+ward_small_agl_zero,Smaller Ward cluster schools with exact AGL == 0,719,789,91.128,0.806054
+ward_small_agl_positive,Smaller Ward cluster schools with AGL > 0 (non-zero AGL),70,789,8.872,
+agl_zero_captured_by_ward_small,Share of all AGL == 0 schools captured by smaller Ward cluster,719,822,87.4696,0.806054
+ward_small_in_kmeans_c1,Smaller Ward cluster schools in K-Means Cluster 1,789,789,100.0,0.290394
+ward_small_in_kmeans_c2,Smaller Ward cluster schools in K-Means Cluster 2,0,789,0.0,0.0
+ward_small_and_kmeans_c1_agl_zero,Three-way intersection: Smaller Ward cluster AND K-Means Cluster 1 AND AGL == 0,719,806,89.206,0.820776
+ward_small_and_kmeans_c2_agl_zero,Three-way intersection: Smaller Ward cluster AND K-Means Cluster 2 AND AGL == 0,0,16,0.0,
+ward_small_and_kmeans_c1_agl_pos,Three-way intersection: Smaller Ward cluster AND K-Means Cluster 1 AND AGL > 0,70,789,8.872,
+ward_small_and_kmeans_c2_agl_pos,Three-way intersection: Smaller Ward cluster AND K-Means Cluster 2 AND AGL > 0,0,789,0.0,

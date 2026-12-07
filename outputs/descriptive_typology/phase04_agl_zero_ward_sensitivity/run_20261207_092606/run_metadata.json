@@ -1,0 +1,159 @@
+{
+  "phase": "PHASE_04_AGL_ZERO_WARD_SENSITIVITY",
+  "timestamp_started": "2026-12-07T09:26:06.415931",
+  "python_version": "3.14.5",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "repo_root": "E:\\Data Science\\FinalProjRevision",
+  "run_dir": "E:\\Data Science\\FinalProjRevision\\outputs\\descriptive_typology\\phase04_agl_zero_ward_sensitivity\\run_20261207_092606",
+  "inputs": {
+    "raw_data": "E:\\Data Science\\FinalProjRevision\\data\\CRLA_2025_2026.csv",
+    "authoritative_assignments": "E:\\Data Science\\FinalProjRevision\\outputs\\crla_clustering_results\\hellinger_kmeans\\run_20261206_180448\\final\\cluster_assignments.csv",
+    "exp06_reference_script": "E:\\Data Science\\FinalProjRevision\\scripts\\experiments\\final_verification\\exp06_ward_cross_method.py"
+  },
+  "parameters": {
+    "max_memory_gb": 4.0,
+    "ari_tol": 0.001,
+    "size_tol": 0,
+    "dpi": 300
+  },
+  "status": "COMPLETED",
+  "exp06_inspection": {
+    "script_path": "E:\\Data Science\\FinalProjRevision\\scripts\\experiments\\final_verification\\exp06_ward_cross_method.py",
+    "sha256": "ad0b02d9cb081207fcdfd91f0b11473f42b352565678ff24a571e5b20584e7c7",
+    "line_count": 1392,
+    "detected_clustering_calls": [
+      {
+        "function": "linkage",
+        "lineno": 1101,
+        "keywords": {
+          "method": "ward",
+          "metric": "euclidean"
+        }
+      },
+      {
+        "function": "cut_tree",
+        "lineno": 1108,
+        "keywords": {
+          "n_clusters": "K_VALUES"
+        }
+      }
+    ],
+    "detected_sort_calls": [
+      "sizes_df.loc[sizes_df['k'] == k].sort_values('aligned_cluster_id')",
+      "ari_df.sort_values('adjusted_rand_index', ascending=False)",
+      "ari_df.sort_values('adjusted_rand_index', ascending=True)",
+      "df_cohort.sort_values('_assign_order')"
+    ],
+    "detected_merge_calls": [
+      "pd.merge(df_raw, assign_subset, on='_join_school_id', how='inner', validate='one_to_one')"
+    ],
+    "resolved_ward_method": "ward",
+    "resolved_ward_metric": "euclidean",
+    "resolved_cut_procedure": "cut_tree",
+    "sorts_by_school_id": false
+  },
+  "cohort_validation": {
+    "total_schools": 5841,
+    "total_learners": 645545,
+    "cluster_1_schools": 2717,
+    "cluster_2_schools": 3124,
+    "agl_zero_total_schools": 822,
+    "agl_positive_total_schools": 5019,
+    "all_checks_passed": true
+  },
+  "ward_reproduction": {
+    "reproduction_verified": true,
+    "execution_seconds": 1.779,
+    "memory_estimate": {
+      "n_samples": 5841,
+      "n_features": 5,
+      "n_condensed_pairs": 17055720,
+      "hellinger_matrix_mb": 0.223,
+      "condensed_dist_mb": 130.125,
+      "linkage_tree_mb": 0.178,
+      "estimated_peak_mb": 325.713,
+      "estimated_peak_gb": 0.31808,
+      "available_system_ram_gb": 10.586,
+      "configured_max_memory_gb": 4.0
+    },
+    "small_raw_label": 1,
+    "large_raw_label": 0,
+    "small_cluster_size": 789,
+    "large_cluster_size": 5052,
+    "ward_vs_kmeans_ari": 0.113126,
+    "ward_vs_kmeans_nmi": 0.212892,
+    "smaller_ward_mean_agl_pct": 0.3452,
+    "smaller_ward_median_agl_pct": 0.0
+  },
+  "agl_zero_by_kmeans": {
+    "counts_matrix": {
+      "K-Means Cluster 1": {
+        "AGL == 0": 806,
+        "AGL > 0": 1911
+      },
+      "K-Means Cluster 2": {
+        "AGL == 0": 16,
+        "AGL > 0": 3108
+      }
+    },
+    "descriptive_cramers_v": 0.418155
+  },
+  "agl_zero_by_ward": {
+    "counts_matrix": {
+      "Ward Smaller Cluster": {
+        "AGL == 0": 719,
+        "AGL > 0": 70
+      },
+      "Ward Larger Cluster": {
+        "AGL == 0": 103,
+        "AGL > 0": 4949
+      }
+    },
+    "descriptive_cramers_v": 0.875691
+  },
+  "ward_overlap": {
+    "ward_small_total": 789,
+    "ward_small_agl_zero": 719,
+    "ward_small_agl_zero_pct": 91.128,
+    "ward_small_agl_positive": 70,
+    "ward_small_agl_positive_pct": 8.872,
+    "ward_small_in_kmeans_c1": 789,
+    "ward_small_in_kmeans_c1_pct": 100.0,
+    "ward_small_in_kmeans_c2": 0,
+    "ward_small_in_kmeans_c2_pct": 0.0,
+    "ward_small_c1_agl_zero": 719,
+    "ward_small_c2_agl_zero": 0,
+    "jaccard_ward_small_vs_all_agl_zero": 0.806054,
+    "jaccard_ward_small_vs_c1_agl_zero": 0.820776,
+    "jaccard_ward_small_vs_kmeans_c1": 0.290394,
+    "jaccard_ward_small_vs_kmeans_c2": 0.0,
+    "three_way_cell_counts": {
+      "Ward Smaller Cluster | K-Means Cluster 1 | AGL == 0": 719,
+      "Ward Smaller Cluster | K-Means Cluster 1 | AGL > 0": 70,
+      "Ward Smaller Cluster | K-Means Cluster 2 | AGL == 0": 0,
+      "Ward Smaller Cluster | K-Means Cluster 2 | AGL > 0": 0,
+      "Ward Larger Cluster | K-Means Cluster 1 | AGL == 0": 87,
+      "Ward Larger Cluster | K-Means Cluster 1 | AGL > 0": 1841,
+      "Ward Larger Cluster | K-Means Cluster 2 | AGL == 0": 16,
+      "Ward Larger Cluster | K-Means Cluster 2 | AGL > 0": 3108
+    }
+  },
+  "ward_nesting_validation": {
+    "all_assertions_passed": true,
+    "total_checks": 9,
+    "passed_count": 9,
+    "nested_relationship_verified": true,
+    "summary_statement": "The smaller Ward cluster (n=789) is 100% nested inside Hellinger K-Means Cluster 1 (789/789 in Cluster 1; 0/789 in Cluster 2), comprising 719 AGL-zero schools and 70 positive-AGL schools (Jaccard vs. all AGL-zero = 0.806054; Jaccard vs. Cluster 1 AGL-zero = 0.820776)."
+  },
+  "cluster1_sensitivity": {
+    "c1_original_schools": 2717,
+    "c1_agl_positive_schools": 1911,
+    "removed_agl_zero_schools": 806,
+    "removed_agl_zero_school_pct": 29.6651,
+    "c1_original_learners": 269559,
+    "c1_agl_positive_learners": 234055,
+    "removed_agl_zero_learners": 35504,
+    "removed_agl_zero_learner_pct": 13.1711
+  },
+  "timestamp_completed": "2026-12-07T09:26:12.534081"
+}

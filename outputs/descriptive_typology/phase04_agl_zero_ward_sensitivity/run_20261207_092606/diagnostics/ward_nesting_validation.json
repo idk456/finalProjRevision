@@ -1,0 +1,72 @@
+{
+  "all_assertions_passed": true,
+  "total_checks": 9,
+  "passed_count": 9,
+  "nested_relationship_verified": true,
+  "summary_statement": "The smaller Ward cluster (n=789) is 100% nested inside Hellinger K-Means Cluster 1 (789/789 in Cluster 1; 0/789 in Cluster 2), comprising 719 AGL-zero schools and 70 positive-AGL schools (Jaccard vs. all AGL-zero = 0.806054; Jaccard vs. Cluster 1 AGL-zero = 0.820776).",
+  "checks": [
+    {
+      "assertion_name": "ward_small_exact_size_789",
+      "passed": true,
+      "expected": "789",
+      "observed": "789",
+      "detail": "Smaller Ward cluster must contain exactly 789 schools."
+    },
+    {
+      "assertion_name": "ward_small_all_members_in_kmeans_c1",
+      "passed": true,
+      "expected": "789/789 (cluster_k2 == 1)",
+      "observed": "789/789",
+      "detail": "Every smaller-Ward member must belong to Hellinger K-Means Cluster 1."
+    },
+    {
+      "assertion_name": "ward_small_zero_members_in_kmeans_c2",
+      "passed": true,
+      "expected": "0/789 (cluster_k2 == 2)",
+      "observed": "0/789",
+      "detail": "No smaller-Ward member may belong to Hellinger K-Means Cluster 2."
+    },
+    {
+      "assertion_name": "cohort_total_agl_zero_exact_822",
+      "passed": true,
+      "expected": "822",
+      "observed": "822",
+      "detail": "Full 5,841-school cohort must contain exactly 822 AGL-zero schools."
+    },
+    {
+      "assertion_name": "ward_small_agl_zero_overlap_exact_719",
+      "passed": true,
+      "expected": "719",
+      "observed": "pairwise=719, three_way=719",
+      "detail": "Smaller Ward cluster overlap with AGL-zero schools must equal 719."
+    },
+    {
+      "assertion_name": "ward_small_positive_agl_exact_70",
+      "passed": true,
+      "expected": "70",
+      "observed": "70",
+      "detail": "Smaller Ward cluster positive-AGL count must equal 70."
+    },
+    {
+      "assertion_name": "jaccard_ward_small_vs_all_agl_zero",
+      "passed": true,
+      "expected": "0.806054 (+/- 1e-05)",
+      "observed": "0.806054",
+      "detail": "Jaccard(Smaller Ward, All AGL-zero) must match 0.806054 within tolerance."
+    },
+    {
+      "assertion_name": "jaccard_ward_small_vs_c1_agl_zero",
+      "passed": true,
+      "expected": "0.820776 (+/- 1e-05)",
+      "observed": "0.820776",
+      "detail": "Jaccard(Smaller Ward, Cluster 1 AGL-zero) must match 0.820776 within tolerance."
+    },
+    {
+      "assertion_name": "kmeans_c1_remaining_positive_agl_exact_1911",
+      "passed": true,
+      "expected": "1911",
+      "observed": "1911",
+      "detail": "Removing AGL-zero schools from Cluster 1 must leave 1,911 positive-AGL schools."
+    }
+  ]
+}

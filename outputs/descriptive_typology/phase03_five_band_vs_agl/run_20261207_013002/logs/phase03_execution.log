@@ -1,0 +1,36 @@
+2026-12-07 09:30:02 | INFO     | Starting Phase 03 execution | project_root=E:\Data Science\FinalProjRevision
+2026-12-07 09:30:02 | INFO     | Output directory: E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase03_five_band_vs_agl\run_20261207_013002
+2026-12-07 09:30:02 | INFO     | === TASK 1: Validating membership crosswalk and independent label alignment ===
+2026-12-07 09:30:03 | INFO     | Loaded inputs: raw=6121 rows, auth=5841 rows, analytical_cohort=5841 rows, membership_comparison=5841 rows
+2026-12-07 09:30:03 | INFO     | Authoritative raw cluster_k2 value counts: {2: 3124, 1: 2717}
+2026-12-07 09:30:03 | INFO     | Validated exact 1-to-1 school_id match across all 5841 retained schools (raw dataset has 6121 total rows).
+2026-12-07 09:30:03 | INFO     | Verified raw CRLA_2025_2026.csv vs analytical_cohort.csv | max_unscaled_prop_diff=9.90e+01, max_rescaled_prop_diff=1.11e-16, max_n_diff=0.00e+00, rescaled_cols=['school_low_emerging_percent', 'school_high_emerging_percent', 'school_developing_percent', 'school_transitioning_percent', 'school_at_grade_level_percent']
+2026-12-07 09:30:03 | WARNING  | Column 'school_low_emerging_percent' has 5719 string-level differences between analytical_cohort.csv and cluster_membership_comparison.csv.
+2026-12-07 09:30:03 | WARNING  | Column 'school_high_emerging_percent' has 4567 string-level differences between analytical_cohort.csv and cluster_membership_comparison.csv.
+2026-12-07 09:30:03 | WARNING  | Column 'school_developing_percent' has 5362 string-level differences between analytical_cohort.csv and cluster_membership_comparison.csv.
+2026-12-07 09:30:03 | WARNING  | Column 'school_transitioning_percent' has 5749 string-level differences between analytical_cohort.csv and cluster_membership_comparison.csv.
+2026-12-07 09:30:03 | WARNING  | Column 'school_at_grade_level_percent' has 5019 string-level differences between analytical_cohort.csv and cluster_membership_comparison.csv.
+2026-12-07 09:30:03 | INFO     | Reconciled Hellinger labels 100% identically (5,841/5,841): hellinger_cluster->k2={0: 1, 1: 2}, hellinger_cluster_raw->k2={1: 1, 2: 2}
+2026-12-07 09:30:03 | INFO     | Audit note on recorded column: Legacy `clusters_agree_aligned` matches RAW AGL K-Means (5,841/5,841; 1,438 discordant), NOT Square-Root AGL K-Means; bypassed for Baseline A.
+2026-12-07 09:30:03 | INFO     | Verified Raw AGL vs Hellinger: ARI=0.257002, NMI=0.322623, Concordant=4403 (75.3809%), Discordant=1438
+2026-12-07 09:30:03 | INFO     | Verified Sqrt AGL vs Hellinger: ARI=0.445820, NMI=0.364072, Concordant=4871 (83.3933%), Discordant=970
+2026-12-07 09:30:03 | INFO     | === TASK 2: Computing matched-size univariate AGL threshold baseline (Baseline B) ===
+2026-12-07 09:30:03 | INFO     | Verified Matched-Size AGL Threshold (tau=0.1081081081081081): lower-AGL C1=2716, higher-AGL C2=3125 (imbalance=1, ties=7) | ARI=0.489494, NMI=0.388265, Concordant=4964 (84.9854%), Discordant=877
+2026-12-07 09:30:03 | INFO     | === TASK 3: Profiling concordant vs. discordant schools across all three baselines ===
+2026-12-07 09:30:03 | INFO     | [Raw AGL K-Means] Concordant: n=4403 (75.38%) | Discordant: n=1438 (24.62%) | Reclassified Hellinger C1->Baseline C2: n=38 | Hellinger C2->Baseline C1: n=1400
+2026-12-07 09:30:03 | INFO     | [Square-Root AGL K-Means] Concordant: n=4871 (83.39%) | Discordant: n=970 (16.61%) | Reclassified Hellinger C1->Baseline C2: n=709 | Hellinger C2->Baseline C1: n=261
+2026-12-07 09:30:03 | INFO     | [Matched-Size AGL Threshold] Concordant: n=4964 (84.99%) | Discordant: n=877 (15.01%) | Reclassified Hellinger C1->Baseline C2: n=439 | Hellinger C2->Baseline C1: n=438
+2026-12-07 09:30:03 | INFO     | === TASK 3B: Summarizing AGL threshold-distance distributions ===
+2026-12-07 09:30:03 | INFO     | === TASK 4: Cross-baseline four-cell discordance comparison ===
+2026-12-07 09:30:03 | INFO     | Validated four-cell cross-baseline partition (sum=5841):
+2026-12-07 09:30:03 | INFO     |   1. Concordant with Both AGL Baselines: n=4694 (80.36%)
+2026-12-07 09:30:03 | INFO     |   2. Discordant Only with Sqrt-AGL K-Means: n=270 (4.62%)
+2026-12-07 09:30:03 | INFO     |   3. Discordant Only with Matched-Size AGL Threshold: n=177 (3.03%)
+2026-12-07 09:30:03 | INFO     |   4. Discordant with Both AGL Baselines: n=700 (11.98%)
+2026-12-07 09:30:03 | INFO     | === TASK 5: Tie-safe AGL decile analysis ===
+2026-12-07 09:30:03 | INFO     | Constructed 9 tie-safe AGL decile bins (out of 10 nominal deciles).
+2026-12-07 09:30:03 | INFO     | === TASK 6: Analyzing normalized four-band subcompositions within AGL deciles ===
+2026-12-07 09:30:03 | INFO     | Non-AGL subcomposition denominator check: 5840 schools have non-AGL sum > 0; 1 schools have AGL=100% (non-AGL sum == 0, handled separately).
+2026-12-07 09:30:03 | INFO     | === TASK 7: Generating publication figures ===
+2026-12-07 09:30:07 | INFO     | Saved 7 figures to E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase03_five_band_vs_agl\run_20261207_013002\figures
+2026-12-07 09:30:07 | INFO     | Phase 03 completed successfully. All artifacts written to: E:\Data Science\FinalProjRevision\outputs\descriptive_typology\phase03_five_band_vs_agl\run_20261207_013002

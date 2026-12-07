@@ -1,0 +1,88 @@
+{
+  "total_schools": 5841,
+  "total_learners": 645545,
+  "cluster_1_schools": 2717,
+  "cluster_2_schools": 3124,
+  "agl_zero_total_schools": 822,
+  "agl_positive_total_schools": 5019,
+  "all_checks_passed": true,
+  "checks": [
+    {
+      "check_name": "raw_required_columns_present",
+      "passed": true,
+      "expected": "All required columns present",
+      "observed": "OK",
+      "detail": "Check presence of school_id, n_test_takers, and five proficiency band count columns."
+    },
+    {
+      "check_name": "assignment_required_columns_present",
+      "passed": true,
+      "expected": "school_id, cluster_k2",
+      "observed": "OK",
+      "detail": "Check presence of school_id and cluster_k2 in assignment file."
+    },
+    {
+      "check_name": "raw_school_id_unique",
+      "passed": true,
+      "expected": "6121",
+      "observed": "6121",
+      "detail": "Verify school_id is unique in raw data."
+    },
+    {
+      "check_name": "assignment_school_id_unique",
+      "passed": true,
+      "expected": "5841",
+      "observed": "5841",
+      "detail": "Verify school_id is unique in assignment table."
+    },
+    {
+      "check_name": "one_to_one_join_total_schools",
+      "passed": true,
+      "expected": "5841",
+      "observed": "5841",
+      "detail": "Verify 1-to-1 inner join yields exactly 5,841 schools with zero unmatched assignment rows."
+    },
+    {
+      "check_name": "cluster_k2_no_nulls",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "detail": "Verify cluster_k2 contains no missing values."
+    },
+    {
+      "check_name": "cluster_k2_exact_labels",
+      "passed": true,
+      "expected": "[1, 2]",
+      "observed": "[1, 2]",
+      "detail": "Verify cluster_k2 labels are strictly 1 and 2."
+    },
+    {
+      "check_name": "cluster_1_school_count",
+      "passed": true,
+      "expected": "2717",
+      "observed": "2717",
+      "detail": "Verify K-Means Cluster 1 contains exactly 2,717 schools."
+    },
+    {
+      "check_name": "cluster_2_school_count",
+      "passed": true,
+      "expected": "3124",
+      "observed": "3124",
+      "detail": "Verify K-Means Cluster 2 contains exactly 3,124 schools."
+    },
+    {
+      "check_name": "band_counts_no_nulls_or_negatives",
+      "passed": true,
+      "expected": "nulls=0, negatives=0, non_positive_takers=0",
+      "observed": "nulls=0, negatives=0, non_positive_takers=0",
+      "detail": "Verify proficiency band counts and n_test_takers are non-null and valid."
+    },
+    {
+      "check_name": "five_bands_sum_to_n_test_takers",
+      "passed": true,
+      "expected": "max_abs_diff <= 1e-6",
+      "observed": "max_abs_diff=0.000000e+00",
+      "detail": "Verify five proficiency band counts sum to n_test_takers for every school."
+    }
+  ]
+}

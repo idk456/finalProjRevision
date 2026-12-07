@@ -1,0 +1,7 @@
+partition_a,partition_b,a_cluster_1_n,a_cluster_2_n,b_cluster_1_n,b_cluster_2_n,b_abs_size_imbalance_vs_a,aligned_concordant_n,aligned_agreement_pct,aligned_discordant_n,aligned_discordant_pct,ari,nmi,cohens_kappa,cell_a1_b1,cell_a1_b2,cell_a2_b1,cell_a2_b2
+Five-Band Hellinger K-Means (Authoritative),Square-Root AGL K-Means (Baseline A - Exp01),2717,3124,2269,3572,448,4871,83.3933,970,16.6067,0.44582,0.364072,0.662621,2008,709,261,2863
+Five-Band Hellinger K-Means (Authoritative),Matched-Size AGL Threshold (Baseline B),2717,3124,2716,3125,1,4964,84.9854,877,15.0146,0.489494,0.388265,0.698237,2278,439,438,2686
+Five-Band Hellinger K-Means (Authoritative),Raw AGL K-Means (Legacy Reference - Exp01),2717,3124,4079,1762,1362,4403,75.3809,1438,24.6191,0.257002,0.322623,0.520862,2679,38,1400,1724
+Square-Root AGL K-Means (Baseline A - Exp01),Matched-Size AGL Threshold (Baseline B),2269,3572,2716,3125,447,5394,92.3472,447,7.6528,0.717199,0.677267,0.844515,2269,0,447,3125
+Square-Root AGL K-Means (Baseline A - Exp01),Raw AGL K-Means (Legacy Reference - Exp01),2269,3572,4079,1762,1810,4031,69.0122,1810,30.9878,0.137714,0.294354,0.430627,2269,0,1810,1762
+Matched-Size AGL Threshold (Baseline B),Raw AGL K-Means (Legacy Reference - Exp01),2716,3125,4079,1762,1363,4478,76.665,1363,23.335,0.283752,0.377289,0.545912,2716,0,1363,1762

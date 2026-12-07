@@ -4,18 +4,18 @@ Phase 04: AGL-Zero Sensitivity and Ward Cluster Overlap Diagnostic
 Project: Early Grade Literacy Profiling and Intervention Prioritization in the Philippines
 
 Purpose:
-    Targeted boundary-sensitivity diagnostic evaluating:
-    1. Validation of the authoritative 5,841-school Hellinger K-Means (k=2) cohort.
-    2. Exact reproduction of the Experiment 06 Ward hierarchical clustering (k=2)
+    Targeted boundary-subset and profile-sensitivity diagnostic evaluating:
+1. Validation of the authoritative 5,841-school Hellinger K-Means (k=2) cohort.
+2. Exact reproduction of the Experiment 06 Ward hierarchical clustering (k=2)
        partition on five-band Hellinger coordinates (H_ij = sqrt(p_ij)), with strict
        tolerance verification against reference results (sizes: 5,052 and 789; ARI: 0.1131).
-    3. Cross-tabulation of exact AGL-zero status (school_at_grade_level_total == 0)
+3. Cross-tabulation of exact AGL-zero status (school_at_grade_level_total == 0)
        against K-Means k=2 membership.
-    4. Multi-way overlap and partition agreement between the smaller Ward cluster,
-       Hellinger K-Means k=2 clusters, and AGL-zero schools.
-    5. Descriptive profile sensitivity of K-Means Cluster 1 with and without AGL-zero
+4. Multi-way overlap, strict nesting assertions, and partition agreement between the
+       smaller Ward cluster, Hellinger K-Means k=2 clusters, and AGL-zero schools.
+5. Descriptive profile sensitivity of K-Means Cluster 1 with and without AGL-zero
        schools (without reclustering), benchmarked against K-Means Cluster 2.
-    6. Publication-grade diagnostic figures, structured CSV tables, JSON diagnostics,
+6. Publication-grade diagnostic figures, structured CSV tables, JSON diagnostics,
        and an interpretation summary bound by strict non-overclaiming rules.
 
 Usage:
@@ -57,6 +57,17 @@ EXPECTED_TOTAL_SCHOOLS = 5841
 EXPECTED_KMEANS_COUNTS = {1: 2717, 2: 3124}
 REFERENCE_WARD_SIZES_DESC = [5052, 789]
 REFERENCE_WARD_KMEANS_ARI = 0.1131
+
+EXPECTED_WARD_SMALL_SIZE = 789
+EXPECTED_WARD_SMALL_IN_C1 = 789
+EXPECTED_WARD_SMALL_IN_C2 = 0
+EXPECTED_TOTAL_AGL_ZERO = 822
+EXPECTED_WARD_SMALL_AGL_ZERO = 719
+EXPECTED_WARD_SMALL_AGL_POS = 70
+EXPECTED_C1_AGL_POS = 1911
+EXPECTED_JACCARD_WS_ALL_AGL0 = 0.806054
+EXPECTED_JACCARD_WS_C1_AGL0 = 0.820776
+JACCARD_TOL = 1e-5
 
 BAND_SPECS: list[tuple[str, str, str]] = [
     ("low_emerging", "Low Emerging", "school_low_emerging_total"),
@@ -373,7 +384,14 @@ def validate_and_load_cohort(
             }
         )
         level = logging.INFO if passed else logging.ERROR
-        logger.log(level, "[Validation] %s -> %s (expected=%s, observed=%s)", name, "PASS" if passed else "FAIL", expected, observed)
+        logger.log(
+            level,
+            "[Validation] %s -> %s (expected=%s, observed=%s)",
+            name,
+            "PASS" if passed else "FAIL",
+            expected,
+            observed,
+        )
 
     required_raw_cols = ["school_id", "n_test_takers", *BAND_COUNT_COLS]
     missing_raw = [c for c in required_raw_cols if c not in df_raw.columns]
@@ -821,7 +839,7 @@ def reproduce_and_verify_ward(
 
 
 # ---------------------------------------------------------------------------
-# Task 3 & Task 4: Cross-Tabulations & Ward Overlap
+# Task 3 & Task 4: Cross-Tabulations, Ward Overlap & Nesting Validation
 # ---------------------------------------------------------------------------
 
 def compute_cramers_v_2x2(table_2x2: np.ndarray) -> float:
@@ -1072,7 +1090,7 @@ def analyze_ward_overlap(
     logger.info(
         "Ward smaller cluster (n=%d): AGL==0 is %d (%.2f%%), AGL>0 is %d (%.2f%%); "
         "in K-Means C1=%d (%.2f%%), C2=%d (%.2f%%); C1 & AGL==0 intersection=%d; "
-        "Jaccard(WardSmall, All AGL==0)=%.4f, Jaccard(WardSmall, C1 AGL==0)=%.4f",
+        "Jaccard(WardSmall, All AGL==0)=%.6f, Jaccard(WardSmall, C1 AGL==0)=%.6f",
         n_ward_small,
         n_ward_small_agl_zero,
         overlap_summary["ward_small_agl_zero_pct"],
@@ -1087,6 +1105,147 @@ def analyze_ward_overlap(
         j_ws_c1_agl0,
     )
     return wk_df, overlap_df, overlap_summary
+
+
+def validate_ward_nesting_invariants(
+    df: pd.DataFrame,
+    overlap_summary: dict[str, Any],
+    logger: logging.Logger,
+    jaccard_tol: float = JACCARD_TOL,
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """
+    Enforce automated assertions verifying that the smaller Ward cluster (n=789)
+    is strictly nested in Hellinger K-Means Cluster 1 and matches verified AGL-zero
+    and Jaccard benchmarks.
+    """
+    m_ward_small = df["ward_is_small_cluster"].to_numpy()
+    ward_small_clusters = df.loc[m_ward_small, "cluster_k2"]
+
+    n_ward_small = int(m_ward_small.sum())
+    n_ward_small_c1 = int((ward_small_clusters == 1).sum())
+    n_ward_small_c2 = int((ward_small_clusters == 2).sum())
+    all_c1 = bool((ward_small_clusters == 1).all())
+    none_c2 = bool((ward_small_clusters == 2).sum() == 0)
+
+    n_total_agl_zero = int(df["agl_zero"].sum())
+    n_ws_agl_zero = int(overlap_summary["ward_small_agl_zero"])
+    n_ws_agl_pos = int(overlap_summary["ward_small_agl_positive"])
+    n_three_way = int(overlap_summary["ward_small_c1_agl_zero"])
+    n_c1_agl_pos = int(((df["cluster_k2"] == 1) & (~df["agl_zero"])).sum())
+
+    j_all = float(overlap_summary["jaccard_ward_small_vs_all_agl_zero"])
+    j_c1 = float(overlap_summary["jaccard_ward_small_vs_c1_agl_zero"])
+
+    assertion_specs: list[tuple[str, bool, str, str, str]] = [
+        (
+            "ward_small_exact_size_789",
+            n_ward_small == EXPECTED_WARD_SMALL_SIZE,
+            str(EXPECTED_WARD_SMALL_SIZE),
+            str(n_ward_small),
+            "Smaller Ward cluster must contain exactly 789 schools.",
+        ),
+        (
+            "ward_small_all_members_in_kmeans_c1",
+            all_c1 and (n_ward_small_c1 == EXPECTED_WARD_SMALL_IN_C1),
+            f"{EXPECTED_WARD_SMALL_IN_C1}/789 (cluster_k2 == 1)",
+            f"{n_ward_small_c1}/{n_ward_small}",
+            "Every smaller-Ward member must belong to Hellinger K-Means Cluster 1.",
+        ),
+        (
+            "ward_small_zero_members_in_kmeans_c2",
+            none_c2 and (n_ward_small_c2 == EXPECTED_WARD_SMALL_IN_C2),
+            f"{EXPECTED_WARD_SMALL_IN_C2}/789 (cluster_k2 == 2)",
+            f"{n_ward_small_c2}/{n_ward_small}",
+            "No smaller-Ward member may belong to Hellinger K-Means Cluster 2.",
+        ),
+        (
+            "cohort_total_agl_zero_exact_822",
+            n_total_agl_zero == EXPECTED_TOTAL_AGL_ZERO,
+            str(EXPECTED_TOTAL_AGL_ZERO),
+            str(n_total_agl_zero),
+            "Full 5,841-school cohort must contain exactly 822 AGL-zero schools.",
+        ),
+        (
+            "ward_small_agl_zero_overlap_exact_719",
+            (n_ws_agl_zero == EXPECTED_WARD_SMALL_AGL_ZERO)
+            and (n_three_way == EXPECTED_WARD_SMALL_AGL_ZERO),
+            str(EXPECTED_WARD_SMALL_AGL_ZERO),
+            f"pairwise={n_ws_agl_zero}, three_way={n_three_way}",
+            "Smaller Ward cluster overlap with AGL-zero schools must equal 719.",
+        ),
+        (
+            "ward_small_positive_agl_exact_70",
+            n_ws_agl_pos == EXPECTED_WARD_SMALL_AGL_POS,
+            str(EXPECTED_WARD_SMALL_AGL_POS),
+            str(n_ws_agl_pos),
+            "Smaller Ward cluster positive-AGL count must equal 70.",
+        ),
+        (
+            "jaccard_ward_small_vs_all_agl_zero",
+            math.isclose(j_all, EXPECTED_JACCARD_WS_ALL_AGL0, abs_tol=jaccard_tol),
+            f"{EXPECTED_JACCARD_WS_ALL_AGL0:.6f} (+/- {jaccard_tol})",
+            f"{j_all:.6f}",
+            "Jaccard(Smaller Ward, All AGL-zero) must match 0.806054 within tolerance.",
+        ),
+        (
+            "jaccard_ward_small_vs_c1_agl_zero",
+            math.isclose(j_c1, EXPECTED_JACCARD_WS_C1_AGL0, abs_tol=jaccard_tol),
+            f"{EXPECTED_JACCARD_WS_C1_AGL0:.6f} (+/- {jaccard_tol})",
+            f"{j_c1:.6f}",
+            "Jaccard(Smaller Ward, Cluster 1 AGL-zero) must match 0.820776 within tolerance.",
+        ),
+        (
+            "kmeans_c1_remaining_positive_agl_exact_1911",
+            n_c1_agl_pos == EXPECTED_C1_AGL_POS,
+            str(EXPECTED_C1_AGL_POS),
+            str(n_c1_agl_pos),
+            "Removing AGL-zero schools from Cluster 1 must leave 1,911 positive-AGL schools.",
+        ),
+    ]
+
+    records: list[dict[str, Any]] = []
+    for name, passed, expected, observed, detail in assertion_specs:
+        records.append(
+            {
+                "assertion_name": name,
+                "passed": bool(passed),
+                "expected": expected,
+                "observed": observed,
+                "detail": detail,
+            }
+        )
+        level = logging.INFO if passed else logging.ERROR
+        logger.log(
+            level,
+            "[Nesting Validation] %s -> %s (expected=%s, observed=%s)",
+            name,
+            "PASS" if passed else "FAIL",
+            expected,
+            observed,
+        )
+
+    failed = [r for r in records if not r["passed"]]
+    if failed:
+        failed_summary = "; ".join(
+            f"{r['assertion_name']} (expected={r['expected']}, observed={r['observed']})"
+            for r in failed
+        )
+        raise AssertionError(f"Ward nesting validation failed: {failed_summary}")
+
+    report = {
+        "all_assertions_passed": True,
+        "total_checks": len(records),
+        "passed_count": len(records),
+        "nested_relationship_verified": True,
+        "summary_statement": (
+            "The smaller Ward cluster (n=789) is 100% nested inside Hellinger K-Means Cluster 1 "
+            "(789/789 in Cluster 1; 0/789 in Cluster 2), comprising 719 AGL-zero schools and "
+            "70 positive-AGL schools (Jaccard vs. all AGL-zero = 0.806054; Jaccard vs. Cluster 1 "
+            "AGL-zero = 0.820776)."
+        ),
+        "checks": records,
+    }
+    return pd.DataFrame(records), report
 
 
 # ---------------------------------------------------------------------------
@@ -1374,7 +1533,6 @@ def plot_fig02_ward_small_vs_kmeans_composition(
     ax0 = axes[0]
     for idx, (label, sub, color) in enumerate(subgroups):
         means = [sub[f"pct_{k}"].mean() for k in BAND_KEYS]
-        sds = [sub[f"pct_{k}"].std(ddof=1) for k in BAND_KEYS]
         bars = ax0.bar(
             x + (idx - 1) * width,
             means,
@@ -1880,6 +2038,7 @@ def write_interpretation_summary(
     ward_summary: dict[str, Any],
     agl_km_summary: dict[str, Any],
     overlap_summary: dict[str, Any],
+    nesting_validation: dict[str, Any],
     sens_summary: dict[str, Any],
     sens_df: pd.DataFrame,
 ) -> None:
@@ -1897,9 +2056,9 @@ def write_interpretation_summary(
         "# Phase 04 Diagnostic Summary: AGL-Zero Sensitivity and Ward Cluster Overlap",
         "",
         "## Scope and Diagnostic Framing",
-        "- This analysis is a targeted boundary-sensitivity diagnostic of the authoritative "
-        "two-cluster Hellinger K-Means partition (`N = 5,841` schools; Cluster 1 = `2,717`, "
-        "Cluster 2 = `3,124`).",
+        "- This analysis is a **boundary-subset and profile-sensitivity diagnostic** of the authoritative "
+        "two-cluster Hellinger K-Means partition (`N = 5,841` schools; `645,545` learners; "
+        "Cluster 1 = `2,717`, Cluster 2 = `3,124`).",
         "- Cluster labels (`Cluster 1` and `Cluster 2`) are descriptive presentation labels, "
         "not public quality rankings.",
         "- No new k-selection was conducted and the authoritative K-Means partition was not refit.",
@@ -1910,9 +2069,11 @@ def write_interpretation_summary(
         "with all five proficiency count columns summing to `n_test_takers`.",
         f"- **Ward k=2 reproduction verified:** cluster sizes = `{ward_summary['large_cluster_size']:,}` "
         f"and `{ward_summary['small_cluster_size']:,}`; Ward vs. K-Means ARI = "
-        f"`{ward_summary['ward_vs_kmeans_ari']:.4f}` (NMI = `{ward_summary['ward_vs_kmeans_nmi']:.4f}`).",
+        f"`{ward_summary['ward_vs_kmeans_ari']:.6f}` (NMI = `{ward_summary['ward_vs_kmeans_nmi']:.6f}`).",
         f"- **Smaller Ward cluster AGL summary:** mean AGL = `{ward_summary['smaller_ward_mean_agl_pct']:.4f}%`, "
         f"median AGL = `{ward_summary['smaller_ward_median_agl_pct']:.4f}%`.",
+        f"- **Automated nesting assertions passed:** `{nesting_validation['all_assertions_passed']}` "
+        f"(`{nesting_validation['passed_count']}/{nesting_validation['total_checks']}` checks verified).",
         "",
         "## 2. Research Question Findings",
         "",
@@ -1925,28 +2086,33 @@ def write_interpretation_summary(
         f"(descriptive Cramér's V = `{agl_km_summary['descriptive_cramers_v']:.4f}`; descriptive only "
         "because both variables derive from the same proficiency compositions).",
         "",
-        "### RQ2: How much overlap exists between the smaller Ward cluster and AGL-zero schools?",
-        f"- The smaller Ward cluster (`n = {overlap_summary['ward_small_total']:,}`) and the overall "
-        f"AGL-zero subset (`n = {c1_z + c2_z:,}`) are **not** identical sets:",
-        f"  - Schools in smaller Ward cluster with `AGL == 0`: `{overlap_summary['ward_small_agl_zero']:,}` "
-        f"(`{overlap_summary['ward_small_agl_zero_pct']:.2f}%` of the smaller Ward cluster).",
-        f"  - Schools in smaller Ward cluster with `AGL > 0`: `{overlap_summary['ward_small_agl_positive']:,}` "
+        "### RQ2: How much overlap exists between the smaller Ward cluster, K-Means clusters, and AGL-zero schools?",
+        f"- **Complete nesting inside Cluster 1:** All `{overlap_summary['ward_small_in_kmeans_c1']:,}` "
+        f"of the `{overlap_summary['ward_small_total']:,}` smaller-Ward schools "
+        f"(`{overlap_summary['ward_small_in_kmeans_c1_pct']:.2f}%`) belong to Hellinger K-Means Cluster 1, "
+        f"and `{overlap_summary['ward_small_in_kmeans_c2']:,}` (`{overlap_summary['ward_small_in_kmeans_c2_pct']:.2f}%`) "
+        "belong to Cluster 2.",
+        f"- **Composition by AGL-zero status:** Within the `{overlap_summary['ward_small_total']:,}` "
+        "smaller-Ward schools:",
+        f"  - Schools with exact `AGL == 0`: `{overlap_summary['ward_small_agl_zero']:,}` "
+        f"(`{overlap_summary['ward_small_agl_zero_pct']:.2f}%` of the smaller Ward cluster; "
+        f"capturing `{overlap_summary['ward_small_agl_zero']:,}` of the `{c1_z + c2_z:,}` cohort-wide AGL-zero schools).",
+        f"  - Schools with positive AGL counts (`AGL > 0`): `{overlap_summary['ward_small_agl_positive']:,}` "
         f"(`{overlap_summary['ward_small_agl_positive_pct']:.2f}%` of the smaller Ward cluster).",
+        "- **Set similarity and three-way intersection:**",
         f"  - Jaccard similarity between smaller Ward cluster and all AGL-zero schools: "
-        f"`{overlap_summary['jaccard_ward_small_vs_all_agl_zero']:.4f}`.",
+        f"`{overlap_summary['jaccard_ward_small_vs_all_agl_zero']:.6f}`.",
         f"  - Three-way intersection (`Smaller Ward Cluster ∩ K-Means Cluster 1 ∩ AGL == 0`): "
         f"`{overlap_summary['ward_small_c1_agl_zero']:,}` schools "
-        f"(Jaccard vs. Cluster 1 AGL-zero = `{overlap_summary['jaccard_ward_small_vs_c1_agl_zero']:.4f}`).",
-        f"  - K-Means membership of the `{overlap_summary['ward_small_total']:,}` smaller Ward schools: "
-        f"`{overlap_summary['ward_small_in_kmeans_c1']:,}` (`{overlap_summary['ward_small_in_kmeans_c1_pct']:.2f}%`) "
-        f"in Cluster 1 and `{overlap_summary['ward_small_in_kmeans_c2']:,}` "
-        f"(`{overlap_summary['ward_small_in_kmeans_c2_pct']:.2f}%`) in Cluster 2.",
+        f"(Jaccard vs. Cluster 1 AGL-zero = `{overlap_summary['jaccard_ward_small_vs_c1_agl_zero']:.6f}`).",
         "",
         "### RQ3: Does removing AGL-zero schools materially change K-Means Cluster 1's descriptive profile?",
         f"- Excluding the `{sens_summary['removed_agl_zero_schools']:,}` AGL-zero schools "
         f"(`{sens_summary['removed_agl_zero_school_pct']:.2f}%` of Cluster 1 schools; "
         f"`{sens_summary['removed_agl_zero_learner_pct']:.2f}%` of Cluster 1 learners) leaves "
-        f"`{sens_summary['c1_agl_positive_schools']:,}` positive-AGL schools in Cluster 1:",
+        f"`{sens_summary['c1_agl_positive_schools']:,}` positive-AGL schools in Cluster 1. "
+        "Across all five proficiency bands, the descriptive profile of those "
+        f"`{sens_summary['c1_agl_positive_schools']:,}` positive-AGL schools remains distinct from Cluster 2:",
         "",
         "| Proficiency Band | C1 Orig Mean (%) | C1 (AGL>0) Mean (%) | C2 Ref Mean (%) | Shift (C1 AGL>0 - C1 Orig) | Shift as % of C1–C2 Gap |",
         "|---|---:|---:|---:|---:|---:|",
@@ -1962,18 +2128,26 @@ def write_interpretation_summary(
     lines.extend(
         [
             "",
-            "### RQ4: Boundary subset vs. distinct structural grouping",
-            "- Rather than extracting the exact AGL-zero boundary set, Ward linkage (`n = 789`) isolates "
-            "a compact subset characterized by very low AGL and a distinct lower-band profile that cuts across "
-            "both K-Means clusters (`ARI = 0.1131`).",
+            "### RQ4: Boundary subset vs. nested structural grouping",
+            "- The smaller Ward cluster is entirely nested within Hellinger K-Means Cluster 1. "
+            "It captures a concentrated low-AGL subset, including 719 schools with zero AGL learners "
+            "and 70 schools with positive AGL counts. It is not an alternative partition cutting across "
+            "both Hellinger clusters.",
+            f"- The modest global agreement (`ARI = {ward_summary['ward_vs_kmeans_ari']:.6f}`, "
+            f"`NMI = {ward_summary['ward_vs_kmeans_nmi']:.6f}`) reflects granularity and size asymmetry "
+            f"(`789` vs. `2,717` schools), not cross-cutting cluster assignments.",
             "",
             "## Explicit Interpretation Restrictions",
-            "1. **Do not treat the smaller Ward cluster as a superior typology.**",
-            "2. **Do not describe every school in the smaller Ward cluster as AGL-zero** "
-            f"(`{overlap_summary['ward_small_agl_positive']:,}` schools have positive AGL counts).",
-            "3. **Do not claim that low Ward-vs-K-Means ARI invalidates the Hellinger K-Means partition.**",
-            "4. **Do not claim that excluding AGL-zero schools validates the entire Hellinger solution.**",
-            "5. **Treat school IDs strictly as administrative identifiers, never as public rankings.**",
+            "1. **Do not describe the smaller Ward cluster as a separate school-quality type** or superior typology.",
+            "2. **Do not claim that Ward clustering validates Hellinger K-Means** (nor that low ARI invalidates it).",
+            "3. **Do not claim that every smaller-Ward school has AGL zero** "
+            f"(`{overlap_summary['ward_small_agl_positive']:,}` smaller-Ward schools have positive AGL counts).",
+            "4. **Do not state that the smaller Ward cluster crosses both Hellinger clusters** "
+            f"(`{overlap_summary['ward_small_in_kmeans_c1']:,}/{overlap_summary['ward_small_total']:,}` "
+            "are nested inside Cluster 1).",
+            "5. **Do not claim that removing AGL-zero schools independently validates the entire partition** "
+            "(this is a descriptive boundary-subset and profile-sensitivity diagnostic).",
+            "6. **Treat school IDs strictly as administrative identifiers, never as public rankings.**",
         ]
     )
 
@@ -2177,13 +2351,23 @@ def main() -> int:
         metadata["agl_zero_by_kmeans"] = agl_km_summary
         metadata["agl_zero_by_ward"] = agl_ward_summary
 
-        # Task 4: Ward overlap analysis
+        # Task 4: Ward overlap analysis and strict nesting assertions
         wk_df, overlap_df, overlap_summary = analyze_ward_overlap(
             df=df, ward_summary=ward_summary, logger=logger
         )
+        nesting_val_df, nesting_val_report = validate_ward_nesting_invariants(
+            df=df, overlap_summary=overlap_summary, logger=logger
+        )
         wk_df.to_csv(dirs["tables"] / "ward_kmeans_crosstab.csv", index=False)
         overlap_df.to_csv(dirs["tables"] / "ward_small_cluster_overlap.csv", index=False)
+        nesting_val_df.to_csv(dirs["tables"] / "ward_nesting_validation.csv", index=False)
+        (dirs["diagnostics"] / "ward_nesting_validation.json").write_text(
+            json.dumps(nesting_val_report, indent=2), encoding="utf-8"
+        )
         metadata["ward_overlap"] = overlap_summary
+        metadata["ward_nesting_validation"] = {
+            k: v for k, v in nesting_val_report.items() if k != "checks"
+        }
 
         # Task 5: Descriptive profile sensitivity of Cluster 1 with and without AGL-zero schools
         profile_df, sens_df, sens_summary = compute_cluster1_sensitivity(df=df, logger=logger)
@@ -2231,6 +2415,7 @@ def main() -> int:
             ward_summary=ward_summary,
             agl_km_summary=agl_km_summary,
             overlap_summary=overlap_summary,
+            nesting_validation=nesting_val_report,
             sens_summary=sens_summary,
             sens_df=sens_df,
         )

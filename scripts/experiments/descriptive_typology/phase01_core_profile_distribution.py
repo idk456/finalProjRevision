@@ -13,14 +13,14 @@ Purpose:
     645,545 test takers).
 
 Key Operations:
-    1. Strict one-to-one data validation and cohort integrity verification.
-    2. Independent recalculation and reconciliation against existing k=2 summary tables.
-    3. School-weighted mean vs. learner-weighted pooled composition analysis.
-    4. Hellinger-centroid-derived representative composition calculation and comparison.
-    5. Non-parametric distribution overlap, quantile summaries, and effect sizes
+1. Strict one-to-one data validation and cohort integrity verification.
+2. Independent recalculation and reconciliation against existing k=2 summary tables.
+3. School-weighted mean vs. learner-weighted pooled composition analysis.
+4. Hellinger-centroid-derived representative composition calculation and comparison.
+5. Non-parametric distribution overlap, quantile summaries, and effect sizes
        (rank-biserial correlation and probability of superiority; no hypothesis-test
        p-values used for circular cluster validation).
-    6. Five publication-quality diagnostic figures and structured markdown/JSON reports.
+6. Five publication-quality diagnostic figures and structured markdown/JSON reports.
 
 Usage:
     python scripts/experiments/descriptive_typology/phase01_core_profile_distribution.py
@@ -56,6 +56,9 @@ EXPECTED_TOTAL_SCHOOLS: int = 5841
 EXPECTED_CLUSTER_SCHOOLS: dict[int, int] = {1: 2717, 2: 3124}
 EXPECTED_TOTAL_LEARNERS: int = 645545
 EXPECTED_CLUSTER_LEARNERS: dict[int, int] = {1: 269559, 2: 375986}
+
+METRIC_SCHOOL_WEIGHTED_MEAN: str = "school_weighted_mean_pp"
+METRIC_LEARNER_WEIGHTED_POOLED: str = "learner_weighted_pp"
 
 BAND_SPECS: list[dict[str, str]] = [
     {
@@ -679,50 +682,89 @@ def _normalize_cluster_id(val: Any) -> int | None:
 
 
 def _normalize_metric_token(token: Any) -> str | None:
-    """Map existing table metric names to canonical columns in cluster_profile_summary."""
+    """Map existing table metric names to explicit canonical metric identifiers."""
     if token is None or (isinstance(token, float) and np.isnan(token)):
         return None
     s = re.sub(r"[^a-z0-9]+", "_", str(token).strip().lower()).strip("_")
     metric_map = {
-        "mean": "mean_pp",
-        "arithmetic_mean": "mean_pp",
-        "school_mean": "mean_pp",
-        "school_weighted": "mean_pp",
-        "school_weighted_mean": "mean_pp",
-        "unweighted_mean": "mean_pp",
-        "mean_pp": "mean_pp",
-        "learner_weighted": "learner_weighted_pp",
-        "learner_weighted_mean": "learner_weighted_pp",
-        "learner_weighted_pp": "learner_weighted_pp",
-        "pooled": "learner_weighted_pp",
-        "pooled_mean": "learner_weighted_pp",
-        "pooled_share": "learner_weighted_pp",
+        # Explicit school-weighted arithmetic mean identifiers
+        "mean": METRIC_SCHOOL_WEIGHTED_MEAN,
+        "mean_pct": METRIC_SCHOOL_WEIGHTED_MEAN,
+        "mean_percent": METRIC_SCHOOL_WEIGHTED_MEAN,
+        "mean_prop": METRIC_SCHOOL_WEIGHTED_MEAN,
+        "mean_proportion": METRIC_SCHOOL_WEIGHTED_MEAN,
+        "arithmetic_mean": METRIC_SCHOOL_WEIGHTED_MEAN,
+        "arithmetic_mean_pct": METRIC_SCHOOL_WEIGHTED_MEAN,
+        "school_mean": METRIC_SCHOOL_WEIGHTED_MEAN,
+        "school_mean_pct": METRIC_SCHOOL_WEIGHTED_MEAN,
+        "school_weighted": METRIC_SCHOOL_WEIGHTED_MEAN,
+        "school_weighted_mean": METRIC_SCHOOL_WEIGHTED_MEAN,
+        "school_weighted_pct": METRIC_SCHOOL_WEIGHTED_MEAN,
+        "school_weighted_mean_pp": METRIC_SCHOOL_WEIGHTED_MEAN,
+        "unweighted_mean": METRIC_SCHOOL_WEIGHTED_MEAN,
+        "mean_pp": METRIC_SCHOOL_WEIGHTED_MEAN,
+        # Explicit learner-weighted pooled proportion identifiers
+        "learner_weighted": METRIC_LEARNER_WEIGHTED_POOLED,
+        "learner_weighted_mean": METRIC_LEARNER_WEIGHTED_POOLED,
+        "learner_weighted_pct": METRIC_LEARNER_WEIGHTED_POOLED,
+        "learner_weighted_prop": METRIC_LEARNER_WEIGHTED_POOLED,
+        "learner_weighted_proportion": METRIC_LEARNER_WEIGHTED_POOLED,
+        "learner_weighted_pp": METRIC_LEARNER_WEIGHTED_POOLED,
+        "pooled": METRIC_LEARNER_WEIGHTED_POOLED,
+        "pooled_pct": METRIC_LEARNER_WEIGHTED_POOLED,
+        "pooled_percent": METRIC_LEARNER_WEIGHTED_POOLED,
+        "pooled_prop": METRIC_LEARNER_WEIGHTED_POOLED,
+        "pooled_proportion": METRIC_LEARNER_WEIGHTED_POOLED,
+        "pooled_mean": METRIC_LEARNER_WEIGHTED_POOLED,
+        "pooled_share": METRIC_LEARNER_WEIGHTED_POOLED,
+        "supplementary_pooled": METRIC_LEARNER_WEIGHTED_POOLED,
+        "supplementary_pooled_pct": METRIC_LEARNER_WEIGHTED_POOLED,
+        "supplementary_pooled_percent": METRIC_LEARNER_WEIGHTED_POOLED,
+        "supplementary_pooled_prop": METRIC_LEARNER_WEIGHTED_POOLED,
+        "supplementary_pooled_proportion": METRIC_LEARNER_WEIGHTED_POOLED,
+        "supplementary_pooled_pp": METRIC_LEARNER_WEIGHTED_POOLED,
+        # Median and dispersion metrics
         "median": "median_pp",
+        "median_pct": "median_pp",
         "p50": "median_pp",
+        "p50_pct": "median_pp",
         "q50": "median_pp",
+        "q50_pct": "median_pp",
         "median_pp": "median_pp",
         "sd": "sd_pp",
+        "sd_pct": "sd_pp",
         "std": "sd_pp",
+        "std_pct": "sd_pp",
         "std_dev": "sd_pp",
+        "std_dev_pct": "sd_pp",
         "standard_deviation": "sd_pp",
         "sd_pp": "sd_pp",
         "q25": "q25_pp",
+        "q25_pct": "q25_pp",
         "p25": "q25_pp",
+        "p25_pct": "q25_pp",
         "q1": "q25_pp",
+        "q1_pct": "q25_pp",
         "25th_percentile": "q25_pp",
         "q25_pp": "q25_pp",
         "q75": "q75_pp",
+        "q75_pct": "q75_pp",
         "p75": "q75_pp",
+        "p75_pct": "q75_pp",
         "q3": "q75_pp",
+        "q3_pct": "q75_pp",
         "75th_percentile": "q75_pp",
         "q75_pp": "q75_pp",
         "iqr": "iqr_pp",
+        "iqr_pct": "iqr_pp",
         "interquartile_range": "iqr_pp",
         "iqr_pp": "iqr_pp",
         "min": "min_pp",
+        "min_pct": "min_pp",
         "minimum": "min_pp",
         "min_pp": "min_pp",
         "max": "max_pp",
+        "max_pct": "max_pp",
         "maximum": "max_pp",
         "max_pp": "max_pp",
         "zero_count": "zero_count_schools",
@@ -737,6 +779,9 @@ def _normalize_metric_token(token: Any) -> str | None:
         "n_schools": "n_schools",
         "school_count": "n_schools",
         "count": "n_schools",
+        "n_learners": "n_learners",
+        "total_learners": "n_learners",
+        "learner_count": "n_learners",
         "pct_schools": "pct_retained_schools",
         "school_pct": "pct_retained_schools",
         "pct_retained_schools": "pct_retained_schools",
@@ -746,32 +791,39 @@ def _normalize_metric_token(token: Any) -> str | None:
 
 def reconcile_existing_profiles(
     summary_df: pd.DataFrame,
+    school_df: pd.DataFrame,
     learner_df: pd.DataFrame,
     existing_dir: Path,
     logger: logging.Logger,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """
     Reconcile freshly computed descriptive metrics against existing k=2 records in:
-      - cluster_profiles_median.csv
-      - cluster_profiles_arithmetic.csv
-      - cluster_profile_dispersion.csv
+    - cluster_profiles_median.csv
+    - cluster_profiles_arithmetic.csv
+    - cluster_profile_dispersion.csv
 
     Handles wide, long, and band-indexed schemas and automatically detects [0, 1]
-    vs [0, 100] proportion scaling without hiding discrepancies.
+    vs [0, 100] proportion scaling without hiding discrepancies, using explicit
+    metric identifiers so school-weighted arithmetic means and learner-weighted
+    pooled shares are never conflated.
     """
     target_files = [
         ("cluster_profiles_median.csv", "median_pp"),
-        ("cluster_profiles_arithmetic.csv", "mean_pp"),
+        ("cluster_profiles_arithmetic.csv", None),
         ("cluster_profile_dispersion.csv", None),
     ]
 
     lookup: dict[tuple[int, str], dict[str, Any]] = {}
     for row in summary_df.loc[summary_df["cluster_k2"].isin([1, 2])].to_dict(orient="records"):
         lookup[(int(row["cluster_k2"]), str(row["band_key"]))] = dict(row)
+    for row in school_df.loc[school_df["cluster_k2"].isin([1, 2])].to_dict(orient="records"):
+        key = (int(row["cluster_k2"]), str(row["band_key"]))
+        if key in lookup:
+            lookup[key][METRIC_SCHOOL_WEIGHTED_MEAN] = float(row["school_weighted_mean_pp"])
     for row in learner_df.loc[learner_df["cluster_k2"].isin([1, 2])].to_dict(orient="records"):
         key = (int(row["cluster_k2"]), str(row["band_key"]))
         if key in lookup:
-            lookup[key]["learner_weighted_pp"] = float(row["learner_weighted_pp"])
+            lookup[key][METRIC_LEARNER_WEIGHTED_POOLED] = float(row["learner_weighted_pp"])
 
     reconciliation_rows: list[dict[str, Any]] = []
     file_statuses: dict[str, Any] = {}
@@ -837,6 +889,7 @@ def reconcile_existing_profiles(
         )
 
         extracted: list[tuple[int, str, str, float, str]] = []
+        unmapped_fields: set[str] = set()
 
         if cluster_col is not None and band_col is not None:
             for _, r in tbl.iterrows():
@@ -850,6 +903,8 @@ def reconcile_existing_profiles(
                     val = pd.to_numeric(r[val_col], errors="coerce")
                     if mkey is not None and pd.notna(val):
                         extracted.append((cid, bkey, mkey, float(val), str(r[metric_col])))
+                    elif pd.notna(val):
+                        unmapped_fields.add(str(r[metric_col]))
                 else:
                     row_metric = _normalize_metric_token(r[metric_col]) if metric_col else None
                     for col in tbl.columns:
@@ -859,6 +914,8 @@ def reconcile_existing_profiles(
                         val = pd.to_numeric(r[col], errors="coerce")
                         if mkey is not None and pd.notna(val):
                             extracted.append((cid, bkey, mkey, float(val), col))
+                        elif pd.notna(val):
+                            unmapped_fields.add(col)
 
         elif cluster_col is not None and band_col is None:
             for _, r in tbl.iterrows():
@@ -895,6 +952,8 @@ def reconcile_existing_profiles(
                     val = pd.to_numeric(r[col], errors="coerce")
                     if mkey is not None and pd.notna(val):
                         extracted.append((cid, bkey, mkey, float(val), col))
+                    elif pd.notna(val):
+                        unmapped_fields.add(col)
 
         elif band_col is not None and cluster_col is None:
             for _, r in tbl.iterrows():
@@ -919,6 +978,13 @@ def reconcile_existing_profiles(
                     val = pd.to_numeric(r[col], errors="coerce")
                     if mkey is not None and pd.notna(val):
                         extracted.append((cid, bkey, mkey, float(val), col))
+                    elif pd.notna(val):
+                        unmapped_fields.add(col)
+
+        if unmapped_fields:
+            raise DataValidationError(
+                f"Unmapped metric field(s) in {filename}: {sorted(unmapped_fields)}"
+            )
 
         if not extracted:
             logger.warning(
@@ -951,8 +1017,9 @@ def reconcile_existing_profiles(
             continue
 
         prop_metrics = {
+            METRIC_SCHOOL_WEIGHTED_MEAN,
+            METRIC_LEARNER_WEIGHTED_POOLED,
             "mean_pp",
-            "learner_weighted_pp",
             "median_pp",
             "sd_pp",
             "q25_pp",
@@ -991,12 +1058,20 @@ def reconcile_existing_profiles(
                 note += "; existing table used population SD (ddof=0) vs sample SD (ddof=1)."
                 discrepancy_cnt += 1
             elif (
-                mkey == "mean_pp"
-                and "learner_weighted_pp" in new_row
-                and abs(float(new_row["learner_weighted_pp"]) - scaled_val) <= 1e-4
+                mkey == METRIC_SCHOOL_WEIGHTED_MEAN
+                and METRIC_LEARNER_WEIGHTED_POOLED in new_row
+                and abs(float(new_row[METRIC_LEARNER_WEIGHTED_POOLED]) - scaled_val) <= 1e-4
             ):
                 status = "LEARNER_WEIGHTED_VS_SCHOOL_WEIGHTED"
                 note += "; existing column matches learner-weighted pooled share rather than school-weighted mean."
+                discrepancy_cnt += 1
+            elif (
+                mkey == METRIC_LEARNER_WEIGHTED_POOLED
+                and METRIC_SCHOOL_WEIGHTED_MEAN in new_row
+                and abs(float(new_row[METRIC_SCHOOL_WEIGHTED_MEAN]) - scaled_val) <= 1e-4
+            ):
+                status = "SCHOOL_WEIGHTED_VS_LEARNER_WEIGHTED"
+                note += "; existing column matches school-weighted mean rather than learner-weighted pooled share."
                 discrepancy_cnt += 1
             else:
                 status = "DISCREPANCY"
@@ -1039,6 +1114,212 @@ def reconcile_existing_profiles(
     return pd.DataFrame(reconciliation_rows), file_statuses
 
 
+def validate_reconciliation_and_compositions(
+    cohort_df: pd.DataFrame,
+    summary_df: pd.DataFrame,
+    school_weighted_df: pd.DataFrame,
+    learner_weighted_df: pd.DataFrame,
+    reconciliation_df: pd.DataFrame,
+    reconciliation_status: dict[str, Any],
+    logger: logging.Logger,
+) -> None:
+    """
+    Verify post-reconciliation invariants with explicit floating-point tolerances:
+    1. School-weighted five-band composition sums to 100% for each cluster.
+    2. Learner-weighted five-band pooled composition sums to 100% for each cluster.
+    3. Learner-weighted pooled values equal summed band counts / total learners.
+    4. The ten previously misclassified supplementary_pooled_pct_* entries reconcile as MATCH.
+    5. School counts and learner counts remain identical to the authoritative cohort.
+    6. Existing median and dispersion reconciliations remain unchanged.
+    """
+    expected_band_keys = {b["key"] for b in BAND_SPECS}
+
+    # 1. School-weighted five-band composition sums to 100% for each cluster
+    for cid in (1, 2):
+        sw_sub = school_weighted_df.loc[school_weighted_df["cluster_k2"] == cid]
+        assert len(sw_sub) == len(BAND_SPECS), (
+            f"Cluster {cid} school-weighted table expected {len(BAND_SPECS)} bands, got {len(sw_sub)}"
+        )
+        sw_sum_pp = float(sw_sub["school_weighted_mean_pp"].sum())
+        assert np.isclose(sw_sum_pp, 100.0, atol=1e-6, rtol=0.0), (
+            f"Cluster {cid} school-weighted composition sum != 100%: {sw_sum_pp:.8f}%"
+        )
+        summary_mean_sum_pp = float(
+            summary_df.loc[summary_df["cluster_k2"] == cid, "mean_pp"].sum()
+        )
+        assert np.isclose(summary_mean_sum_pp, 100.0, atol=1e-6, rtol=0.0), (
+            f"Cluster {cid} summary mean_pp sum != 100%: {summary_mean_sum_pp:.8f}%"
+        )
+
+    # 2. Learner-weighted five-band pooled composition sums to 100% for each cluster
+    for cid in (1, 2):
+        lw_sub = learner_weighted_df.loc[learner_weighted_df["cluster_k2"] == cid]
+        assert len(lw_sub) == len(BAND_SPECS), (
+            f"Cluster {cid} learner-weighted table expected {len(BAND_SPECS)} bands, got {len(lw_sub)}"
+        )
+        lw_sum_pp = float(lw_sub["learner_weighted_pp"].sum())
+        assert np.isclose(lw_sum_pp, 100.0, atol=1e-9, rtol=0.0), (
+            f"Cluster {cid} learner-weighted pooled composition sum != 100%: {lw_sum_pp:.10f}%"
+        )
+
+    # 3. Learner-weighted pooled values equal summed band counts / total learners
+    for cid in (1, 2):
+        c_mask = cohort_df["cluster_k2"] == cid
+        expected_total_learners = int(cohort_df.loc[c_mask, "n_test_takers"].sum())
+        for band in BAND_SPECS:
+            bkey = band["key"]
+            expected_band_learners = int(cohort_df.loc[c_mask, band["count_col"]].sum())
+            expected_lw_prop = expected_band_learners / expected_total_learners
+            expected_lw_pp = expected_lw_prop * 100.0
+
+            lw_row = learner_weighted_df.loc[
+                (learner_weighted_df["cluster_k2"] == cid)
+                & (learner_weighted_df["band_key"] == bkey)
+            ].iloc[0]
+
+            assert int(lw_row["band_learner_count"]) == expected_band_learners, (
+                f"Cluster {cid} {bkey} band_learner_count mismatch: "
+                f"{lw_row['band_learner_count']} != {expected_band_learners}"
+            )
+            assert int(lw_row["total_cluster_learners"]) == expected_total_learners, (
+                f"Cluster {cid} {bkey} total_cluster_learners mismatch: "
+                f"{lw_row['total_cluster_learners']} != {expected_total_learners}"
+            )
+            assert np.isclose(
+                float(lw_row["learner_weighted_prop"]), expected_lw_prop, atol=1e-12, rtol=0.0
+            ), (
+                f"Cluster {cid} {bkey} learner_weighted_prop mismatch: "
+                f"{lw_row['learner_weighted_prop']:.14f} != {expected_lw_prop:.14f}"
+            )
+            assert np.isclose(
+                float(lw_row["learner_weighted_pp"]), expected_lw_pp, atol=1e-10, rtol=0.0
+            ), (
+                f"Cluster {cid} {bkey} learner_weighted_pp mismatch: "
+                f"{lw_row['learner_weighted_pp']:.12f} != {expected_lw_pp:.12f}"
+            )
+
+    # 4. The ten previously misclassified entries now reconcile correctly
+    arith_info = reconciliation_status.get("cluster_profiles_arithmetic.csv", {})
+    assert arith_info.get("exists") is True, (
+        "Reference file cluster_profiles_arithmetic.csv must exist for reconciliation verification."
+    )
+    arith_recon = reconciliation_df.loc[
+        reconciliation_df["source_file"] == "cluster_profiles_arithmetic.csv"
+    ]
+    lw_recon = arith_recon.loc[arith_recon["metric"] == METRIC_LEARNER_WEIGHTED_POOLED]
+    sw_recon = arith_recon.loc[arith_recon["metric"] == METRIC_SCHOOL_WEIGHTED_MEAN]
+
+    expected_pairs = {(cid, bkey) for cid in (1, 2) for bkey in expected_band_keys}
+    observed_lw_pairs = {
+        (int(r["cluster_k2"]), str(r["band_key"])) for _, r in lw_recon.iterrows()
+    }
+    observed_sw_pairs = {
+        (int(r["cluster_k2"]), str(r["band_key"])) for _, r in sw_recon.iterrows()
+    }
+
+    assert len(lw_recon) == 10 and observed_lw_pairs == expected_pairs, (
+        f"Expected 10 learner-weighted entries across (cluster, band), got {len(lw_recon)}: {observed_lw_pairs}"
+    )
+    assert len(sw_recon) == 10 and observed_sw_pairs == expected_pairs, (
+        f"Expected 10 school-weighted entries across (cluster, band), got {len(sw_recon)}: {observed_sw_pairs}"
+    )
+    assert int((reconciliation_df["status"] == "LEARNER_WEIGHTED_VS_SCHOOL_WEIGHTED").sum()) == 0, (
+        "Found residual LEARNER_WEIGHTED_VS_SCHOOL_WEIGHTED discrepancy flags."
+    )
+    assert (lw_recon["status"] == "MATCH").all() and float(lw_recon["abs_diff"].max()) <= 1e-4, (
+        f"Learner-weighted pooled entries failed MATCH check (<=1e-4 pp): "
+        f"{lw_recon[['cluster_k2', 'band_key', 'abs_diff', 'status']].to_dict(orient='records')}"
+    )
+    assert (sw_recon["status"] == "MATCH").all() and float(sw_recon["abs_diff"].max()) <= 1e-4, (
+        f"School-weighted mean entries failed MATCH check (<=1e-4 pp): "
+        f"{sw_recon[['cluster_k2', 'band_key', 'abs_diff', 'status']].to_dict(orient='records')}"
+    )
+    assert int(arith_info.get("discrepancies", -1)) == 0, (
+        f"Expected 0 discrepancies in cluster_profiles_arithmetic.csv, got {arith_info.get('discrepancies')}"
+    )
+
+    # 5. School counts and learner counts remain identical to the authoritative cohort
+    assert int(len(cohort_df)) == EXPECTED_TOTAL_SCHOOLS, (
+        f"Total schools {len(cohort_df)} != {EXPECTED_TOTAL_SCHOOLS}"
+    )
+    assert int(cohort_df["n_test_takers"].sum()) == EXPECTED_TOTAL_LEARNERS, (
+        f"Total learners {int(cohort_df['n_test_takers'].sum())} != {EXPECTED_TOTAL_LEARNERS}"
+    )
+    for cid in (1, 2):
+        c_sub = cohort_df.loc[cohort_df["cluster_k2"] == cid]
+        assert int(len(c_sub)) == EXPECTED_CLUSTER_SCHOOLS[cid], (
+            f"Cluster {cid} schools {len(c_sub)} != {EXPECTED_CLUSTER_SCHOOLS[cid]}"
+        )
+        assert int(c_sub["n_test_takers"].sum()) == EXPECTED_CLUSTER_LEARNERS[cid], (
+            f"Cluster {cid} learners {int(c_sub['n_test_takers'].sum())} != {EXPECTED_CLUSTER_LEARNERS[cid]}"
+        )
+        for tbl_name, tbl in [
+            ("summary_df", summary_df),
+            ("school_weighted_df", school_weighted_df),
+            ("learner_weighted_df", learner_weighted_df),
+        ]:
+            t_sub = tbl.loc[tbl["cluster_k2"] == cid]
+            assert (t_sub["n_schools"].astype(int) == EXPECTED_CLUSTER_SCHOOLS[cid]).all(), (
+                f"{tbl_name} Cluster {cid} n_schools drifted from {EXPECTED_CLUSTER_SCHOOLS[cid]}"
+            )
+
+        sum_sub = summary_df.loc[summary_df["cluster_k2"] == cid]
+        assert (sum_sub["n_learners"].astype(int) == EXPECTED_CLUSTER_LEARNERS[cid]).all(), (
+            f"summary_df Cluster {cid} n_learners drifted from {EXPECTED_CLUSTER_LEARNERS[cid]}"
+        )
+
+        lw_sub = learner_weighted_df.loc[learner_weighted_df["cluster_k2"] == cid]
+        assert (
+            lw_sub["total_cluster_learners"].astype(int) == EXPECTED_CLUSTER_LEARNERS[cid]
+        ).all(), (
+            f"learner_weighted_df Cluster {cid} total_cluster_learners drifted from {EXPECTED_CLUSTER_LEARNERS[cid]}"
+        )
+        assert int(lw_sub["band_learner_count"].sum()) == EXPECTED_CLUSTER_LEARNERS[cid], (
+            f"learner_weighted_df Cluster {cid} summed band_learner_count "
+            f"{int(lw_sub['band_learner_count'].sum())} != {EXPECTED_CLUSTER_LEARNERS[cid]}"
+        )
+
+    # 6. Existing median and dispersion reconciliations remain unchanged
+    median_info = reconciliation_status.get("cluster_profiles_median.csv", {})
+    assert median_info.get("exists") is True, (
+        "Reference file cluster_profiles_median.csv must exist for reconciliation verification."
+    )
+    median_recon = reconciliation_df.loc[
+        reconciliation_df["source_file"] == "cluster_profiles_median.csv"
+    ]
+    assert len(median_recon) == 10 and int(median_info.get("discrepancies", -1)) == 0, (
+        f"Median reconciliation expected 10 MATCH comparisons and 0 discrepancies, got "
+        f"comparisons={len(median_recon)}, discrepancies={median_info.get('discrepancies')}"
+    )
+    assert (median_recon["metric"] == "median_pp").all() and (
+        median_recon["status"] == "MATCH"
+    ).all(), "Median reconciliation metrics or statuses changed unexpectedly."
+
+    disp_info = reconciliation_status.get("cluster_profile_dispersion.csv", {})
+    assert disp_info.get("exists") is True, (
+        "Reference file cluster_profile_dispersion.csv must exist for reconciliation verification."
+    )
+    disp_recon = reconciliation_df.loc[
+        reconciliation_df["source_file"] == "cluster_profile_dispersion.csv"
+    ]
+    assert len(disp_recon) == 110 and int(disp_info.get("discrepancies", -1)) == 0, (
+        f"Dispersion reconciliation expected 110 MATCH comparisons and 0 discrepancies, got "
+        f"comparisons={len(disp_recon)}, discrepancies={disp_info.get('discrepancies')}"
+    )
+    assert (disp_recon["status"] == "MATCH").all() and float(disp_recon["abs_diff"].max()) <= 1e-4, (
+        "Dispersion reconciliation entries failed MATCH check (<=1e-4 pp)."
+    )
+    assert METRIC_LEARNER_WEIGHTED_POOLED not in set(disp_recon["metric"].unique()), (
+        "Dispersion reconciliation unexpectedly mapped a metric to learner_weighted_pp."
+    )
+
+    logger.info(
+        "All 6 post-reconciliation validation assertions passed (arithmetic: 20 MATCH / 0 discrepancies; "
+        "median: 10 MATCH / 0 discrepancies; dispersion: %d MATCH / 0 discrepancies).",
+        len(disp_recon),
+    )
+
+
 # ---------------------------------------------------------------------------
 # Task 3: School-Weighted vs. Learner-Weighted Composition
 # ---------------------------------------------------------------------------
@@ -1047,9 +1328,9 @@ def reconcile_existing_profiles(
 def compute_weighted_compositions(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Calculate:
-      1. School-weighted arithmetic mean composition (average school composition):
+1. School-weighted arithmetic mean composition (average school composition):
          p_bar_{c,j} = (1 / N_c) * sum_{i in c} p_{i,j}
-      2. Learner-weighted pooled composition (pooled learner distribution):
+2. Learner-weighted pooled composition (pooled learner distribution):
          P_{c,j} = (sum_{i in c} x_{i,j}) / (sum_{i in c} n_i)
     Both are reported in percentage points (0-100 scale).
     """
@@ -2128,12 +2409,23 @@ def main() -> int:
     logger.info("Reconciling recalculated statistics against existing k=2 reference tables...")
     reconciliation_df, reconciliation_status = reconcile_existing_profiles(
         summary_df=summary_df,
+        school_df=school_weighted_df,
         learner_df=learner_weighted_df,
         existing_dir=existing_tables_dir,
         logger=logger,
     )
     reconciliation_out = dirs["tables"] / "profile_reconciliation.csv"
     reconciliation_df.to_csv(reconciliation_out, index=False)
+
+    validate_reconciliation_and_compositions(
+        cohort_df=cohort_df,
+        summary_df=summary_df,
+        school_weighted_df=school_weighted_df,
+        learner_weighted_df=learner_weighted_df,
+        reconciliation_df=reconciliation_df,
+        reconciliation_status=reconciliation_status,
+        logger=logger,
+    )
 
     # Task 4: Hellinger centroid interpretation
     logger.info("Computing Hellinger-centroid-derived representative compositions...")

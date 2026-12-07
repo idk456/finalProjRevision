@@ -1,0 +1,2 @@
+school_id,n_test_takers,agl_decile,cluster_k2_canonical,agl_cluster_canonical,sqrt_agl_cluster_canonical,matched_agl_cluster_canonical,discordant_raw_agl,discordant_sqrt_agl,discordant_matched_agl,school_low_emerging_percent,school_high_emerging_percent,school_developing_percent,school_transitioning_percent,school_at_grade_level_percent
+101954,21,D9,2,2,2,2,False,False,False,0.0,0.0,0.0,0.0,1.0
