@@ -1,0 +1,59 @@
+================================================================================
+CRLA SY 2025–2026 FINAL HELLINGER K-MEANS VISUALIZATION VALIDATION REPORT
+================================================================================
+Generated at       : 2026-12-08 15:47:12
+Authoritative Run  : run_20261206_180448
+Dataset Path       : E:\Data Science\FinalProjRevision\data\CRLA_2025_2026.csv
+Assignments Path   : E:\Data Science\FinalProjRevision\outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\final\cluster_assignments.csv
+
+Raw CRLA dataset rows          : 6,121
+Assignment CSV rows            : 5,841
+school_id uniqueness check     : PASSED (0 duplicates in both files)
+Eligibility rule (n >= 12)    : 5,841 eligible / 6,121 raw schools
+1-to-1 Join verification       : PASSED (exact 5,841 matched eligible schools)
+Cluster label mapping          : {1: 'Cluster 1', 2: 'Cluster 2'}
+Proficiency extraction mode    : school_band_total_divided_by_n_test_takers
+  - Low Emerging    <- 'school_low_emerging_total' / 'n_test_takers'
+  - High Emerging   <- 'school_high_emerging_total' / 'n_test_takers'
+  - Developing      <- 'school_developing_total' / 'n_test_takers'
+  - Transitioning   <- 'school_transitioning_total' / 'n_test_takers'
+  - At Grade Level  <- 'school_at_grade_level_total' / 'n_test_takers'
+Cross-check vs *_percent cols  : PASSED ([0, 1] proportion scale; max diff = 0.0000 pp)
+Simplex closure verification   : PASSED across 5,841 schools (min_sum=1.000000, max_sum=1.000000, max_dev=2.22e-16)
+Exact zero counts per band     : {'Low Emerging': np.int64(122), 'High Emerging': np.int64(1274), 'Developing': np.int64(479), 'Transitioning': np.int64(92), 'At Grade Level': np.int64(822)}
+
+Cluster Size Verification:
+  - Cluster 1: n = 2,717 (46.52%) | Reference: n = 2,717
+  - Cluster 2: n = 3,124 (53.48%) | Reference: n = 3,124
+
+Unweighted Mean School-Level Proficiency Verification (%):
+  Cluster 1 (Emerging-concentrated composition):
+    * Low Emerging   : Observed =  38.08% | Reference =  38.08% | Diff = -0.0006 pp
+    * High Emerging  : Observed =  14.06% | Reference =  14.06% | Diff = +0.0032 pp
+    * Developing     : Observed =  16.43% | Reference =  16.43% | Diff = -0.0011 pp
+    * Transitioning  : Observed =  26.08% | Reference =  26.08% | Diff = +0.0029 pp
+    * At Grade Level : Observed =   5.35% | Reference =   5.35% | Diff = -0.0045 pp
+  Cluster 2 (Transitioning / At Grade Level-shifted composition):
+    * Low Emerging   : Observed =  24.41% | Reference =  24.41% | Diff = +0.0049 pp
+    * High Emerging  : Observed =   6.51% | Reference =   6.51% | Diff = -0.0008 pp
+    * Developing     : Observed =  11.21% | Reference =  11.21% | Diff = +0.0045 pp
+    * Transitioning  : Observed =  35.53% | Reference =  35.53% | Diff = -0.0008 pp
+    * At Grade Level : Observed =  22.33% | Reference =  22.33% | Diff = +0.0023 pp
+
+PCA Explained Variance Summary (5D Hellinger Space):
+  - PC1 : 37.10%
+  - PC2 : 24.86%
+  - 2D Cumulative Variance Retained : 61.96%
+
+Generated Artifacts:
+  - outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\visualizations\01_pca_cluster_scatter.png
+  - outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\visualizations\02_cluster_profile_heatmap.png
+  - outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\visualizations\03_cluster_composition_comparison.png
+  - outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\visualizations\04_cluster_size_distribution.png
+  - outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\visualizations\05_pca_loadings.png
+  - outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\visualizations\cluster_profile_summary.csv
+  - outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\visualizations\pca_explained_variance.csv
+  - outputs\crla_clustering_results\hellinger_kmeans\run_20261206_180448\visualizations\visualization_validation_report.txt
+================================================================================
+STATUS: ALL DATA INTEGRITY & VISUALIZATION CHECKS PASSED
+================================================================================

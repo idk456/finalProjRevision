@@ -1,0 +1,180 @@
+{
+  "experiment": "Experiment 09 \u2014 Zero-Free DMM Sensitivity Analysis and Assignment Stability",
+  "timestamp": "20261209_131111",
+  "run_directory": "outputs\\crla_clustering_results\\dirichlet_multinomial_mixture_zero_free\\zero_free_sensitivity_20261209_131111",
+  "environment": {
+    "python_version": "3.14.5",
+    "numpy_version": "2.5.5",
+    "pandas_version": "3.1.2"
+  },
+  "parameters": {
+    "data_csv": "data\\CRLA_2025_2026.csv",
+    "zero_free_csv": "data\\CRLA_2025_2026_zero_free_n12.csv",
+    "original_run_dir": "outputs\\crla_clustering_results\\dirichlet_multinomial_mixture\\run_20261207_203459",
+    "min_denom": 12,
+    "g_values": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "n_init": 30,
+    "cv_folds": 5,
+    "cv_n_init": 10,
+    "max_iter": 350,
+    "tol": 1e-06,
+    "seed": 42,
+    "n_jobs": 8
+  },
+  "methodological_disclosures": {
+    "original_source_inspected": false,
+    "direct_count_modeling": true,
+    "zero_replacement_applied": false,
+    "m_step_optimizer": "Minka Minorize-Maximize digamma fixed-point updates with L-BFGS-B fallback",
+    "information_criterion_convention": "Lower is better (BIC = -2*LL + p*log(N); ICL = BIC + 2*TotalEntropy)"
+  },
+  "validation_summary": {
+    "total_schools": 6121,
+    "eligible_schools": 5841,
+    "zero_bearing_schools": 2094,
+    "zero_free_schools": 3747,
+    "zero_free_pct_of_eligible": 64.15,
+    "total_zero_cells_eligible": 2789,
+    "total_cells_eligible": 29205,
+    "zero_cell_pct_eligible": 9.5497,
+    "category_zero_counts": {
+      "school_low_emerging_total": 122,
+      "school_high_emerging_total": 1274,
+      "school_developing_total": 479,
+      "school_transitioning_total": 92,
+      "school_at_grade_level_total": 822
+    },
+    "all_verified_checks_passed": true
+  },
+  "population_selection_summary": {
+    "n_zero_free": 3747,
+    "n_zero_bearing": 2094,
+    "zf_median_n_test_takers": 89.0,
+    "zb_median_n_test_takers": 37.0,
+    "zf_mean_n_test_takers": 144.13290632506005,
+    "zb_mean_n_test_takers": 50.3720152817574,
+    "mann_whitney_u_n_test_takers": 6214611.5,
+    "mann_whitney_p_n_test_takers": 6.434500433288368e-301,
+    "region_chi2": 371.8573244863332,
+    "region_chi2_dof": 4,
+    "region_chi2_p": 3.3410567932338664e-79,
+    "zf_pooled_shares": {
+      "Low Emerging": 0.297167,
+      "High Emerging": 0.1094,
+      "Developing": 0.130423,
+      "Transitioning": 0.30545,
+      "At Grade Level": 0.15756
+    },
+    "zb_pooled_shares": {
+      "Low Emerging": 0.336607,
+      "High Emerging": 0.056646,
+      "Developing": 0.125352,
+      "Transitioning": 0.328132,
+      "At Grade Level": 0.153263
+    }
+  },
+  "model_selection_summary": {
+    "best_bic_G": 5,
+    "best_icl_G": 1,
+    "best_cv_G": 5,
+    "selected_G": 1,
+    "rationale": "Best BIC at G=5, best ICL at G=1, best 5-fold CV at G=5. ICL selects G=1 (mean max posterior=1.0000, mean pairwise init ARI=1.0000)."
+  },
+  "ari_and_profile_comparison_summary": {
+    "comparison_A_G3_ari": 0.008689,
+    "comparison_A_G3_nmi": 0.084178,
+    "comparison_B_selected_G": 1,
+    "comparison_B_selected_vs_G3_ari": 0.0,
+    "comparison_B_selected_vs_G3_nmi": 0.0,
+    "orig_g3_counts_on_zf_subset": {
+      "C1": 146,
+      "C2": 3462,
+      "C3": 139
+    },
+    "zf_g3_counts": {
+      "C1": 2079,
+      "C2": 1148,
+      "C3": 520
+    },
+    "mean_hungarian_jsd_G3": 0.123914,
+    "aligned_pairs_G3": [
+      {
+        "original_component": "C1",
+        "zero_free_component": "C2",
+        "jensen_shannon_distance": 0.132398,
+        "l1_distance": 0.300188,
+        "max_category_abs_diff": 0.109665,
+        "assessment": "Substantially different distribution",
+        "orig_profile": [
+          0.5051,
+          0.1378,
+          0.1488,
+          0.1767,
+          0.0317
+        ],
+        "zf_profile": [
+          0.3954,
+          0.1107,
+          0.1355,
+          0.2576,
+          0.1008
+        ]
+      },
+      {
+        "original_component": "C2",
+        "zero_free_component": "C3",
+        "jensen_shannon_distance": 0.108331,
+        "l1_distance": 0.242126,
+        "max_category_abs_diff": 0.075574,
+        "assessment": "Moderately shifted distribution",
+        "orig_profile": [
+          0.2934,
+          0.1118,
+          0.1319,
+          0.3091,
+          0.1537
+        ],
+        "zf_profile": [
+          0.2402,
+          0.1874,
+          0.1774,
+          0.3028,
+          0.0922
+        ]
+      },
+      {
+        "original_component": "C3",
+        "zero_free_component": "C1",
+        "jensen_shannon_distance": 0.131012,
+        "l1_distance": 0.259413,
+        "max_category_abs_diff": 0.129707,
+        "assessment": "Substantially different distribution",
+        "orig_profile": [
+          0.2201,
+          0.0407,
+          0.0865,
+          0.3254,
+          0.3273
+        ],
+        "zf_profile": [
+          0.2446,
+          0.1008,
+          0.1296,
+          0.3275,
+          0.1975
+        ]
+      }
+    ]
+  },
+  "outcome_assessment": {
+    "outcome_code": "Outcome D",
+    "outcome_title": "More components improve fit, but classification remains uncertain",
+    "outcome_explanation": "BIC favors G=5, whereas ICL favors G=1 due to substantial assignment entropy (at G=5, mean max posterior=0.6324, mean pairwise init ARI=0.6214). Additional components improve statistical likelihood fit without providing well-separated, high-certainty discrete school typologies."
+  }
+}

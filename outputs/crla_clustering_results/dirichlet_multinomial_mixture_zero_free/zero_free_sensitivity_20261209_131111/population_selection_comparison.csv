@@ -1,0 +1,29 @@
+section,metric,zero_free_value,zero_bearing_value,difference_zf_minus_zb,notes
+sample_size,number_of_schools,3747.0,2094.0,1653.0,"Zero-free=64.15%, Zero-bearing=35.85%"
+denominator_distribution,n_test_takers_mean,144.1329,50.372,93.7609,"Mann-Whitney U=6214611.5, p=6.435e-301"
+denominator_distribution,n_test_takers_sd,166.0813,45.3605,120.7209,"Mann-Whitney U=6214611.5, p=6.435e-301"
+denominator_distribution,n_test_takers_median,89.0,37.0,52.0,"Mann-Whitney U=6214611.5, p=6.435e-301"
+denominator_distribution,n_test_takers_q25,50.0,23.0,27.0,"Mann-Whitney U=6214611.5, p=6.435e-301"
+denominator_distribution,n_test_takers_q75,168.0,60.75,107.25,"Mann-Whitney U=6214611.5, p=6.435e-301"
+denominator_distribution,n_test_takers_min,12.0,12.0,0.0,"Mann-Whitney U=6214611.5, p=6.435e-301"
+denominator_distribution,n_test_takers_max,2333.0,475.0,1858.0,"Mann-Whitney U=6214611.5, p=6.435e-301"
+proficiency_overall_pooled_share,Low Emerging (school_low_emerging_total),0.297167,0.336607,-0.03944,Pooled sum(x_ij) / sum(n_i)
+proficiency_school_mean_share,Low Emerging (school_low_emerging_total),0.290832,0.337913,-0.047081,Unweighted school-level mean(x_ij / n_i)
+proficiency_school_median_share,Low Emerging (school_low_emerging_total),0.27957,0.325834,-0.046264,Unweighted school-level median(x_ij / n_i)
+proficiency_overall_pooled_share,High Emerging (school_high_emerging_total),0.1094,0.056646,0.052753,Pooled sum(x_ij) / sum(n_i)
+proficiency_school_mean_share,High Emerging (school_high_emerging_total),0.119757,0.065289,0.054468,Unweighted school-level mean(x_ij / n_i)
+proficiency_school_median_share,High Emerging (school_high_emerging_total),0.104,0.0,0.104,Unweighted school-level median(x_ij / n_i)
+proficiency_overall_pooled_share,Developing (school_developing_total),0.130423,0.125352,0.005071,Pooled sum(x_ij) / sum(n_i)
+proficiency_school_mean_share,Developing (school_developing_total),0.139564,0.130739,0.008825,Unweighted school-level mean(x_ij / n_i)
+proficiency_school_median_share,Developing (school_developing_total),0.126866,0.106905,0.019961,Unweighted school-level median(x_ij / n_i)
+proficiency_overall_pooled_share,Transitioning (school_transitioning_total),0.30545,0.328132,-0.022682,Pooled sum(x_ij) / sum(n_i)
+proficiency_school_mean_share,Transitioning (school_transitioning_total),0.300672,0.330463,-0.029791,Unweighted school-level mean(x_ij / n_i)
+proficiency_school_median_share,Transitioning (school_transitioning_total),0.294479,0.321208,-0.02673,Unweighted school-level median(x_ij / n_i)
+proficiency_overall_pooled_share,At Grade Level (school_at_grade_level_total),0.15756,0.153263,0.004298,Pooled sum(x_ij) / sum(n_i)
+proficiency_school_mean_share,At Grade Level (school_at_grade_level_total),0.149175,0.135596,0.013579,Unweighted school-level mean(x_ij / n_i)
+proficiency_school_median_share,At Grade Level (school_at_grade_level_total),0.128755,0.079156,0.049599,Unweighted school-level median(x_ij / n_i)
+regional_composition_share,CAR,0.086202,0.162369,-0.076166,"Counts: ZF=323, ZB=340 | Chi2=371.86 (dof=4, p=3.341e-79)"
+regional_composition_share,Region I,0.203896,0.162369,0.041528,"Counts: ZF=764, ZB=340 | Chi2=371.86 (dof=4, p=3.341e-79)"
+regional_composition_share,Region III,0.305578,0.11127,0.194307,"Counts: ZF=1145, ZB=233 | Chi2=371.86 (dof=4, p=3.341e-79)"
+regional_composition_share,Region IX,0.123566,0.159503,-0.035938,"Counts: ZF=463, ZB=334 | Chi2=371.86 (dof=4, p=3.341e-79)"
+regional_composition_share,Region VIII,0.280758,0.404489,-0.123731,"Counts: ZF=1052, ZB=847 | Chi2=371.86 (dof=4, p=3.341e-79)"

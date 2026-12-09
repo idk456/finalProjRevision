@@ -1,0 +1,10 @@
+metric_type,category_column,category_label,school_count,percentage_of_eligible,zero_cell_count,total_cell_count,zero_cell_percentage,verified_reference,matches_verified
+cohort_summary,ALL,Entire dataset,6121,104.7937,3380,30605,11.0439,6121,True
+cohort_summary,ALL,Eligible schools (n >= 12),5841,100.0,2789,29205,9.5497,5841,True
+cohort_summary,ALL,Eligible schools with >= 1 zero count,2094,35.85,2789,10470,26.638,2094,True
+cohort_summary,ALL,Eligible zero-free schools (all 5 counts > 0),3747,64.15,0,18735,0.0,3747,True
+category_zero_diagnostics,school_low_emerging_total,Low Emerging,122,2.0887,122,5841,2.0887,122,True
+category_zero_diagnostics,school_high_emerging_total,High Emerging,1274,21.8113,1274,5841,21.8113,1274,True
+category_zero_diagnostics,school_developing_total,Developing,479,8.2007,479,5841,8.2007,479,True
+category_zero_diagnostics,school_transitioning_total,Transitioning,92,1.5751,92,5841,1.5751,92,True
+category_zero_diagnostics,school_at_grade_level_total,At Grade Level,822,14.0729,822,5841,14.0729,822,True
