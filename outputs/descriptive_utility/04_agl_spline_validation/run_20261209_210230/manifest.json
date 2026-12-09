@@ -1,0 +1,43 @@
+{
+  "script_filename": "04_agl_spline_validation.py",
+  "run_timestamp": "20261209_210230",
+  "run_directory": "outputs\\descriptive_utility\\04_agl_spline_validation\\run_20261209_210230",
+  "self_test": true,
+  "input_file_path": "SYNTHETIC_SELF_TEST",
+  "input_file_sha256": null,
+  "random_seed": 42,
+  "cross_validation": {
+    "strategy": "RepeatedStratifiedKFold",
+    "stratify_by": "region",
+    "n_splits": 5,
+    "n_repeats": 5,
+    "total_folds": 25
+  },
+  "cohort_inclusion_criteria": {
+    "min_n_test_takers": 12,
+    "conditional_subcomposition_filter": "p_AGL < 1.0 (1 - p_AGL > 1e-12)"
+  },
+  "model_parameters": {
+    "kmeans_k": 2,
+    "kmeans_n_init": 20,
+    "spline_degree": 3,
+    "spline_knots": [
+      4,
+      5,
+      7
+    ],
+    "spline_knot_strategy": "quantile",
+    "spline_include_bias": false,
+    "ridge_alpha": 0.001,
+    "valid_composition_projection": "clip_negative_to_zero -> square -> normalize_to_1 -> train_mean_fallback"
+  },
+  "environment": {
+    "python_version": "3.14.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy_version": "2.5.5",
+    "pandas_version": "3.1.2",
+    "scipy_version": "1.18.1",
+    "scikit_learn_version": "1.9.1",
+    "matplotlib_version": "3.11.2"
+  }
+}

@@ -1,0 +1,4 @@
+analysis,cohort,n_schools,best_k_or_g,best_silhouette,seed_mean_ari,resampling_mean_ari,bic_min_g,icl_min_g,cv_best_g
+Hellinger K-Means,All n>=12 eligible schools,5841,2.0,0.207100760094703,0.9967855829614425,0.9678607506599682,,,
+Dirichlet-multinomial mixture,Full eligible cohort,5841,,,,,5.0,1.0,5.0
+Dirichlet-multinomial mixture,Zero-free sensitivity cohort,3747,,,,,5.0,1.0,5.0

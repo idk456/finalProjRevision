@@ -1,0 +1,5 @@
+stage_order,stage_name,description,n_schools,n_excluded_at_stage,pct_of_raw
+1,raw_input_rows,Total rows in source dataset before validation,600,0,100.0
+2,valid_composition_rows,"Rows with numeric counts, valid region labels, and valid 5-band composition sums",600,0,100.0
+3,experiment_a_full_cohort,Primary analysis cohort (n_test_takers >= 12),575,25,95.83333333333333
+4,experiment_bc_conditional_cohort,Conditional 4-band cohort (excludes p_AGL == 1.0 where 1 - p_AGL == 0),571,4,95.16666666666667

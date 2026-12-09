@@ -1,0 +1,20 @@
+2026-12-09 21:02:41 | INFO     | Initialized run directory: outputs\descriptive_utility\04_agl_spline_validation\run_20261209_210241
+2026-12-09 21:02:41 | INFO     | Configuration: self_test=False, min_n=12, cv=5x5, seed=42, kmeans_k=2, knots=[4, 5, 7], ridge_alpha=0.001
+2026-12-09 21:02:41 | INFO     | Loading dataset from 'data\CRLA_2025_2026.csv'...
+2026-12-09 21:02:41 | INFO     | Detected region column: 'region' (5 unique values)
+2026-12-09 21:02:41 | INFO     | Detected optional school identifier column: 'school_id'
+2026-12-09 21:02:41 | INFO     | Validated 5-band proficiency scale='0-1' (median raw sum=1.0000, max pre-normalization deviation from 1.0=0.000000).
+2026-12-09 21:02:41 | INFO     | Cohort filter (n_test_takers >= 12): 6121 raw rows -> 6121 valid rows -> 5841 retained (280 excluded, 4.57% excluded).
+2026-12-09 21:02:41 | INFO     | Conditional non-AGL cohort (Experiment B/C): excluded 1 school(s) (0.02%) with p_AGL == 1.0 (undefined conditional distribution); retained 5840 schools.
+2026-12-09 21:02:41 | INFO     | Legacy K-Means file inspected (5841 rows, column 'cluster_k2'); ARI vs fresh K=2 fit = 0.98975.
+2026-12-09 21:02:41 | INFO     | Starting experiment_a_full_5band (5841 schools, 5 bands, 5 splits x 5 repeats = 25 folds, 8 models)...
+2026-12-09 21:02:42 | INFO     | experiment_a_full_5band headline | agl_spline_k5 R^2_H=0.31454 (SD=0.00920) vs hellinger_kmeans_k2 R^2_H=0.20452 (SD=0.00828) | Delta R^2_H=+0.11002 | Spline beats K-Means in 25/25 folds.
+2026-12-09 21:02:42 | INFO     | Starting experiment_bc_conditional_4band (5840 schools, 4 bands, 5 splits x 5 repeats = 25 folds, 11 models)...
+2026-12-09 21:02:45 | INFO     | experiment_bc_conditional_4band headline | agl_spline_k5 R^2_H=0.02165 (SD=0.01121) vs hellinger_kmeans_k2 R^2_H=0.23598 (SD=0.00861) | Delta R^2_H=-0.21433 | Spline beats K-Means in 0/25 folds.
+2026-12-09 21:02:48 | INFO     | Saved all output tables to 'outputs\descriptive_utility\04_agl_spline_validation\run_20261209_210241\tables'.
+2026-12-09 21:02:52 | INFO     | Saved all diagnostic figures to 'outputs\descriptive_utility\04_agl_spline_validation\run_20261209_210241\figures'.
+2026-12-09 21:02:52 | INFO     | INTERPRETATION | Outcome 1 supported: Removing p_AGL from the target reduces or eliminates the spline's advantage over K-Means (full delta R^2_H = +0.11002 vs. conditional delta R^2_H = -0.21433), indicating that the apparent five-band advantage was largely driven by part-whole coupling.
+2026-12-09 21:02:52 | INFO     | INTERPRETATION | Regional control check (Outcome 3): Region alone achieves conditional R^2_H = -0.01883, AGL spline alone achieves 0.02165, and Region + AGL spline achieves 0.03779 (incremental gain from adding AGL spline to Region = +0.05662).
+2026-12-09 21:02:52 | INFO     | INTERPRETATION | Nonlinearity check (Outcome 4): On the conditional 4-band target, the spline differs from AGL linear by +0.00463 R^2_H and from degree-3 polynomial by +0.00135 R^2_H.
+2026-12-09 21:02:52 | INFO     | INTERPRETATION | Stability check (Outcome 5): Across tested knot counts, mean R^2_H varies by 0.00023 (full 5-band) and 0.00056 (conditional 4-band); cross-fold SD is 0.00920 (full) and 0.01121 (conditional).
+2026-12-09 21:02:52 | INFO     | Run completed successfully. Outputs written to: outputs\descriptive_utility\04_agl_spline_validation\run_20261209_210241
