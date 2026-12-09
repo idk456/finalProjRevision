@@ -1,0 +1,31 @@
+G,scope,band_key,band_label,zero_schools,total_schools,zero_prevalence_pct,chi2_stat,chi2_dof,chi2_pvalue,cramers_v,component_zero_prevalence_breakdown
+0,cohort_overall,low_emerging,Low Emerging,0,3747,0.0,,0,,,All eligible schools
+0,cohort_overall,high_emerging,High Emerging,0,3747,0.0,,0,,,All eligible schools
+0,cohort_overall,developing,Developing,0,3747,0.0,,0,,,All eligible schools
+0,cohort_overall,transitioning,Transitioning,0,3747,0.0,,0,,,All eligible schools
+0,cohort_overall,at_grade_level,At Grade Level,0,3747,0.0,,0,,,All eligible schools
+0,cohort_overall,any_zero,At Least One Zero Category,0,3747,0.0,,0,,,All eligible schools
+2,mixture_G2,low_emerging,Low Emerging,0,3747,0.0,,0,,,Component 1: 0.00% (0/1855); Component 2: 0.00% (0/1892)
+2,mixture_G2,high_emerging,High Emerging,0,3747,0.0,,0,,,Component 1: 0.00% (0/1855); Component 2: 0.00% (0/1892)
+2,mixture_G2,developing,Developing,0,3747,0.0,,0,,,Component 1: 0.00% (0/1855); Component 2: 0.00% (0/1892)
+2,mixture_G2,transitioning,Transitioning,0,3747,0.0,,0,,,Component 1: 0.00% (0/1855); Component 2: 0.00% (0/1892)
+2,mixture_G2,at_grade_level,At Grade Level,0,3747,0.0,,0,,,Component 1: 0.00% (0/1855); Component 2: 0.00% (0/1892)
+2,mixture_G2,any_zero,At Least One Zero Category,0,3747,0.0,,0,,,Component 1: 0.00% (0/1855); Component 2: 0.00% (0/1892)
+3,mixture_G3,low_emerging,Low Emerging,0,3747,0.0,,0,,,Component 1: 0.00% (0/583); Component 2: 0.00% (0/1225); Component 3: 0.00% (0/1939)
+3,mixture_G3,high_emerging,High Emerging,0,3747,0.0,,0,,,Component 1: 0.00% (0/583); Component 2: 0.00% (0/1225); Component 3: 0.00% (0/1939)
+3,mixture_G3,developing,Developing,0,3747,0.0,,0,,,Component 1: 0.00% (0/583); Component 2: 0.00% (0/1225); Component 3: 0.00% (0/1939)
+3,mixture_G3,transitioning,Transitioning,0,3747,0.0,,0,,,Component 1: 0.00% (0/583); Component 2: 0.00% (0/1225); Component 3: 0.00% (0/1939)
+3,mixture_G3,at_grade_level,At Grade Level,0,3747,0.0,,0,,,Component 1: 0.00% (0/583); Component 2: 0.00% (0/1225); Component 3: 0.00% (0/1939)
+3,mixture_G3,any_zero,At Least One Zero Category,0,3747,0.0,,0,,,Component 1: 0.00% (0/583); Component 2: 0.00% (0/1225); Component 3: 0.00% (0/1939)
+4,mixture_G4,low_emerging,Low Emerging,0,3747,0.0,,0,,,Component 1: 0.00% (0/795); Component 2: 0.00% (0/1156); Component 3: 0.00% (0/1652); Component 4: 0.00% (0/144)
+4,mixture_G4,high_emerging,High Emerging,0,3747,0.0,,0,,,Component 1: 0.00% (0/795); Component 2: 0.00% (0/1156); Component 3: 0.00% (0/1652); Component 4: 0.00% (0/144)
+4,mixture_G4,developing,Developing,0,3747,0.0,,0,,,Component 1: 0.00% (0/795); Component 2: 0.00% (0/1156); Component 3: 0.00% (0/1652); Component 4: 0.00% (0/144)
+4,mixture_G4,transitioning,Transitioning,0,3747,0.0,,0,,,Component 1: 0.00% (0/795); Component 2: 0.00% (0/1156); Component 3: 0.00% (0/1652); Component 4: 0.00% (0/144)
+4,mixture_G4,at_grade_level,At Grade Level,0,3747,0.0,,0,,,Component 1: 0.00% (0/795); Component 2: 0.00% (0/1156); Component 3: 0.00% (0/1652); Component 4: 0.00% (0/144)
+4,mixture_G4,any_zero,At Least One Zero Category,0,3747,0.0,,0,,,Component 1: 0.00% (0/795); Component 2: 0.00% (0/1156); Component 3: 0.00% (0/1652); Component 4: 0.00% (0/144)
+5,mixture_G5,low_emerging,Low Emerging,0,3747,0.0,,0,,,Component 1: 0.00% (0/430); Component 2: 0.00% (0/294); Component 3: 0.00% (0/632); Component 4: 0.00% (0/2151); Component 5: 0.00% (0/240)
+5,mixture_G5,high_emerging,High Emerging,0,3747,0.0,,0,,,Component 1: 0.00% (0/430); Component 2: 0.00% (0/294); Component 3: 0.00% (0/632); Component 4: 0.00% (0/2151); Component 5: 0.00% (0/240)
+5,mixture_G5,developing,Developing,0,3747,0.0,,0,,,Component 1: 0.00% (0/430); Component 2: 0.00% (0/294); Component 3: 0.00% (0/632); Component 4: 0.00% (0/2151); Component 5: 0.00% (0/240)
+5,mixture_G5,transitioning,Transitioning,0,3747,0.0,,0,,,Component 1: 0.00% (0/430); Component 2: 0.00% (0/294); Component 3: 0.00% (0/632); Component 4: 0.00% (0/2151); Component 5: 0.00% (0/240)
+5,mixture_G5,at_grade_level,At Grade Level,0,3747,0.0,,0,,,Component 1: 0.00% (0/430); Component 2: 0.00% (0/294); Component 3: 0.00% (0/632); Component 4: 0.00% (0/2151); Component 5: 0.00% (0/240)
+5,mixture_G5,any_zero,At Least One Zero Category,0,3747,0.0,,0,,,Component 1: 0.00% (0/430); Component 2: 0.00% (0/294); Component 3: 0.00% (0/632); Component 4: 0.00% (0/2151); Component 5: 0.00% (0/240)
